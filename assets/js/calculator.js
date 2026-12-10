@@ -1,0 +1,358 @@
+/* Calculator UI — builds the form and results inside a .calc-app container.
+   Depends on FEE_DATA (assets/js/fees.js) and FeeCalc (assets/js/calc-math.js).
+   No framework. Works from file:// and any static host. */
+(function () {
+  'use strict';
+
+  var DATA = (typeof FEE_DATA !== 'undefined') ? FEE_DATA : null;
+  var FC = (typeof FeeCalc !== 'undefined') ? FeeCalc : null;
+
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+
+  function numInput(id, label, value, step, min, hint) {
+    return '<div class="field"><label for="' + id + '">' + label + '</label>' +
+      '<input type="number" id="' + id + '" value="' + value + '" step="' + (step || '0.01') + '" min="' + (min === undefined ? 0 : min) + '" inputmode="decimal">' +
+      (hint ? '<p class="hint">' + hint + '</p>' : '') + '</div>';
+  }
+
+  function selectInput(id, label, options, value) {
+    var html = '<div class="field"><label for="' + id + '">' + label + '</label><select id="' + id + '">';
+    options.forEach(function (o) {
+      html += '<option value="' + esc(o.value) + '"' + (o.value === value ? ' selected' : '') + '>' + esc(o.label) + '</option>';
+    });
+    return html + '</select></div>';
+  }
+
+  function checkInput(id, label, checked, hint) {
+    return '<div class="field check"><label><input type="checkbox" id="' + id + '"' + (checked ? ' checked' : '') + '> ' + label + '</label>' +
+      (hint ? '<p class="hint">' + hint + '</p>' : '') + '</div>';
+  }
+
+  function commonInputs(p, v) {
+    return '<fieldset><legend>Your sale</legend>' +
+      '<div class="grid-2">' +
+      numInput(p + '-price', 'Selling price (USD)', v.price, '0.01', 0, 'The price the buyer pays for the item.') +
+      numInput(p + '-ship', 'Shipping charged to buyer (USD)', v.shippingCharged, '0.01', 0, 'What you charge the buyer for shipping. $0 = free shipping.') +
+      numInput(p + '-tax', 'Sales tax collected (USD)', v.tax, '0.01', 0, 'Tax you collect. eBay charges its final value fee on tax; Etsy does not (transaction fee), but its processing fee does include tax.') +
+      numInput(p + '-shipcost', 'Your actual shipping cost (USD)', v.shippingCost, '0.01', 0, 'What it costs YOU to ship the item (label, packaging, postage).') +
+      numInput(p + '-cost', 'Item cost (USD)', v.itemCost, '0.01', 0, 'What you paid for the item (product + any prep). Used for profit and margin only.') +
+      numInput(p + '-target', 'Target profit per sale (USD)', v.targetProfit, '0.01', 0, 'Used for reverse pricing: "what price do I need to keep this much?"') +
+      '</div></fieldset>';
+  }
+
+  function ebaySettings(p, v) {
+    var cats = DATA.ebay.categories.map(function (c) { return { value: c.id, label: c.name }; });
+    return '<fieldset><legend>eBay settings</legend>' +
+      selectInput(p + '-ebay-cat', 'Category', cats, v.categoryId) +
+      selectInput(p + '-ebay-store', 'Store', [
+        { value: 'none', label: 'No store' },
+        { value: 'basic', label: 'Basic store or above ($21.95+/mo)' }
+      ], v.store) +
+      checkInput(p + '-ebay-trp', 'Top Rated Plus seller', v.topRatedPlus, '10% off the percentage part of the final value fee (US only). Does not reduce the per-order fee.') +
+      '<p class="hint">Insertion fees are per listing, not per sale — they are not included. First 250 listings/month are free without a store.</p></fieldset>';
+  }
+
+  function etsySettings(p, v) {
+    return '<fieldset><legend>Etsy settings</legend>' +
+      selectInput(p + '-etsy-ads', 'Offsite Ads', [
+        { value: 'none', label: 'Offsite Ads off' },
+        { value: 'under10k', label: 'Offsite Ads on — under $10,000 in last 365 days (15%)' },
+        { value: 'over10k', label: 'Offsite Ads on — $10,000+ in last 365 days (12%)' }
+      ], v.offsiteAds) +
+      '<p class="hint">Offsite Ads fees apply only when an Etsy ad directly leads to a sale, and are capped at $100 per order.</p></fieldset>';
+  }
+
+  function amazonSettings(p, v) {
+    var cats = DATA.amazon.referral_fee.categories.map(function (c) { return { value: c.id, label: c.name }; });
+    return '<fieldset><legend>Amazon FBA settings</legend>' +
+      selectInput(p + '-amz-cat', 'Category', cats, v.categoryId) +
+      selectInput(p + '-amz-tier', 'Package size tier', [
+        { value: 'small_standard', label: 'Small standard (up to 16 oz)' },
+        { value: 'large_standard', label: 'Large standard (up to 20 lb)' },
+        { value: 'small_bulky', label: 'Small bulky (up to 50 lb)' },
+        { value: 'large_bulky', label: 'Large bulky (up to 50 lb)' },
+        { value: 'extra_large', label: 'Extra-large (over 50 lb)' }
+      ], v.sizeTier) +
+      numInput(p + '-amz-weight', 'Shipping weight (oz)', v.weightOz, '0.1', 0.1, 'Use the greater of actual weight and dimensional weight (L × W × H ÷ 139). Small standard uses actual weight only.') +
+      selectInput(p + '-amz-plan', 'Selling plan', [
+        { value: 'professional', label: 'Professional ($39.99/mo — no per-item fee)' },
+        { value: 'individual', label: 'Individual ($0.99 per item sold)' }
+      ], v.plan) +
+      numInput(p + '-amz-inbound', 'Inbound placement fee per unit (USD)', v.inboundPerUnit, '0.01', 0, '$0 for Amazon-optimized splits. $0.14–$1.90 for minimal splits.') +
+      numInput(p + '-amz-storage', 'Storage cost per unit (USD)', v.storagePerUnit, '0.01', 0, 'Your per-unit storage allocation. Storage is billed per cubic foot: $0.78 Jan–Sep, $2.40 Oct–Dec.') +
+      '</fieldset>';
+  }
+
+  function resultCard(result, isBest) {
+    var rows = result.lines.map(function (l) {
+      var cls = l.amount < 0 ? ' class="neg"' : '';
+      return '<tr' + cls + '><td>' + esc(l.label) + '<span class="detail">' + esc(l.detail) + '</span></td><td class="amt">' +
+        (l.amount < 0 ? '−' : '') + FC.money(Math.abs(l.amount)) + '</td></tr>';
+    }).join('');
+    var profitCls = result.netProfit >= 0 ? 'pos' : 'neg';
+    return '<div class="result-card' + (isBest ? ' best' : '') + '">' +
+      (isBest ? '<p class="best-badge">Best net profit</p>' : '') +
+      '<h3>' + esc(result.marketplace) + '</h3>' +
+      '<table class="breakdown"><tbody>' + rows + '</tbody><tfoot>' +
+      '<tr><td>Total fees</td><td class="amt">' + FC.money(result.totalFees) + '</td></tr>' +
+      '<tr><td>You keep (revenue − fees)</td><td class="amt">' + FC.money(result.revenue - result.totalFees) + '</td></tr>' +
+      '<tr><td>Net profit (after shipping + item cost)</td><td class="amt ' + profitCls + '">' + FC.money(result.netProfit) + '</td></tr>' +
+      '<tr><td>Profit margin</td><td class="amt ' + profitCls + '">' + result.marginPct.toFixed(1) + '%</td></tr>' +
+      '</tfoot></table></div>';
+  }
+
+  function solverLines(marketplace, inp) {
+    var be = FC.breakEven(marketplace, inp, DATA);
+    var rp = FC.reversePrice(marketplace, inp, DATA, +inp.targetProfit || 0);
+    var target = +inp.targetProfit || 0;
+    var html = '<div class="solver">';
+    html += be === null
+      ? '<p>Break-even price: <strong>never</strong> — fees and costs exceed the price at any price up to $100,000.</p>'
+      : be <= 0.01
+      ? '<p>Break-even price: <strong>none</strong> — the shipping charged already covers your costs, so you profit at any list price.</p>'
+      : '<p>Break-even price: <strong>' + FC.money(be) + '</strong> — at this list price you make exactly $0.00.</p>';
+    html += rp === null
+      ? '<p>Price for ' + FC.money(target) + ' profit: <strong>not reachable</strong> up to $100,000.</p>'
+      : rp <= 0.01
+      ? '<p>Price to keep ' + FC.money(target) + ' profit: <strong>none</strong> — the shipping charged already covers it, so you keep ' + FC.money(target) + ' or more at any list price.</p>'
+      : '<p>Price to keep ' + FC.money(target) + ' profit: <strong>' + FC.money(rp) + '</strong>.</p>';
+    return html + '</div>';
+  }
+
+  function trustBar(marketplace) {
+    var links = {
+      ebay: '<a href="https://www.ebay.com/help/selling/selling-fees/selling-fees?id=4822" target="_blank" rel="noopener">eBay Selling fees</a> · <a href="https://www.ebay.com/help/selling/selling-fees/store-fees?id=4809" target="_blank" rel="noopener">eBay Store fees</a>',
+      etsy: '<a href="https://www.etsy.com/legal/fees/" target="_blank" rel="noopener">Etsy Fees &amp; Payments Policy</a> · <a href="https://www.etsy.com/legal/etsy-payments/" target="_blank" rel="noopener">Etsy Payments Policy</a>',
+      amazon: '<a href="https://sell.amazon.com/pricing" target="_blank" rel="noopener">Amazon Selling on Amazon pricing</a> · <a href="https://fbabase.com/amazon-fba-fees/" target="_blank" rel="noopener">FBA fee table (rates as of 8 Aug 2026)</a>'
+    };
+    var all = links.ebay + ' · ' + links.etsy + ' · ' + links.amazon;
+    return '<p class="trust">Fees last checked: <strong>10 December 2026</strong>. Sources: ' + (links[marketplace] || all) + '. ' +
+      'FBA fulfilment fees are a planning estimate — verify your exact fee in Seller Central Fee Preview. ' +
+      'Full verification record: <a href="../data/fee-verification.md">fee-verification.md</a>.</p>';
+  }
+
+  function peakWarning() {
+    var now = new Date();
+    var m = now.getMonth() + 1, d = now.getDate();
+    var inPeak = (m === 10 && d >= 15) || m === 11 || m === 12 || (m === 1 && d <= 14);
+    if (!inPeak) return '';
+    return '<p class="warning"><strong>Holiday peak season (Oct 15 – Jan 14):</strong> Amazon charges higher peak fulfilment fees right now — roughly $0.20–$3 more per unit depending on size. ' +
+      'We could not verify the exact per-tier peak table from a public source, so peak rates are NOT included in the numbers below. Expect your real FBA fee to be a little higher.</p>';
+  }
+
+  /* ---------- Saved products (localStorage, max 20, no account) ---------- */
+  var SAVE_KEY = 'feeCalc.savedProducts.v1';
+  function loadSaved() {
+    try { return JSON.parse(localStorage.getItem(SAVE_KEY) || '[]'); } catch (e) { return []; }
+  }
+  function storeSaved(list) {
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(list.slice(0, 20))); } catch (e) { /* storage unavailable */ }
+  }
+
+  function savedSection(p, getState) {
+    var list = loadSaved();
+    var html = '<details class="saved"><summary>Saved products (' + list.length + ' / 20)</summary>' +
+      '<div class="save-row"><input type="text" id="' + p + '-save-name" placeholder="Name this product (e.g. Vintage mug)" maxlength="80">' +
+      '<button type="button" class="btn" data-act="save">Save this calculation</button></div>' +
+      '<ul class="saved-list">' + (list.length ? '' : '<li class="hint">Nothing saved yet. Saved products stay in this browser only — no account, nothing leaves your device.</li>') + '</ul></details>';
+    return html;
+  }
+  function renderSavedList(root, p, applyState) {
+    var list = loadSaved();
+    var ul = root.querySelector('.saved-list');
+    if (!ul) return;
+    ul.innerHTML = list.length ? list.map(function (s, i) {
+      return '<li><button type="button" class="linklike" data-load="' + i + '">' + esc(s.name) + '</button> ' +
+        '<span class="hint">' + FC.money(s.state.price) + ' · ' + esc(s.marketplace) + ' · saved ' + esc(s.savedOn) + '</span> ' +
+        '<button type="button" class="linklike danger" data-del="' + i + '">Delete</button></li>';
+    }).join('') : '<li class="hint">Nothing saved yet. Saved products stay in this browser only — no account, nothing leaves your device.</li>';
+    var summary = root.querySelector('.saved summary');
+    if (summary) summary.textContent = 'Saved products (' + list.length + ' / 20)';
+    ul.querySelectorAll('[data-load]').forEach(function (b) {
+      b.addEventListener('click', function () { applyState(loadSaved()[+b.getAttribute('data-load')].state); });
+    });
+    ul.querySelectorAll('[data-del]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var l = loadSaved(); l.splice(+b.getAttribute('data-del'), 1); storeSaved(l); renderSavedList(root, p, applyState);
+      });
+    });
+  }
+
+  /* ---------- Compare mode (home page) ---------- */
+  function initCompare(root) {
+    var p = 'cmp';
+    var state = {
+      price: 25, shippingCharged: 5, tax: 0, shippingCost: 0, itemCost: 0, targetProfit: 10,
+      ebay: { categoryId: 'most', store: 'none', topRatedPlus: false },
+      etsy: { offsiteAds: 'none' },
+      amazon: { categoryId: 'most', sizeTier: 'small_standard', weightOz: 8, plan: 'professional', inboundPerUnit: 0, storagePerUnit: 0 }
+    };
+    root.innerHTML =
+      '<form class="calc-form" onsubmit="return false;">' + commonInputs(p, state) +
+      '<div class="settings-grid">' + ebaySettings(p, state.ebay) + etsySettings(p, state.etsy) + amazonSettings(p, state.amazon) + '</div>' +
+      '<div class="actions"><button type="button" class="btn" data-act="example">Load the Etsy $30 example</button> ' +
+      '<button type="button" class="btn secondary" data-act="reset">Reset</button></div>' +
+      '</form>' + peakWarning() +
+      '<div class="results-grid" aria-live="polite"></div>' +
+      '<div class="solver-wrap"></div>' + trustBar() + savedSection(p);
+
+    function readState() {
+      var g = function (id) { var el = root.querySelector('#' + p + '-' + id); return el ? el.value : ''; };
+      state.price = parseFloat(g('price')) || 0;
+      state.shippingCharged = parseFloat(g('ship')) || 0;
+      state.tax = parseFloat(g('tax')) || 0;
+      state.shippingCost = parseFloat(g('shipcost')) || 0;
+      state.itemCost = parseFloat(g('cost')) || 0;
+      state.targetProfit = parseFloat(g('target')) || 0;
+      state.ebay.categoryId = g('ebay-cat');
+      state.ebay.store = g('ebay-store');
+      var trp = root.querySelector('#' + p + '-ebay-trp'); state.ebay.topRatedPlus = trp ? trp.checked : false;
+      state.etsy.offsiteAds = g('etsy-ads');
+      state.amazon.categoryId = g('amz-cat');
+      state.amazon.sizeTier = g('amz-tier');
+      state.amazon.weightOz = parseFloat(g('amz-weight')) || 0;
+      state.amazon.plan = g('amz-plan');
+      state.amazon.inboundPerUnit = parseFloat(g('amz-inbound')) || 0;
+      state.amazon.storagePerUnit = parseFloat(g('amz-storage')) || 0;
+    }
+
+    function render() {
+      readState();
+      var shared = { price: state.price, shippingCharged: state.shippingCharged, tax: state.tax, shippingCost: state.shippingCost, itemCost: state.itemCost, targetProfit: state.targetProfit };
+      var cmp = FC.compareAll({
+        ebay: Object.assign({}, shared, state.ebay),
+        etsy: Object.assign({}, shared, state.etsy),
+        amazon: Object.assign({}, shared, state.amazon)
+      }, DATA);
+      root.querySelector('.results-grid').innerHTML =
+        resultCard(cmp.ebay, cmp.best === 'ebay') + resultCard(cmp.etsy, cmp.best === 'etsy') + resultCard(cmp.amazon, cmp.best === 'amazon');
+      root.querySelector('.solver-wrap').innerHTML =
+        '<h3>Break-even &amp; reverse pricing</h3>' +
+        '<div class="solver-grid">' +
+        '<div><h4>eBay</h4>' + solverLines('ebay', Object.assign({}, shared, state.ebay)) + '</div>' +
+        '<div><h4>Etsy</h4>' + solverLines('etsy', Object.assign({}, shared, state.etsy)) + '</div>' +
+        '<div><h4>Amazon FBA</h4>' + solverLines('amazon', Object.assign({}, shared, state.amazon)) + '</div>' +
+        '</div>';
+    }
+
+    function applyState(s) {
+      if (!s) return;
+      var set = function (id, v) { var el = root.querySelector('#' + p + '-' + id); if (el) el.value = v; };
+      set('price', s.price); set('ship', s.shippingCharged); set('tax', s.tax);
+      set('shipcost', s.shippingCost); set('cost', s.itemCost); set('target', s.targetProfit);
+      if (s.ebay) { set('ebay-cat', s.ebay.categoryId); set('ebay-store', s.ebay.store); var trp = root.querySelector('#' + p + '-ebay-trp'); if (trp) trp.checked = !!s.ebay.topRatedPlus; }
+      if (s.etsy) set('etsy-ads', s.etsy.offsiteAds);
+      if (s.amazon) { set('amz-cat', s.amazon.categoryId); set('amz-tier', s.amazon.sizeTier); set('amz-weight', s.amazon.weightOz); set('amz-plan', s.amazon.plan); set('amz-inbound', s.amazon.inboundPerUnit); set('amz-storage', s.amazon.storagePerUnit); }
+      render();
+    }
+
+    root.addEventListener('input', render);
+    root.addEventListener('change', render);
+    root.querySelector('[data-act="example"]').addEventListener('click', function () {
+      applyState({ price: 25, shippingCharged: 5, tax: 0, shippingCost: 0, itemCost: 0, targetProfit: 10, etsy: { offsiteAds: 'none' } });
+    });
+    root.querySelector('[data-act="reset"]').addEventListener('click', function () {
+      applyState({ price: 25, shippingCharged: 5, tax: 0, shippingCost: 0, itemCost: 0, targetProfit: 10,
+        ebay: { categoryId: 'most', store: 'none', topRatedPlus: false }, etsy: { offsiteAds: 'none' },
+        amazon: { categoryId: 'most', sizeTier: 'small_standard', weightOz: 8, plan: 'professional', inboundPerUnit: 0, storagePerUnit: 0 } });
+    });
+    root.querySelector('[data-act="save"]').addEventListener('click', function () {
+      readState();
+      var name = (root.querySelector('#' + p + '-save-name').value || '').trim() || ('Product ' + FC.money(state.price));
+      var list = loadSaved();
+      list.unshift({ name: name, marketplace: 'All three', savedOn: new Date().toISOString().slice(0, 10), state: JSON.parse(JSON.stringify(state)) });
+      storeSaved(list);
+      root.querySelector('#' + p + '-save-name').value = '';
+      renderSavedList(root, p, applyState);
+    });
+    render();
+    renderSavedList(root, p, applyState);
+  }
+
+  /* ---------- Single-marketplace mode ---------- */
+  function initSingle(root, marketplace) {
+    var p = 'single';
+    var defaults = {
+      ebay: { price: 100, shippingCharged: 0, tax: 0, shippingCost: 7, itemCost: 40, targetProfit: 10, categoryId: 'most', store: 'none', topRatedPlus: false },
+      etsy: { price: 25, shippingCharged: 5, tax: 0, shippingCost: 0, itemCost: 0, targetProfit: 10, offsiteAds: 'none' },
+      amazon: { price: 24.99, shippingCharged: 0, tax: 0, shippingCost: 0, itemCost: 10, targetProfit: 10, categoryId: 'home_kitchen', sizeTier: 'large_standard', weightOz: 19.2, plan: 'professional', inboundPerUnit: 0, storagePerUnit: 0.04 }
+    };
+    var state = JSON.parse(JSON.stringify(defaults[marketplace]));
+    var settingsHtml = marketplace === 'ebay' ? ebaySettings(p, state) : marketplace === 'etsy' ? etsySettings(p, state) : amazonSettings(p, state);
+    root.innerHTML =
+      '<form class="calc-form" onsubmit="return false;">' + commonInputs(p, state) + settingsHtml +
+      '<div class="actions"><button type="button" class="btn" data-act="example">Load the worked example</button> ' +
+      '<button type="button" class="btn secondary" data-act="reset">Reset</button></div>' +
+      '</form>' + (marketplace === 'amazon' ? peakWarning() : '') +
+      '<div class="results-grid single" aria-live="polite"></div>' +
+      '<div class="solver-wrap"></div>' + trustBar(marketplace) + savedSection(p);
+
+    function readState() {
+      var g = function (id) { var el = root.querySelector('#' + p + '-' + id); return el ? el.value : ''; };
+      state.price = parseFloat(g('price')) || 0;
+      state.shippingCharged = parseFloat(g('ship')) || 0;
+      state.tax = parseFloat(g('tax')) || 0;
+      state.shippingCost = parseFloat(g('shipcost')) || 0;
+      state.itemCost = parseFloat(g('cost')) || 0;
+      state.targetProfit = parseFloat(g('target')) || 0;
+      if (marketplace === 'ebay') {
+        state.categoryId = g('ebay-cat'); state.store = g('ebay-store');
+        var trp = root.querySelector('#' + p + '-ebay-trp'); state.topRatedPlus = trp ? trp.checked : false;
+      }
+      if (marketplace === 'etsy') state.offsiteAds = g('etsy-ads');
+      if (marketplace === 'amazon') {
+        state.categoryId = g('amz-cat'); state.sizeTier = g('amz-tier');
+        state.weightOz = parseFloat(g('amz-weight')) || 0; state.plan = g('amz-plan');
+        state.inboundPerUnit = parseFloat(g('amz-inbound')) || 0; state.storagePerUnit = parseFloat(g('amz-storage')) || 0;
+      }
+    }
+
+    function render() {
+      readState();
+      var res = marketplace === 'ebay' ? FC.ebayCalc(state, DATA)
+        : marketplace === 'etsy' ? FC.etsyCalc(state, DATA)
+        : FC.amazonCalc(state, DATA);
+      root.querySelector('.results-grid').innerHTML = resultCard(res, false);
+      root.querySelector('.solver-wrap').innerHTML = '<h3>Break-even &amp; reverse pricing</h3>' + solverLines(marketplace, state);
+    }
+
+    function applyState(s) {
+      if (!s) return;
+      var set = function (id, v) { var el = root.querySelector('#' + p + '-' + id); if (el) el.value = v; };
+      set('price', s.price); set('ship', s.shippingCharged); set('tax', s.tax);
+      set('shipcost', s.shippingCost); set('cost', s.itemCost); set('target', s.targetProfit);
+      if (marketplace === 'ebay') { set('ebay-cat', s.categoryId); set('ebay-store', s.store); var trp = root.querySelector('#' + p + '-ebay-trp'); if (trp) trp.checked = !!s.topRatedPlus; }
+      if (marketplace === 'etsy') set('etsy-ads', s.offsiteAds);
+      if (marketplace === 'amazon') { set('amz-cat', s.categoryId); set('amz-tier', s.sizeTier); set('amz-weight', s.weightOz); set('amz-plan', s.plan); set('amz-inbound', s.inboundPerUnit); set('amz-storage', s.storagePerUnit); }
+      render();
+    }
+
+    root.addEventListener('input', render);
+    root.addEventListener('change', render);
+    root.querySelector('[data-act="example"]').addEventListener('click', function () { applyState(JSON.parse(JSON.stringify(defaults[marketplace]))); });
+    root.querySelector('[data-act="reset"]').addEventListener('click', function () { applyState(JSON.parse(JSON.stringify(defaults[marketplace]))); });
+    root.querySelector('[data-act="save"]').addEventListener('click', function () {
+      readState();
+      var name = (root.querySelector('#' + p + '-save-name').value || '').trim() || ('Product ' + FC.money(state.price));
+      var list = loadSaved();
+      list.unshift({ name: name, marketplace: marketplace, savedOn: new Date().toISOString().slice(0, 10), state: JSON.parse(JSON.stringify(state)) });
+      storeSaved(list);
+      root.querySelector('#' + p + '-save-name').value = '';
+      renderSavedList(root, p, applyState);
+    });
+    render();
+    renderSavedList(root, p, applyState);
+  }
+
+  /* ---------- Boot ---------- */
+  function boot() {
+    if (!DATA || !FC) return;
+    document.querySelectorAll('.calc-app').forEach(function (root) {
+      var mode = root.getAttribute('data-mode') || 'compare';
+      if (mode === 'compare') initCompare(root);
+      else initSingle(root, mode);
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
