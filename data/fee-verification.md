@@ -1,0 +1,55 @@
+# Fee Verification Record — Multi-Marketplace Seller Fee & Profit Calculator
+**Access date for all checks: 10 December 2026.**
+**Rule applied:** no fee entered the calculator without a source. Anything not verifiable is listed under NOT VERIFIED and is NOT in the math.
+
+## eBay — VERIFIED
+
+| Fee | Value | Source |
+|---|---|---|
+| Insertion fee | First 250 listings/month free (no store); then $0.35 per listing | eBay official "Selling fees" page (ebay.com/help/.../fees-for-optional-listing-upgrades?id=4822) and Seller Center "Seller fees" page — both quoted in search results 10 Dec 2026 |
+| Final value fee, most categories (no store) | 13.6% of total amount of sale up to $7,500 per item; 2.35% on the portion above | eBay official "Selling fees" page |
+| Final value fee base | Item price + handling + shipping charged to buyer + sales tax + other applicable fees | eBay official "Selling fees" page (export.ebay.com version: "The total amount of the sale includes the item price, any handling charges, any shipping costs collected from the buyer (some exceptions apply), sales tax, and any other applicable fees.") |
+| Per-order fee | $0.30 (total amount of sale $10.00 or less); $0.40 (over $10.00) | eBay official "Selling fees" page |
+| FVF by category (no store / Basic+) | Full table in data/ebay.json (books 15.3%, trading cards/coins 13.25%, bullion 13.6%/7%, bags 15%/9% whole-sale, jewelry 15%/9% whole-sale, watches 15%/6.5%/3%, shoes 8% at $150+ no per-order fee, guitars 6.7%, heavy equipment 3%/0.5%, NFTs 5%, etc.) | eBay official pages, via 5+ independent guides checked Oct–Nov 2026 against eBay's official Selling fees + Store selling fees pages (wealthypot, sellfy, nventory, e-commpartners, sellmath). All five agree on every rate used. |
+| Top Rated Plus discount | 10% off the percentage portion of the FVF only (NOT the per-order fee); US sellers only | eBay official Top Rated Seller page (export.ebay.com/en/growth/seller-performance/top-rated-seller/) |
+| Store subscriptions | Starter $4.95 (yearly) / $7.95 (monthly); Basic $21.95 / $27.95; Premium $59.95 / $74.95; Anchor $299.95 / $349.95; Enterprise $2,999.95 yearly only | eBay official "Store selling fees" page (ebay.com/help/selling/selling-fees/store-fees?id=4809) |
+
+## Etsy — VERIFIED (official pages fetched directly, 10 Dec 2026)
+
+| Fee | Value | Source |
+|---|---|---|
+| Listing fee | $0.20 USD per item | Etsy official Fees & Payments Policy (etsy.com/legal/fees), fetched 10 Dec 2026 10:47 UTC |
+| Transaction fee | 6.5% of price displayed + shipping + gift wrapping. US sellers: sales tax NOT included | Etsy official Fees & Payments Policy, fetched 10 Dec 2026 |
+| Payment processing fee (US) | 3% + $0.25 USD, assessed on the gross order amount including shipping and tax | Etsy official Etsy Payments Policy §9 (etsy.com/legal/etsy-payments), fetched 10 Dec 2026 10:48 UTC — table row: "United States \| 3% + 0.25 USD" |
+| Offsite Ads | 15% standard; 12% once shop reaches $10,000 in sales over prior 365 days (12% for life once qualified); on total order amount (US: sales tax NOT included); capped at $100 per attributed order | Etsy official Fees & Payments Policy, fetched 10 Dec 2026 |
+| Etsy Plus | $10/month subscription (not a per-order fee) | Etsy official Fees & Payments Policy |
+
+## Amazon FBA — VERIFIED (official page + published schedule)
+
+| Fee | Value | Source |
+|---|---|---|
+| Selling plans | Individual $0.99/item sold; Professional $39.99/month | Amazon official pricing page (sell.amazon.com/pricing), corroborated by FBAbase + taxomate + velocitysellers |
+| Referral fee, most categories | 15% of total sales price (item + shipping + gift wrap, excluding sales tax), $0.30 minimum per item | Amazon official pricing page content (sell.amazon.com/pricing), returned 10 Dec 2026; full category table in data/amazon.json matches FBAbase's table sourced from Amazon's published schedules |
+| Referral fee, other categories | Electronics/Computers 8%; Clothing 5%/10%/17% by price; Jewelry 20% to $250 then 5%; Grocery 8%/15%; Baby/Beauty 8%/15%; Automotive 12%; Device Accessories 45%; Media 15% + $1.80 closing fee; etc. (full table in data/amazon.json) | Amazon official pricing page content + FBAbase table |
+| FBA fulfilment fees | 3 price-band table (under $10 / $10–$50 / over $50) by size tier + weight, non-peak Jan 15–Oct 14 2026, excluding apparel — full table in data/amazon.json | FBAbase (fbabase.com/amazon-fba-fees), "Rates as of 8 August 2026, sourced from Amazon's published fee schedules". **Status: PLANNING ESTIMATE** — Amazon's full fulfilment schedule sits behind Seller Central login; the site labels it as such and tells users to verify in Seller Central Fee Preview |
+| Fuel & logistics surcharge | 3.5% on the fulfilment fee only, effective April 17, 2026 | Confirmed by 4+ independent guides citing Amazon (dimmath, cart.com, modernenterprisereport, fbabase, velocitysellers), 10 Dec 2026 |
+| Storage | Standard-size $0.78/cu ft Jan–Sep; $2.40/cu ft Oct–Dec | FBAbase + dimmath + cart.com, all citing Amazon |
+| Inbound placement fee | $0.14–$1.90/unit for minimal splits; $0 for Amazon-optimized splits | cart.com, velocitysellers, modernenterprisereport, all citing Amazon |
+
+## NOT VERIFIED — excluded from the calculator math
+
+| Item | Why | How the site handles it |
+|---|---|---|
+| Amazon FBA holiday peak fulfilment fees (Oct 15, 2026–Jan 14, 2027) | Exact per-tier peak table not retrievable from a public source; only "roughly $0.20–$3 more per unit" is reported | Excluded from math. The calculator shows a peak-season warning (we are in peak season on 10 Dec 2026) telling users peak fees are not included |
+| Amazon FBA fulfilment fee table, exact official figures | Behind Seller Central login; the table used is FBAbase's reproduction of Amazon's published schedules (see discrepancy below) | Labelled "planning estimate" on the site and in data/amazon.json; users are told to verify in Seller Central Fee Preview |
+| Etsy regulatory operating fee | Rate varies by jurisdiction; no single US rate published | Excluded; noted on the Etsy page |
+| Etsy currency conversion fee (2.5%) | Applies only when listing currency differs from payment account currency | Excluded; calculator is USD-only, noted on the site |
+| eBay Below Standard surcharge (+6%, +7% after 4 months) | Basis ambiguous in sources; applies only to Below Standard sellers | Excluded; noted on the eBay explainer |
+| eBay international fee (1.65%) | Applies only to buyers outside the US (unless eBay International Shipping) | Excluded; noted on the eBay explainer |
+| eBay Promoted Listings ad fees | Optional advertising, not a sale fee | Excluded; noted |
+
+## CONFLICTS FOUND (recorded, not silently resolved)
+
+1. **eBay US regulatory operating fee — CONFLICT.** netmarginlab (several pages, Oct 2026) claims a 0.35% regulatory operating fee applies to US business sellers. resellmargin.com, which states its figures were "checked against eBay's official help pages on 7 December 2026", lists "Regulatory operating fee: None" and states "eBay.com doesn't charge a regulatory operating fee." Medium's 2026 guide lists the US regulatory fee as "Included in base rate" and the 0.35% figure explicitly as a UK business-seller fee. **Resolution:** the 0.35% figure is a UK fee misapplied to the US by some calculator sites. The US fee is NOT charged. It is excluded from the math, and this conflict is recorded here.
+2. **Amazon small-standard fulfilment fees — SMALL DISCREPANCY.** dimmath.com (rates verified July 22, 2026) lists small-standard 2 oz at $3.22 in the $10–$50 band; FBAbase lists $3.32. Large-standard figures match exactly between the two sources ($4.60 for 12–16 oz, $5.04 for 1–1.25 lb). **Resolution:** FBAbase's table is used (most complete: all three price bands, full weight ladder, rates as of 8 Aug 2026). The discrepancy is at most $0.10/unit on small-standard items and is recorded here.
+3. **Etsy $30 order — RESOLVED, NOT A CONFLICT.** xTool and Sumwise both give $3.30 total fees on a $30 order ($25 item + $5 shipping, no tax). Convertica's $3.35 example includes 6% sales tax in the processing-fee base ($31.80). Both are correct under their own assumptions; the difference is the tax base, not an arithmetic error. The calculator includes a sales-tax input so both cases reproduce exactly (see TEST-REPORT.md, tests 1–2).
