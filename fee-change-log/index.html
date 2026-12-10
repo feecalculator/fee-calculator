@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fee Change Log — eBay, Etsy &amp; Amazon FBA Fee Updates</title>
+<meta name="description" content="Dated log of every fee used by this calculator, with sources and the date last checked — and everything we could not verify.">
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="container">
+    <a class="brand" href="../">FeeCalc<small>eBay · Etsy · Amazon FBA — what do you keep?</small></a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="../">Calculator</a>
+      <a href="../etsy-fee-calculator/">Etsy fee calculator</a>
+      <a href="../amazon-fba-calculator/">Amazon FBA calculator</a>
+      <a href="../ebay-vs-etsy-vs-amazon-fees/">eBay vs Etsy vs Amazon</a>
+      <a href="./" aria-current="page">Fee change log</a>
+      <a href="../about/">About</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="container">
+    <h1>Fee Change Log</h1>
+    <p class="lede">Every fee in this calculator, with its source and the date it was last checked. When a marketplace changes a fee, the change is recorded here first, then in the calculator. The full verification record — including conflicts we found and fees we could not verify — is in <a href="../data/fee-verification.md">data/fee-verification.md</a>.</p>
+
+    <h2>10 December 2026 — initial fee check (site launch)</h2>
+    <h3>eBay — verified against eBay's official Selling fees, Seller Center and Store fees pages</h3>
+    <ul>
+      <li>Final value fee, most categories: 13.6% up to $7,500 per item, 2.35% on the portion above (no store); 12.7% up to $2,500, 2.35% above (Basic store and above).</li>
+      <li>Final value fee base: item price + handling + shipping charged to buyer + sales tax + other applicable fees.</li>
+      <li>Per-order fee: $0.30 (total ≤ $10.00), $0.40 (total &gt; $10.00). Not charged on athletic-shoe sales of $150+.</li>
+      <li>Category rates (no store / Basic+): Books/Movies/Music 15.3%; trading cards &amp; coins 13.25%; bullion 13.6%/7%; bags 15%/9% (whole-sale); jewelry 15%/9% (whole-sale); watches 15%/6.5%/3%; athletic shoes 8% at $150+; guitars 6.7%; heavy equipment 3%/0.5%; NFTs 5%. Full table in <a href="../data/ebay.json">data/ebay.json</a>.</li>
+      <li>Top Rated Plus: 10% off the percentage portion of the final value fee only (US sellers).</li>
+      <li>Insertion fee: first 250 listings/month free (no store), then $0.35 per listing — per listing, not per sale, so not in the calculator.</li>
+      <li>Store subscriptions: Starter $4.95/$7.95, Basic $21.95/$27.95, Premium $59.95/$74.95, Anchor $299.95/$349.95, Enterprise $2,999.95/yearly (yearly/monthly plans).</li>
+    </ul>
+    <h3>Etsy — verified by direct fetch of Etsy's official Fees &amp; Payments Policy and Payments Policy §9</h3>
+    <ul>
+      <li>Listing fee: $0.20 per item.</li>
+      <li>Transaction fee: 6.5% of price + shipping + gift wrapping. US sellers: sales tax NOT included.</li>
+      <li>Payment processing (US): 3% + $0.25, on the gross order amount including shipping and tax.</li>
+      <li>Offsite Ads: 15% standard; 12% once the shop reaches $10,000 in sales over the prior 365 days (12% for life once qualified); capped at $100 per attributed order.</li>
+      <li>Etsy Plus: $10/month (not a per-order fee).</li>
+    </ul>
+    <h3>Amazon FBA — verified against Amazon's official pricing page and the published fee schedules</h3>
+    <ul>
+      <li>Selling plans: Individual $0.99/item sold; Professional $39.99/month.</li>
+      <li>Referral fee: 15% most categories (min $0.30), on price + shipping + gift wrap, excluding sales tax. Full 37-category table in <a href="../data/amazon.json">data/amazon.json</a>.</li>
+      <li>FBA fulfilment fees: non-peak rates (Jan 15 – Oct 14, 2026), three price bands (under $10 / $10–$50 / over $50), by size tier and weight. Rates as of 8 August 2026, reproduced from Amazon's published schedules. <strong>Planning estimate</strong> — verify in Seller Central Fee Preview.</li>
+      <li>Fuel &amp; logistics surcharge: 3.5% on the fulfilment fee, effective April 17, 2026 (confirmed by 4+ independent guides citing Amazon).</li>
+      <li>Storage: $0.78/cu ft Jan–Sep, $2.40/cu ft Oct–Dec (standard-size). Inbound placement: $0.14–$1.90/unit for minimal splits; $0 for Amazon-optimized splits.</li>
+    </ul>
+
+    <h2>Conflicts found on 10 December 2026</h2>
+    <ul>
+      <li><strong>eBay US regulatory operating fee:</strong> some calculator sites claim 0.35% for US business sellers. That figure is the UK business-seller fee, misapplied to the US. eBay.com does not charge a regulatory operating fee. Excluded from the calculator.</li>
+      <li><strong>Amazon small-standard fulfilment fees:</strong> one guide lists figures $0.02–$0.10 lower than the table used here (e.g. 2 oz: $3.22 vs $3.32 in the $10–$50 band). The table used is the most complete (all three price bands, full weight ladder); large-standard figures match exactly across sources.</li>
+      <li><strong>Etsy $30 order ($3.30 vs $3.35):</strong> not a conflict — the $3.35 figure includes 6% sales tax in the processing-fee base. Both are correct; the calculator reproduces both with its tax input.</li>
+    </ul>
+
+    <h2>Not verified — excluded from the calculator</h2>
+    <ul>
+      <li>Amazon holiday peak fulfilment fees (Oct 15, 2026 – Jan 14, 2027): exact per-tier table not retrievable from a public source. The calculator warns about this during peak season.</li>
+      <li>Amazon FBA fulfilment fee table, exact official figures: behind Seller Central login; the table used is a reproduction of Amazon's published schedules.</li>
+      <li>Etsy regulatory operating fee: rate varies by jurisdiction; no single US rate published.</li>
+      <li>eBay Below Standard surcharge (+6%, +7% after 4 months): basis ambiguous in sources; applies only to Below Standard sellers.</li>
+      <li>eBay international fee (1.65%): applies only to buyers outside the US.</li>
+    </ul>
+
+    <h2>How to check a fee yourself</h2>
+    <ul>
+      <li>eBay: <a href="https://www.ebay.com/help/selling/selling-fees/selling-fees?id=4822" target="_blank" rel="noopener">Selling fees</a> · <a href="https://www.ebay.com/help/selling/selling-fees/store-fees?id=4809" target="_blank" rel="noopener">Store fees</a></li>
+      <li>Etsy: <a href="https://www.etsy.com/legal/fees/" target="_blank" rel="noopener">Fees &amp; Payments Policy</a> · <a href="https://www.etsy.com/legal/etsy-payments/" target="_blank" rel="noopener">Payments Policy</a></li>
+      <li>Amazon: <a href="https://sell.amazon.com/pricing" target="_blank" rel="noopener">Selling on Amazon pricing</a> · Seller Central Fee Preview (login required)</li>
+    </ul>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <span>FeeCalc — a free tool for sellers. Fees last checked 10 December 2026.</span>
+    <span><a href="../about/">About</a> · <a href="../privacy/">Privacy</a> · <a href="../terms/">Terms</a> · <a href="../contact/">Contact</a></span>
+  </div>
+</footer>
+</body>
+</html>
