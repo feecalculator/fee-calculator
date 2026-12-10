@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://mahadmughal534-sys.github.io/fee-calculator/sitemap.xml
+Sitemap: https://feecalculator.github.io/fee-calculator/sitemap.xml
