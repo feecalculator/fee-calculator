@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multi-Marketplace Seller Fee &amp; Profit Calculator — eBay, Etsy &amp; Amazon FBA</title>
+<meta name="description" content="Free calculator: what do you keep after eBay, Etsy and Amazon FBA fees? Line-item fee breakdowns, net profit, margin, break-even price and reverse pricing. Fees last checked 10 December 2026.">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="container">
+    <a class="brand" href="./">FeeCalc<small>eBay · Etsy · Amazon FBA — what do you keep?</small></a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="./" aria-current="page">Calculator</a>
+      <a href="etsy-fee-calculator/">Etsy fee calculator</a>
+      <a href="amazon-fba-calculator/">Amazon FBA calculator</a>
+      <a href="ebay-vs-etsy-vs-amazon-fees/">eBay vs Etsy vs Amazon</a>
+      <a href="fee-change-log/">Fee change log</a>
+      <a href="about/">About</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="container">
+    <h1>Multi-Marketplace Seller Fee &amp; Profit Calculator</h1>
+    <p class="lede">Enter your price and costs once — see what eBay, Etsy and Amazon FBA each take, what you keep, and which one leaves you the most money. Every fee is shown line by line, with the rate and the exact base it is charged on.</p>
+
+    <div class="calc-app" data-mode="compare"></div>
+
+    <h2>How the numbers are worked out</h2>
+    <ul>
+      <li><strong>eBay</strong> charges its final value fee on the <em>total amount of the sale</em> — item price + shipping you charge + sales tax — plus a $0.30/$0.40 per-order fee. Rates depend on category and store. Top Rated Plus sellers get 10% off the percentage fee.</li>
+      <li><strong>Etsy</strong> charges a $0.20 listing fee, a 6.5% transaction fee on price + shipping (US sellers: no sales tax), and 3% + $0.25 payment processing on price + shipping + tax. Offsite Ads, when on, add 12% or 15%, capped at $100 per order.</li>
+      <li><strong>Amazon FBA</strong> charges a referral fee on price + shipping + gift wrap (no tax), a fulfilment fee by package size and weight, and a 3.5% fuel &amp; logistics surcharge on the fulfilment fee. Individual sellers also pay $0.99 per item.</li>
+    </ul>
+
+    <h2>Worked example: a $30 Etsy order</h2>
+    <p>Item price $25 + $5 shipping, no tax, no Offsite Ads. Click “Load the Etsy $30 example” above and check the Etsy card:</p>
+    <div class="table-scroll">
+    <table>
+      <thead><tr><th>Fee</th><th>Math</th><th>Amount</th></tr></thead>
+      <tbody>
+        <tr><td>Listing fee</td><td>Flat</td><td>$0.20</td></tr>
+        <tr><td>Transaction fee</td><td>6.5% × $30.00</td><td>$1.95</td></tr>
+        <tr><td>Payment processing</td><td>3% × $30.00 + $0.25</td><td>$1.15</td></tr>
+        <tr><td><strong>Total fees</strong></td><td></td><td><strong>$3.30</strong></td></tr>
+        <tr><td>You keep</td><td>$30.00 − $3.30</td><td>$26.70</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p>Add 6% sales tax ($1.80) and the total becomes $3.35 — the processing fee is charged on the tax too, while the transaction fee is not. Try it: set “Sales tax collected” to 1.80.</p>
+
+    <h2>What this calculator does not include</h2>
+    <ul>
+      <li><strong>eBay insertion fees</strong> ($0.35 per listing after the first 250 free per month) — they are per listing, not per sale.</li>
+      <li><strong>eBay store subscriptions</strong> ($4.95–$2,999.95/month) and <strong>Amazon Professional</strong> ($39.99/month) — monthly costs, not per-unit costs. The per-unit effect depends on your sales volume.</li>
+      <li><strong>Amazon holiday peak fulfilment fees</strong> (Oct 15 – Jan 14) — the exact per-tier peak table is not published publicly, so it is excluded and flagged on the calculator.</li>
+      <li><strong>Advertising</strong> (eBay Promoted Listings, Etsy Ads) and <strong>Etsy regulatory operating fees</strong>, which vary by jurisdiction.</li>
+    </ul>
+    <p>See the <a href="fee-change-log/">fee change log</a> for the full list of verified fees, sources and dates, and everything we could not verify.</p>
+
+    <h2>More calculators &amp; guides</h2>
+    <div class="card-grid">
+      <div class="card"><h3><a href="etsy-fee-calculator/">Etsy fee calculator</a></h3><p>Etsy-only view: listing, transaction, processing and Offsite Ads fees, with the $30 worked example and a tax explainer.</p></div>
+      <div class="card"><h3><a href="amazon-fba-calculator/">Amazon FBA calculator</a></h3><p>Amazon-only view: referral fee by category, fulfilment fee by size/weight tier, fuel surcharge, storage and inbound placement.</p></div>
+      <div class="card"><h3><a href="ebay-vs-etsy-vs-amazon-fees/">eBay vs Etsy vs Amazon fees</a></h3><p>The three fee structures side by side, and when each marketplace wins — with a worked $30 example on all three.</p></div>
+      <div class="card"><h3><a href="fee-change-log/">Fee change log</a></h3><p>Every fee on this site with its source, the date it was last checked, and what we could not verify.</p></div>
+    </div>
+
+    <h2>Frequently asked questions</h2>
+    <dl class="faq">
+      <dt>Is this calculator free?</dt>
+      <dd>Yes. No account, no sign-up, nothing is sent to a server. Saved products are stored in your own browser (localStorage) only.</dd>
+      <dt>Are the fees up to date?</dt>
+      <dd>Every fee was last checked against official pages on 10 December 2026, and each page shows its sources. Marketplaces change fees — check the fee change log and the linked official pages before a big pricing decision.</dd>
+      <dt>Why is the Amazon fulfilment fee labelled a planning estimate?</dt>
+      <dd>Amazon's full fulfilment fee schedule sits behind a Seller Central login. The table here is reproduced from Amazon's published schedules (rates as of 8 August 2026). Always confirm your exact fee in Seller Central's Fee Preview before listing.</dd>
+      <dt>Does the calculator include sales tax I owe?</dt>
+      <dd>No. The marketplaces collect and remit sales tax for you in most cases; tax you collect is not money you keep, so it is excluded from profit. It is included only where a marketplace charges a fee on it (eBay's final value fee and Etsy's processing fee).</dd>
+      <dt>What is reverse pricing?</dt>
+      <dd>Enter the profit you want per sale and the calculator finds the list price that leaves you exactly that much after all fees — useful when you are setting a price, not checking one.</dd>
+    </dl>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <span>FeeCalc — a free tool for sellers. Fees last checked 10 December 2026.</span>
+    <span><a href="about/">About</a> · <a href="privacy/">Privacy</a> · <a href="terms/">Terms</a> · <a href="contact/">Contact</a></span>
+  </div>
+</footer>
+<script src="assets/js/fees.js"></script>
+<script src="assets/js/calc-math.js"></script>
+<script src="assets/js/calculator.js"></script>
+</body>
+</html>
