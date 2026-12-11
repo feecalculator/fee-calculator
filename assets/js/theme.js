@@ -20,7 +20,21 @@
     var b = document.getElementById('theme-toggle');
     if (b) b.setAttribute('aria-label', t === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
   }
+  /* Service worker registration (Batch 6) — offline support for the
+     calculator. Only on http/https (file:// has no service workers and
+     GitHub Pages serves this site under /fee-calculator/). A failed
+     registration is silent by design: the site works exactly the same
+     online without it. The worker itself is cache-first for static
+     assets and network-first for pages, so updates are never stale. */
+  function registerServiceWorker() {
+    try {
+      if (!('serviceWorker' in navigator)) return;
+      if (!window.location || (window.location.protocol !== 'http:' && window.location.protocol !== 'https:')) return;
+      navigator.serviceWorker.register('/fee-calculator/sw.js').catch(function () { /* offline support is a nicety */ });
+    } catch (e) { /* never throw */ }
+  }
   function init() {
+    registerServiceWorker();
     var t = get();
     if (!t) {
       try {
