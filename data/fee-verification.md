@@ -36,6 +36,13 @@
 | Storage | Standard-size $0.78/cu ft Jan–Sep; $2.40/cu ft Oct–Dec | FBAbase + dimmath + cart.com, all citing Amazon. Re-checked 11 Dec 2026: still BLOCKED behind Seller Central login. |
 | Inbound placement fee | $0.14–$1.90/unit for minimal splits; $0 for Amazon-optimized splits | cart.com, velocitysellers, modernenterprisereport, all citing Amazon. Re-checked 11 Dec 2026: still BLOCKED behind Seller Central login. |
 
+## UK fee verification — 11 December 2026 (Batch 2)
+
+The calculator itself is US-fee based. The UK notes on the eBay and Etsy pages were verified from official pages on 11 Dec 2026:
+
+- **eBay UK (ebay.co.uk, "Fees for private sellers", last updated 1 Dec 2026):** UK-based private sellers currently pay NO final value fee and NO regulatory operating fee when items sell (motors excluded). 300 free listings/month (400 with an eBay Shop subscription at £19.99/month); 35p per extra listing. 3% international fee when delivering outside the UK without eBay International Shipping. Dispute fee £16.80. UK seller currency conversion charge 2.75%. Private sellers residing OUTSIDE the UK: final value fee 12.8% of the total sale + 30p per order (3% on the portion above £5,000), trainers 8% + 30p at £100+, plus a 0.42% regulatory operating fee. Business-seller rates are separate and were NOT verified — the site says so and does not state them.
+- **Etsy UK (etsy.com/uk/legal/fees/, Fees & Payments Policy):** listing fee $0.20 USD and transaction fee 6.5% are the same worldwide. Outside the US the 6.5% applies to the VAT-inclusive listing price (UK prices include VAT), and Offsite Ads fees likewise apply to taxes in prices. A Regulatory Operating fee applies to UK sellers (exact percentage in Etsy's help article linked from the policy; NOT stated on the site). Payment processing fees vary by country — not the US 3% + $0.25 for UK sellers. No UK rates were added to the calculator math; the notes are informational only.
+
 ## NOT VERIFIED — excluded from the calculator math
 
 | Item | Why | How the site handles it |
