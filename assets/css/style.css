@@ -152,9 +152,18 @@ table.breakdown tfoot td { font-weight: 800; border-top: 2px solid var(--ink); f
 .share a:hover, .share button.share-copy:hover { background: var(--accent-soft); text-decoration: none; }
 .author-line { font-size: 0.95rem; color: var(--muted); }
 
+/* ---------- Batch 2 (11 Dec 2026): automatic calculation history ---------- */
+.history { border: 1px solid var(--line); border-radius: var(--radius); padding: 0.85rem 1.1rem; margin: 1.5rem 0; background: #fff; box-shadow: var(--shadow-sm); }
+.history summary { font-weight: 700; cursor: pointer; }
+.history-actions { margin: 0.75rem 0 0.25rem; }
+.history-list { list-style: none; padding: 0; margin: 0.5rem 0 0; }
+.history-list li { padding: 0.4rem 0; border-top: 1px solid var(--line); }
+.monthly-summary { margin-top: 0.75rem; }
+.monthly-summary h4 { margin: 0.25rem 0 0.5rem; }
+
 /* ---------- Print: results only ---------- */
 @media print {
-  .site-header, .site-footer, .calc-form, .actions, .saved, .share, .card-actions { display: none !important; }
+  .site-header, .site-footer, .calc-form, .actions, .saved, .history, .share, .card-actions { display: none !important; }
   main { background: none; padding: 0; }
   body { font-size: 0.85rem; }
   .result-card { box-shadow: none; break-inside: avoid; }
