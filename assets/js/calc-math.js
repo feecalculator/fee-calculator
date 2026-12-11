@@ -367,6 +367,27 @@ var FeeCalc = (function () {
   function breakEven(marketplace, inp, data) { return solvePrice(marketplace, inp, data, 0); }
   function reversePrice(marketplace, inp, data, targetProfit) { return solvePrice(marketplace, inp, data, targetProfit); }
 
+  /* ---------------- Bulk calculator (Batch 6) ----------------
+     One row: { marketplace: 'ebay'|'etsy'|'amazon', price,
+     shippingCharged, shippingCost, itemCost }. Marketplace-specific
+     options are the defaults the single calculators open with (eBay:
+     most categories, no store; Etsy: no Offsite Ads; Amazon: most
+     categories, small standard 8 oz, Professional plan). Returns the
+     same result shape as the single calcs. bulkTotals sums revenue,
+     fees and net profit across rows and gives the overall margin. */
+  function bulkCalc(row, data) {
+    var shared = { price: +row.price || 0, shippingCharged: +row.shippingCharged || 0, tax: 0, shippingCost: +row.shippingCost || 0, itemCost: +row.itemCost || 0, targetProfit: 0, adSpend: 0, returnsCost: 0 };
+    if (row.marketplace === 'etsy') return etsyCalc(Object.assign({}, shared, { offsiteAds: 'none' }), data);
+    if (row.marketplace === 'amazon') return amazonCalc(Object.assign({}, shared, { categoryId: 'most', sizeTier: 'small_standard', weightOz: 8, plan: 'professional', inboundPerUnit: 0, storagePerUnit: 0 }), data);
+    return ebayCalc(Object.assign({}, shared, { categoryId: 'most', store: 'none', topRatedPlus: false }), data);
+  }
+  function bulkTotals(results) {
+    var revenue = 0, fees = 0, net = 0;
+    results.forEach(function (r) { if (!r) return; revenue += r.revenue; fees += r.totalFees; net += r.netProfit; });
+    revenue = round2(revenue); fees = round2(fees); net = round2(net);
+    return { revenue: revenue, totalFees: fees, netProfit: net, marginPct: revenue > 0 ? round2(net / revenue * 100) : 0 };
+  }
+
   function compareAll(inp, data) {
     var ebay = ebayCalc(inp.ebay, data);
     var etsy = etsyCalc(inp.etsy, data);
@@ -381,6 +402,7 @@ var FeeCalc = (function () {
     round2: round2, money: money, grossProfit: grossProfit, roiPct: roiPct,
     tieredFee: tieredFee, wholeFee: wholeFee, describeBands: describeBands,
     storageFromDimensions: storageFromDimensions,
+    bulkCalc: bulkCalc, bulkTotals: bulkTotals,
     ebayCalc: ebayCalc, etsyCalc: etsyCalc, amazonCalc: amazonCalc,
     priceBand: priceBand, fulfilmentFee: fulfilmentFee,
     breakEven: breakEven, reversePrice: reversePrice, profitAt: profitAt,
