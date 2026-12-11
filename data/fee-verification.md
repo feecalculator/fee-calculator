@@ -1,5 +1,5 @@
 # Fee Verification Record — Multi-Marketplace Seller Fee & Profit Calculator
-**Access date for all checks: 10 December 2026.**
+**Access date for all checks: 10 December 2026. Re-checked 11 December 2026: eBay and Etsy fees verified unchanged against official pages; Amazon FBA dollar rates still BLOCKED behind Seller Central login.**
 **Rule applied:** no fee entered the calculator without a source. Anything not verifiable is listed under NOT VERIFIED and is NOT in the math.
 
 ## eBay — VERIFIED
@@ -31,10 +31,10 @@
 | Selling plans | Individual $0.99/item sold; Professional $39.99/month | Amazon official pricing page (sell.amazon.com/pricing), corroborated by FBAbase + taxomate + velocitysellers |
 | Referral fee, most categories | 15% of total sales price (item + shipping + gift wrap, excluding sales tax), $0.30 minimum per item | Amazon official pricing page content (sell.amazon.com/pricing), returned 10 Dec 2026; full category table in data/amazon.json matches FBAbase's table sourced from Amazon's published schedules |
 | Referral fee, other categories | Electronics/Computers 8%; Clothing 5%/10%/17% by price; Jewelry 20% to $250 then 5%; Grocery 8%/15%; Baby/Beauty 8%/15%; Automotive 12%; Device Accessories 45%; Media 15% + $1.80 closing fee; etc. (full table in data/amazon.json) | Amazon official pricing page content + FBAbase table |
-| FBA fulfilment fees | 3 price-band table (under $10 / $10–$50 / over $50) by size tier + weight, non-peak Jan 15–Oct 14 2026, excluding apparel — full table in data/amazon.json | FBAbase (fbabase.com/amazon-fba-fees), "Rates as of 8 August 2026, sourced from Amazon's published fee schedules". **Status: PLANNING ESTIMATE** — Amazon's full fulfilment schedule sits behind Seller Central login; the site labels it as such and tells users to verify in Seller Central Fee Preview |
-| Fuel & logistics surcharge | 3.5% on the fulfilment fee only, effective April 17, 2026 | Confirmed by 4+ independent guides citing Amazon (dimmath, cart.com, modernenterprisereport, fbabase, velocitysellers), 10 Dec 2026 |
-| Storage | Standard-size $0.78/cu ft Jan–Sep; $2.40/cu ft Oct–Dec | FBAbase + dimmath + cart.com, all citing Amazon |
-| Inbound placement fee | $0.14–$1.90/unit for minimal splits; $0 for Amazon-optimized splits | cart.com, velocitysellers, modernenterprisereport, all citing Amazon |
+| FBA fulfilment fees | 3 price-band table (under $10 / $10–$50 / over $50) by size tier + weight, non-peak Jan 15–Oct 14 2026, excluding apparel — full table in data/amazon.json | FBAbase (fbabase.com/amazon-fba-fees), "Rates as of 8 August 2026, sourced from Amazon's published fee schedules". **Status: PLANNING ESTIMATE** — Amazon's full fulfilment schedule sits behind Seller Central login; the site labels it as such and tells users to verify in Seller Central Fee Preview. Re-checked 11 Dec 2026: still BLOCKED — official sell.amazon.com FBA pages publish no per-tier dollar rates; schedule remains behind Seller Central login. |
+| Fuel & logistics surcharge | 3.5% on the fulfilment fee only, effective April 17, 2026 | Confirmed by 4+ independent guides citing Amazon (dimmath, cart.com, modernenterprisereport, fbabase, velocitysellers), 10 Dec 2026. Re-checked 11 Dec 2026: still BLOCKED behind Seller Central login. |
+| Storage | Standard-size $0.78/cu ft Jan–Sep; $2.40/cu ft Oct–Dec | FBAbase + dimmath + cart.com, all citing Amazon. Re-checked 11 Dec 2026: still BLOCKED behind Seller Central login. |
+| Inbound placement fee | $0.14–$1.90/unit for minimal splits; $0 for Amazon-optimized splits | cart.com, velocitysellers, modernenterprisereport, all citing Amazon. Re-checked 11 Dec 2026: still BLOCKED behind Seller Central login. |
 
 ## NOT VERIFIED — excluded from the calculator math
 
@@ -42,9 +42,9 @@
 |---|---|---|
 | Amazon FBA holiday peak fulfilment fees (Oct 15, 2026–Jan 14, 2027) | Exact per-tier peak table not retrievable from a public source; only "roughly $0.20–$3 more per unit" is reported | Excluded from math. The calculator shows a peak-season warning (we are in peak season on 10 Dec 2026) telling users peak fees are not included |
 | Amazon FBA fulfilment fee table, exact official figures | Behind Seller Central login; the table used is FBAbase's reproduction of Amazon's published schedules (see discrepancy below) | Labelled "planning estimate" on the site and in data/amazon.json; users are told to verify in Seller Central Fee Preview |
-| Etsy regulatory operating fee | Rate varies by jurisdiction; no single US rate published | Excluded; noted on the Etsy page |
+| Etsy regulatory operating fee | US sellers are NOT charged — official Etsy Help lists applicable countries as UK, France, Italy, India, Spain, Türkiye, Vietnam, Canada; US not listed (checked 11 Dec 2026) | Excluded; noted on the Etsy page |
 | Etsy currency conversion fee (2.5%) | Applies only when listing currency differs from payment account currency | Excluded; calculator is USD-only, noted on the site |
-| eBay Below Standard surcharge (+6%, +7% after 4 months) | Basis ambiguous in sources; applies only to Below Standard sellers | Excluded; noted on the eBay explainer |
+| eBay Below Standard surcharge (+6%, +7% after 4 months) | Basis confirmed 11 Dec 2026 from official eBay Selling fees page: +6% on FVF (+7% after 4 months); Very High item-not-as-described +5%/+6%. Applies only to Below Standard sellers | Excluded; noted on the eBay explainer |
 | eBay international fee (1.65%) | Applies only to buyers outside the US (unless eBay International Shipping) | Excluded; noted on the eBay explainer |
 | eBay Promoted Listings ad fees | Optional advertising, not a sale fee | Excluded; noted |
 
