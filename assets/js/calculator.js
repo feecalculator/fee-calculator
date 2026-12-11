@@ -236,13 +236,30 @@
       'We could not verify the exact per-tier peak table from a public source, so peak rates are NOT included in the numbers below. Expect your real FBA fee to be a little higher.</p>';
   }
 
+  /* ---------- Storage: localStorage, with an in-memory fallback ----------
+     On file:// pages the origin is opaque and localStorage throws, so
+     saved products and history would silently do nothing. Probe once:
+     if localStorage is unusable, keep the same data in memory for the
+     session instead. Real browsers (http/https) always use localStorage. */
+  var memStore = {};
+  var lsOK = false;
+  try { localStorage.setItem('__feeCalc_probe__', '1'); localStorage.removeItem('__feeCalc_probe__'); lsOK = true; } catch (e) { lsOK = false; }
+  function lsGet(k) {
+    if (lsOK) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+    return (k in memStore) ? memStore[k] : null;
+  }
+  function lsSet(k, v) {
+    if (lsOK) { try { localStorage.setItem(k, v); return; } catch (e) { /* fall through to memory */ } }
+    memStore[k] = v;
+  }
+
   /* ---------- Saved products (localStorage, max 20, no account) ---------- */
   var SAVE_KEY = 'feeCalc.savedProducts.v1';
   function loadSaved() {
-    try { return JSON.parse(localStorage.getItem(SAVE_KEY) || '[]'); } catch (e) { return []; }
+    try { return JSON.parse(lsGet(SAVE_KEY) || '[]'); } catch (e) { return []; }
   }
   function storeSaved(list) {
-    try { localStorage.setItem(SAVE_KEY, JSON.stringify(list.slice(0, 20))); } catch (e) { /* storage unavailable */ }
+    try { lsSet(SAVE_KEY, JSON.stringify(list.slice(0, 20))); } catch (e) { /* storage unavailable */ }
   }
 
   function savedSection(p, getState) {
@@ -274,6 +291,89 @@
     });
   }
 
+  /* ---------- Automatic calculation history (Batch 2) ----------
+     Every completed calculation is logged automatically to a SEPARATE
+     localStorage key from the manually saved products (max 20, newest
+     first). Nothing leaves the browser — no account, no server.
+     Logged only after the visitor changes something (never on page
+     load), debounced so typing does not flood the list, and never
+     twice in a row for the same inputs. */
+  var HIST_KEY = 'feeCalc.history.v1';
+  var HIST_MAX = 20;
+  var HIST_DEBOUNCE_MS = 1200;
+  function loadHistory() {
+    try { return JSON.parse(lsGet(HIST_KEY) || '[]'); } catch (e) { return []; }
+  }
+  function storeHistory(list) {
+    try { lsSet(HIST_KEY, JSON.stringify(list.slice(0, HIST_MAX))); } catch (e) { /* storage unavailable */ }
+  }
+  function fmtDate(ts) {
+    try { return new Date(ts).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ts; }
+  }
+  function mpName(mp) { return { ebay: 'eBay', etsy: 'Etsy', amazon: 'Amazon' }[mp] || mp; }
+  function histLabel(e) {
+    var mp = e.mode === 'compare' ? 'All three' : mpName(e.mode);
+    return mp + ' · ' + FC.money(e.price) + (e.ship ? ' + ' + FC.money(e.ship) + ' ship' : '');
+  }
+  function histSummary(e) {
+    return Object.keys(e.results).map(function (mp) {
+      var r = e.results[mp];
+      return mpName(mp) + ' fees ' + FC.money(r.fees) + ', net ' + FC.money(r.net) + ', margin ' + r.margin.toFixed(1) + '%';
+    }).join(' · ');
+  }
+  function monthlySummaryHtml(entries) {
+    var now = new Date();
+    var rows = { ebay: { n: 0, fees: 0, net: 0 }, etsy: { n: 0, fees: 0, net: 0 }, amazon: { n: 0, fees: 0, net: 0 } };
+    var any = false;
+    entries.forEach(function (e) {
+      var d = new Date(e.ts);
+      if (d.getFullYear() !== now.getFullYear() || d.getMonth() !== now.getMonth()) return;
+      Object.keys(e.results).forEach(function (mp) {
+        if (!rows[mp]) return;
+        rows[mp].n++; rows[mp].fees += e.results[mp].fees; rows[mp].net += e.results[mp].net; any = true;
+      });
+    });
+    if (!any) return '<p class="hint">No calculations this month yet.</p>';
+    var monthName = now.toLocaleString(undefined, { month: 'long', year: 'numeric' });
+    var html = '<h4>This month — ' + esc(monthName) + '</h4><table><thead><tr><th>Marketplace</th><th>Calculations</th><th>Total fees</th><th>Total net profit</th></tr></thead><tbody>';
+    ['ebay', 'etsy', 'amazon'].forEach(function (mp) {
+      var r = rows[mp];
+      if (!r.n) return;
+      html += '<tr><td>' + mpName(mp) + '</td><td>' + r.n + '</td><td>' + FC.money(r.fees) + '</td><td>' + FC.money(r.net) + '</td></tr>';
+    });
+    return html + '</tbody></table><p class="hint">A compare run counts once per marketplace. Only calculations made in this browser are counted.</p>';
+  }
+  function historySection(p, showSummary) {
+    return '<details class="history"><summary>Recent calculations (0 / 20)</summary>' +
+      (showSummary ? '<div class="monthly-summary"></div>' : '') +
+      '<div class="history-actions"><button type="button" class="btn secondary" data-act="clear-history">Clear history</button></div>' +
+      '<ul class="history-list"><li class="hint">Nothing calculated yet. History is recorded automatically when you change a value — it stays in this browser only, no account, nothing leaves your device.</li></ul></details>';
+  }
+  function renderHistoryList(root, p, applyState, showSummary) {
+    var list = loadHistory();
+    var ul = root.querySelector('.history-list');
+    if (!ul) return;
+    ul.innerHTML = list.length ? list.map(function (e, i) {
+      return '<li><button type="button" class="linklike" data-hist-load="' + i + '">' + esc(histLabel(e)) + '</button> ' +
+        '<span class="hint">' + esc(histSummary(e)) + ' · ' + esc(fmtDate(e.ts)) + '</span> ' +
+        '<button type="button" class="linklike danger" data-hist-del="' + i + '">Delete</button></li>';
+    }).join('') : '<li class="hint">Nothing calculated yet. History is recorded automatically when you change a value — it stays in this browser only, no account, nothing leaves your device.</li>';
+    var summary = root.querySelector('.history summary');
+    if (summary) summary.textContent = 'Recent calculations (' + list.length + ' / 20)';
+    if (showSummary) {
+      var ms = root.querySelector('.monthly-summary');
+      if (ms) ms.innerHTML = monthlySummaryHtml(list);
+    }
+    ul.querySelectorAll('[data-hist-load]').forEach(function (b) {
+      b.addEventListener('click', function () { applyState(loadHistory()[+b.getAttribute('data-hist-load')].state); });
+    });
+    ul.querySelectorAll('[data-hist-del]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var l = loadHistory(); l.splice(+b.getAttribute('data-hist-del'), 1); storeHistory(l); renderHistoryList(root, p, applyState, showSummary);
+      });
+    });
+  }
+
   /* ---------- Compare mode (home page) ---------- */
   function initCompare(root) {
     var p = 'cmp';
@@ -291,7 +391,38 @@
       '<button type="button" class="btn secondary" data-act="print">Print results</button></div>' +
       '</form>' + peakWarning() +
       '<div class="results-grid" aria-live="polite"></div>' +
-      '<div class="solver-wrap"></div>' + trustBar() + savedSection(p);
+      '<div class="solver-wrap"></div>' + trustBar() + savedSection(p) + historySection(p, true);
+
+    // --- Automatic history (Batch 2): debounced log after the visitor
+    // changes something. Never logs the defaults on page load.
+    var histTimer = null;
+    var userTouched = false;
+    function scheduleLog() {
+      if (!userTouched) return;
+      if (histTimer) clearTimeout(histTimer);
+      histTimer = setTimeout(logHistoryNow, HIST_DEBOUNCE_MS);
+    }
+    function logHistoryNow() {
+      if (!(state.price > 0)) return;
+      var last = root._lastResults || {};
+      if (!last.ebay || !last.etsy || !last.amazon) return;
+      var entry = {
+        ts: new Date().toISOString(), mode: 'compare',
+        price: state.price, ship: state.shippingCharged,
+        state: JSON.parse(JSON.stringify(state)),
+        results: {
+          ebay: { fees: last.ebay.totalFees, net: last.ebay.netProfit, margin: last.ebay.marginPct },
+          etsy: { fees: last.etsy.totalFees, net: last.etsy.netProfit, margin: last.etsy.marginPct },
+          amazon: { fees: last.amazon.totalFees, net: last.amazon.netProfit, margin: last.amazon.marginPct }
+        }
+      };
+      var list = loadHistory();
+      var prev = list[0];
+      if (prev && JSON.stringify(prev.state) === JSON.stringify(entry.state)) return; // same inputs twice in a row
+      list.unshift(entry);
+      storeHistory(list);
+      renderHistoryList(root, p, applyState, true);
+    }
 
     // Delegated copy handler: result cards re-render on every keystroke,
     // so the button cannot hold a direct listener. The last computed
@@ -346,11 +477,13 @@
         '<div><h4>Etsy</h4>' + solverLines('etsy', Object.assign({}, shared, state.etsy)) + '</div>' +
         '<div><h4>Amazon FBA</h4>' + solverLines('amazon', Object.assign({}, shared, state.amazon)) + '</div>' +
         '</div>';
+      scheduleLog();
     }
 
     function applyState(s) {
       if (!s) return;
-      var set = function (id, v) { var el = root.querySelector('#' + p + '-' + id); if (el) el.value = v; };
+      userTouched = true;
+      var set = function (id, v) { if (v === undefined || v === null) return; var el = root.querySelector('#' + p + '-' + id); if (el) el.value = v; };
       set('price', s.price); set('ship', s.shippingCharged); set('tax', s.tax);
       set('shipcost', s.shippingCost); set('cost', s.itemCost); set('target', s.targetProfit);
       if (s.ebay) { set('ebay-cat', s.ebay.categoryId); set('ebay-store', s.ebay.store); var trp = root.querySelector('#' + p + '-ebay-trp'); if (trp) trp.checked = !!s.ebay.topRatedPlus; }
@@ -359,8 +492,8 @@
       render();
     }
 
-    root.addEventListener('input', render);
-    root.addEventListener('change', render);
+    root.addEventListener('input', function () { userTouched = true; render(); });
+    root.addEventListener('change', function () { userTouched = true; render(); });
     root.querySelector('[data-act="example"]').addEventListener('click', function () {
       applyState({ price: 25, shippingCharged: 5, tax: 0, shippingCost: 0, itemCost: 0, targetProfit: 10, etsy: { offsiteAds: 'none' } });
     });
@@ -381,6 +514,9 @@
     });
     render();
     renderSavedList(root, p, applyState);
+    var clearHist = root.querySelector('[data-act="clear-history"]');
+    if (clearHist) clearHist.addEventListener('click', function () { storeHistory([]); renderHistoryList(root, p, applyState, true); });
+    renderHistoryList(root, p, applyState, true);
   }
 
   /* ---------- Single-marketplace mode ---------- */
@@ -400,7 +536,35 @@
       '<button type="button" class="btn secondary" data-act="print">Print results</button></div>' +
       '</form>' + (marketplace === 'amazon' ? peakWarning() : '') +
       '<div class="results-grid single" aria-live="polite"></div>' +
-      '<div class="solver-wrap"></div>' + trustBar(marketplace) + savedSection(p);
+      '<div class="solver-wrap"></div>' + trustBar(marketplace) + savedSection(p) + historySection(p, false);
+
+    // --- Automatic history (Batch 2): see initCompare for the rules.
+    var histTimer = null;
+    var userTouched = false;
+    function scheduleLog() {
+      if (!userTouched) return;
+      if (histTimer) clearTimeout(histTimer);
+      histTimer = setTimeout(logHistoryNow, HIST_DEBOUNCE_MS);
+    }
+    function logHistoryNow() {
+      if (!(state.price > 0)) return;
+      var last = root._lastResults || {};
+      var res = last[marketplace];
+      if (!res) return;
+      var entry = {
+        ts: new Date().toISOString(), mode: marketplace,
+        price: state.price, ship: state.shippingCharged,
+        state: JSON.parse(JSON.stringify(state)),
+        results: {}
+      };
+      entry.results[marketplace] = { fees: res.totalFees, net: res.netProfit, margin: res.marginPct };
+      var list = loadHistory();
+      var prev = list[0];
+      if (prev && JSON.stringify(prev.state) === JSON.stringify(entry.state)) return;
+      list.unshift(entry);
+      storeHistory(list);
+      renderHistoryList(root, p, applyState, false);
+    }
 
     // Delegated copy handler — see initCompare for why it is delegated.
     root.addEventListener('click', function (e) {
@@ -444,11 +608,13 @@
       root._lastResults[marketplace] = res;
       root.querySelector('.results-grid').innerHTML = resultCard(res, false, marketplace);
       root.querySelector('.solver-wrap').innerHTML = '<h3>Break-even &amp; reverse pricing</h3>' + solverLines(marketplace, state);
+      scheduleLog();
     }
 
     function applyState(s) {
       if (!s) return;
-      var set = function (id, v) { var el = root.querySelector('#' + p + '-' + id); if (el) el.value = v; };
+      userTouched = true;
+      var set = function (id, v) { if (v === undefined || v === null) return; var el = root.querySelector('#' + p + '-' + id); if (el) el.value = v; };
       set('price', s.price); set('ship', s.shippingCharged); set('tax', s.tax);
       set('shipcost', s.shippingCost); set('cost', s.itemCost); set('target', s.targetProfit);
       if (marketplace === 'ebay') { set('ebay-cat', s.categoryId); set('ebay-store', s.store); var trp = root.querySelector('#' + p + '-ebay-trp'); if (trp) trp.checked = !!s.topRatedPlus; }
@@ -457,8 +623,8 @@
       render();
     }
 
-    root.addEventListener('input', render);
-    root.addEventListener('change', render);
+    root.addEventListener('input', function () { userTouched = true; render(); });
+    root.addEventListener('change', function () { userTouched = true; render(); });
     root.querySelector('[data-act="example"]').addEventListener('click', function () { applyState(JSON.parse(JSON.stringify(defaults[marketplace]))); });
     root.querySelector('[data-act="reset"]').addEventListener('click', function () { applyState(JSON.parse(JSON.stringify(defaults[marketplace]))); });
     root.querySelector('[data-act="print"]').addEventListener('click', function () { window.print(); });
@@ -473,6 +639,9 @@
     });
     render();
     renderSavedList(root, p, applyState);
+    var clearHist = root.querySelector('[data-act="clear-history"]');
+    if (clearHist) clearHist.addEventListener('click', function () { storeHistory([]); renderHistoryList(root, p, applyState, false); });
+    renderHistoryList(root, p, applyState, false);
   }
 
   /* ---------- Boot ---------- */
