@@ -97,7 +97,8 @@ th { background: var(--soft); font-weight: 700; }
 }
 .btn.secondary { background: #fff; color: var(--accent); box-shadow: var(--shadow-sm); }
 .btn:hover { filter: brightness(1.06); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(11, 95, 255, 0.35); }
-.btn:active { transform: translateY(0); }
+.btn:active { transform: translateY(1px) scale(0.99); box-shadow: 0 1px 3px rgba(11, 95, 255, 0.3); }
+.btn:focus-visible, .field input:focus-visible, .field select:focus-visible, .linklike:focus-visible, .share a:focus-visible, .share button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .linklike { background: none; border: none; padding: 0; font: inherit; color: var(--accent); cursor: pointer; text-decoration: underline; }
 .linklike.danger { color: var(--bad); }
 
@@ -172,9 +173,19 @@ table.breakdown tfoot td { font-weight: 800; border-top: 2px solid var(--ink); f
 .shiphelp-result { font-weight: 600; }
 .shiphelp-applied { color: var(--good); font-weight: 600; }
 
+/* ---------- Batch 4 (11 Dec 2026): toasts, CSV, micro-interactions ---------- */
+/* One small toast, bottom-right, for copy/save/clear/download feedback.
+   It is the single feedback path for those actions — buttons no longer
+   swap their own text. Fades in/out; never blocks the page. */
+.toast { position: fixed; right: 1rem; bottom: 1rem; z-index: 100; max-width: min(90vw, 24rem); background: var(--navy); color: #ffffff; font-weight: 600; font-size: 0.95rem; padding: 0.7rem 1rem; border-radius: 0.55rem; box-shadow: var(--shadow-md); opacity: 0; transform: translateY(0.5rem); pointer-events: none; transition: opacity 0.2s ease, transform 0.2s ease; }
+.toast.show { opacity: 1; transform: translateY(0); }
+/* Brief green flash on a copy button after a successful copy — visual
+   only; the toast carries the message. */
+.btn.copied { background: var(--good); border-color: var(--good); }
+
 /* ---------- Print: results only ---------- */
 @media print {
-  .site-header, .site-footer, .calc-form, .actions, .saved, .history, .share, .card-actions, .ship-helper { display: none !important; }
+  .site-header, .site-footer, .calc-form, .actions, .saved, .history, .share, .card-actions, .ship-helper, .toast { display: none !important; }
   main { background: none; padding: 0; }
   body { font-size: 0.85rem; }
   .result-card { box-shadow: none; break-inside: avoid; }
