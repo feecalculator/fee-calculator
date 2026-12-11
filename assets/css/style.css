@@ -226,9 +226,19 @@ table.breakdown tfoot td { font-weight: 800; border-top: 2px solid var(--ink); f
    only; the toast carries the message. */
 .btn.copied { background: var(--good); border-color: var(--good); }
 
+/* ---------- Batch 6 (11 Dec 2026): bulk calculator ---------- */
+.bulk { border: 1px solid var(--line); border-radius: var(--radius); padding: 1.15rem 1.25rem; margin: 1.5rem 0; background: var(--card); box-shadow: var(--shadow-sm); }
+.bulk h2 { margin-top: 0; }
+.bulk table input[type="number"], .bulk table select { width: 100%; min-width: 4.5rem; padding: 0.4rem 0.5rem; font: inherit; border: 1px solid var(--input-line); border-radius: 0.4rem; background: var(--card); color: var(--ink); }
+.bulk table input[type="number"]:focus, .bulk table select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(11, 95, 255, 0.18); }
+.bulk table td.amt { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; font-weight: 600; }
+.bulk-row.invalid input, .bulk-row.invalid select { border-color: var(--bad); box-shadow: 0 0 0 3px rgba(180, 35, 24, 0.15); }
+.bulk tfoot td { font-weight: 800; border-top: 2px solid var(--ink); }
+.bulk-note { font-size: 0.85rem; color: var(--bad); font-weight: 600; }
+
 /* ---------- Print: results only ---------- */
 @media print {
-  .site-header, .site-footer, .calc-form, .actions, .saved, .history, .share, .card-actions, .ship-helper, .toast { display: none !important; }
+  .site-header, .site-footer, .calc-form, .actions, .saved, .history, .share, .card-actions, .ship-helper, .toast, .bulk { display: none !important; }
   main { background: none; padding: 0; }
   body { font-size: 0.85rem; }
   .result-card { box-shadow: none; break-inside: avoid; }
