@@ -12,7 +12,7 @@
    and only on http/https — file:// pages skip registration silently. */
 'use strict';
 
-var CACHE_VERSION = 'v1';
+var CACHE_VERSION = 'v2'; /* Batch 9: 5 new pages added to CORE */
 var CACHE_NAME = 'feecalc-' + CACHE_VERSION;
 
 /* Core shell: every page + the assets the pages load. Paths resolve
@@ -36,6 +36,11 @@ var CORE = [
   './disclaimer/index.html',
   './sitemap/index.html',
   './tutorials/how-to-price-a-product/index.html',
+  './blog/index.html',
+  './blog/ebay-final-value-fee-2026/index.html',
+  './ebay-uk-fee-calculator/index.html',
+  './etsy-uk-fee-calculator/index.html',
+  './amazon-uk-fba-calculator/index.html',
   './assets/css/style.min.css',
   './assets/js/fees.min.js',
   './assets/js/calc-math.min.js',
