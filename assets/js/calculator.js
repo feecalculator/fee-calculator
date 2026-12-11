@@ -11,8 +11,103 @@
 
   function numInput(id, label, value, step, min, hint) {
     return '<div class="field"><label for="' + id + '">' + label + '</label>' +
-      '<input type="number" id="' + id + '" value="' + value + '" step="' + (step || '0.01') + '" min="' + (min === undefined ? 0 : min) + '" inputmode="decimal">' +
+      '<input type="number" id="' + id + '" value="' + value + '" step="' + (step || '0.01') + '" min="' + (min === undefined ? 0 : min) + '" inputmode="decimal" aria-describedby="' + id + '-err">' +
+      '<p class="field-error" id="' + id + '-err" role="alert" hidden></p>' +
       (hint ? '<p class="hint">' + hint + '</p>' : '') + '</div>';
+  }
+
+  /* ---------- Input validation (Batch 1) ----------
+     Invalid values are NEVER silently coerced: the field shows a specific
+     error message next to it until the value is fixed. The math still runs
+     on a clamped 0 so the page never goes blank — but the error stays visible. */
+  function numericFields(marketplace) {
+    var fields = [
+      ['price', 'Selling price', 0],
+      ['ship', 'Shipping charged to buyer', 0],
+      ['tax', 'Sales tax collected', 0],
+      ['shipcost', 'Your actual shipping cost', 0],
+      ['cost', 'Item cost', 0],
+      ['target', 'Target profit per sale', 0]
+    ];
+    if (marketplace === 'amazon') {
+      fields.push(['amz-weight', 'Shipping weight', 0.1], ['amz-inbound', 'Inbound placement fee per unit', 0], ['amz-storage', 'Storage cost per unit', 0]);
+    }
+    return fields;
+  }
+
+  function validateField(root, p, spec) {
+    var el = root.querySelector('#' + p + '-' + spec[0]);
+    var err = root.querySelector('#' + p + '-' + spec[0] + '-err');
+    if (!el || !err) return true;
+    var field = el.closest ? el.closest('.field') : null;
+    var raw = el.value;
+    var msg = '';
+    if (el.validity && el.validity.badInput) msg = spec[1] + ': enter a valid number.';
+    else if (raw === '' || raw === null) msg = spec[1] + ': enter a number (' + (spec[2] > 0 ? 'at least ' + spec[2] : '$0 or more') + ').';
+    else if (isNaN(parseFloat(raw))) msg = spec[1] + ': enter a valid number.';
+    else if (parseFloat(raw) < spec[2]) msg = spec[1] + ': enter ' + (spec[2] > 0 ? spec[2] + ' or more' : '$0 or more') + ' — negative amounts are not allowed.';
+    if (msg) {
+      err.textContent = msg;
+      err.hidden = false;
+      if (field) field.classList.add('invalid');
+      el.setAttribute('aria-invalid', 'true');
+      return false;
+    }
+    err.textContent = '';
+    err.hidden = true;
+    if (field) field.classList.remove('invalid');
+    el.removeAttribute('aria-invalid');
+    return true;
+  }
+
+  function validateAll(root, p, marketplace) {
+    var ok = true;
+    numericFields(marketplace).forEach(function (spec) {
+      if (!validateField(root, p, spec)) ok = false;
+    });
+    return ok;
+  }
+
+  /* ---------- Copy results (Batch 1) ---------- */
+  function copyTextFor(result, inputs) {
+    var lines = ['FeeCalc — ' + result.marketplace + ' fee breakdown'];
+    lines.push('Selling price: ' + FC.money(inputs.price || 0) + ' + ' + FC.money(inputs.shippingCharged || 0) + ' shipping charged');
+    result.lines.forEach(function (l) {
+      lines.push(l.label + ' (' + l.detail + '): ' + (l.amount < 0 ? '−' : '') + FC.money(Math.abs(l.amount)));
+    });
+    lines.push('Total fees: ' + FC.money(result.totalFees));
+    lines.push('You keep (revenue − fees): ' + FC.money(result.revenue - result.totalFees));
+    lines.push('Net profit (after shipping + item cost): ' + FC.money(result.netProfit));
+    lines.push('Profit margin: ' + result.marginPct.toFixed(1) + '%');
+    lines.push('Fees last checked 10 December 2026. https://feecalculator.github.io/fee-calculator/');
+    return lines.join('\n');
+  }
+
+  function fallbackCopy(text, done) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      done(!!ok);
+    } catch (e) { done(false); }
+  }
+
+  function copyText(text, btn) {
+    function done(ok) {
+      if (!btn) return;
+      var orig = btn.textContent;
+      btn.textContent = ok ? 'Copied!' : 'Copy failed — select the text manually';
+      btn.disabled = true;
+      setTimeout(function () { btn.textContent = orig; btn.disabled = false; }, 2000);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { done(true); }, function () { fallbackCopy(text, done); });
+    } else fallbackCopy(text, done);
   }
 
   function selectInput(id, label, options, value) {
@@ -83,7 +178,7 @@
       '</fieldset>';
   }
 
-  function resultCard(result, isBest) {
+  function resultCard(result, isBest, key) {
     var rows = result.lines.map(function (l) {
       var cls = l.amount < 0 ? ' class="neg"' : '';
       return '<tr' + cls + '><td>' + esc(l.label) + '<span class="detail">' + esc(l.detail) + '</span></td><td class="amt">' +
@@ -98,7 +193,8 @@
       '<tr><td>You keep (revenue − fees)</td><td class="amt">' + FC.money(result.revenue - result.totalFees) + '</td></tr>' +
       '<tr><td>Net profit (after shipping + item cost)</td><td class="amt ' + profitCls + '">' + FC.money(result.netProfit) + '</td></tr>' +
       '<tr><td>Profit margin</td><td class="amt ' + profitCls + '">' + result.marginPct.toFixed(1) + '%</td></tr>' +
-      '</tfoot></table></div>';
+      '</tfoot></table>' +
+      '<div class="card-actions"><button type="button" class="btn small secondary" data-act="copy" data-mp="' + esc(key || '') + '">Copy results</button></div></div>';
   }
 
   function solverLines(marketplace, inp) {
@@ -191,10 +287,25 @@
       '<form class="calc-form" onsubmit="return false;">' + commonInputs(p, state) +
       '<div class="settings-grid">' + ebaySettings(p, state.ebay) + etsySettings(p, state.etsy) + amazonSettings(p, state.amazon) + '</div>' +
       '<div class="actions"><button type="button" class="btn" data-act="example">Load the Etsy $30 example</button> ' +
-      '<button type="button" class="btn secondary" data-act="reset">Reset</button></div>' +
+      '<button type="button" class="btn secondary" data-act="reset">Reset</button> ' +
+      '<button type="button" class="btn secondary" data-act="print">Print results</button></div>' +
       '</form>' + peakWarning() +
       '<div class="results-grid" aria-live="polite"></div>' +
       '<div class="solver-wrap"></div>' + trustBar() + savedSection(p);
+
+    // Delegated copy handler: result cards re-render on every keystroke,
+    // so the button cannot hold a direct listener. The last computed
+    // results are kept on the root for the handler (and for tests).
+    root.addEventListener('click', function (e) {
+      var btn = e.target && e.target.closest ? e.target.closest('[data-act="copy"]') : null;
+      if (!btn) return;
+      var last = root._lastResults || {};
+      var res = last[btn.getAttribute('data-mp')];
+      if (!res) return;
+      var text = copyTextFor(res, last.inputs || {});
+      root._lastCopiedText = text;
+      copyText(text, btn);
+    });
 
     function readState() {
       var g = function (id) { var el = root.querySelector('#' + p + '-' + id); return el ? el.value : ''; };
@@ -218,14 +329,16 @@
 
     function render() {
       readState();
+      validateAll(root, p, 'compare');
       var shared = { price: state.price, shippingCharged: state.shippingCharged, tax: state.tax, shippingCost: state.shippingCost, itemCost: state.itemCost, targetProfit: state.targetProfit };
       var cmp = FC.compareAll({
         ebay: Object.assign({}, shared, state.ebay),
         etsy: Object.assign({}, shared, state.etsy),
         amazon: Object.assign({}, shared, state.amazon)
       }, DATA);
+      root._lastResults = { ebay: cmp.ebay, etsy: cmp.etsy, amazon: cmp.amazon, inputs: shared };
       root.querySelector('.results-grid').innerHTML =
-        resultCard(cmp.ebay, cmp.best === 'ebay') + resultCard(cmp.etsy, cmp.best === 'etsy') + resultCard(cmp.amazon, cmp.best === 'amazon');
+        resultCard(cmp.ebay, cmp.best === 'ebay', 'ebay') + resultCard(cmp.etsy, cmp.best === 'etsy', 'etsy') + resultCard(cmp.amazon, cmp.best === 'amazon', 'amazon');
       root.querySelector('.solver-wrap').innerHTML =
         '<h3>Break-even &amp; reverse pricing</h3>' +
         '<div class="solver-grid">' +
@@ -256,6 +369,7 @@
         ebay: { categoryId: 'most', store: 'none', topRatedPlus: false }, etsy: { offsiteAds: 'none' },
         amazon: { categoryId: 'most', sizeTier: 'small_standard', weightOz: 8, plan: 'professional', inboundPerUnit: 0, storagePerUnit: 0 } });
     });
+    root.querySelector('[data-act="print"]').addEventListener('click', function () { window.print(); });
     root.querySelector('[data-act="save"]').addEventListener('click', function () {
       readState();
       var name = (root.querySelector('#' + p + '-save-name').value || '').trim() || ('Product ' + FC.money(state.price));
@@ -282,10 +396,23 @@
     root.innerHTML =
       '<form class="calc-form" onsubmit="return false;">' + commonInputs(p, state) + settingsHtml +
       '<div class="actions"><button type="button" class="btn" data-act="example">Load the worked example</button> ' +
-      '<button type="button" class="btn secondary" data-act="reset">Reset</button></div>' +
+      '<button type="button" class="btn secondary" data-act="reset">Reset</button> ' +
+      '<button type="button" class="btn secondary" data-act="print">Print results</button></div>' +
       '</form>' + (marketplace === 'amazon' ? peakWarning() : '') +
       '<div class="results-grid single" aria-live="polite"></div>' +
       '<div class="solver-wrap"></div>' + trustBar(marketplace) + savedSection(p);
+
+    // Delegated copy handler — see initCompare for why it is delegated.
+    root.addEventListener('click', function (e) {
+      var btn = e.target && e.target.closest ? e.target.closest('[data-act="copy"]') : null;
+      if (!btn) return;
+      var last = root._lastResults || {};
+      var res = last[btn.getAttribute('data-mp')];
+      if (!res) return;
+      var text = copyTextFor(res, last.inputs || {});
+      root._lastCopiedText = text;
+      copyText(text, btn);
+    });
 
     function readState() {
       var g = function (id) { var el = root.querySelector('#' + p + '-' + id); return el ? el.value : ''; };
@@ -309,10 +436,13 @@
 
     function render() {
       readState();
+      validateAll(root, p, marketplace);
       var res = marketplace === 'ebay' ? FC.ebayCalc(state, DATA)
         : marketplace === 'etsy' ? FC.etsyCalc(state, DATA)
         : FC.amazonCalc(state, DATA);
-      root.querySelector('.results-grid').innerHTML = resultCard(res, false);
+      root._lastResults = { inputs: { price: state.price, shippingCharged: state.shippingCharged, tax: state.tax, shippingCost: state.shippingCost, itemCost: state.itemCost, targetProfit: state.targetProfit } };
+      root._lastResults[marketplace] = res;
+      root.querySelector('.results-grid').innerHTML = resultCard(res, false, marketplace);
       root.querySelector('.solver-wrap').innerHTML = '<h3>Break-even &amp; reverse pricing</h3>' + solverLines(marketplace, state);
     }
 
@@ -331,6 +461,7 @@
     root.addEventListener('change', render);
     root.querySelector('[data-act="example"]').addEventListener('click', function () { applyState(JSON.parse(JSON.stringify(defaults[marketplace]))); });
     root.querySelector('[data-act="reset"]').addEventListener('click', function () { applyState(JSON.parse(JSON.stringify(defaults[marketplace]))); });
+    root.querySelector('[data-act="print"]').addEventListener('click', function () { window.print(); });
     root.querySelector('[data-act="save"]').addEventListener('click', function () {
       readState();
       var name = (root.querySelector('#' + p + '-save-name').value || '').trim() || ('Product ' + FC.money(state.price));
@@ -346,7 +477,15 @@
 
   /* ---------- Boot ---------- */
   function boot() {
-    if (!DATA || !FC) return;
+    if (!DATA || !FC) {
+      // Fee tables or math failed to load — say so instead of a blank calculator.
+      document.querySelectorAll('.calc-app').forEach(function (root) {
+        root.innerHTML = '<p class="calc-error" role="alert"><strong>The calculator could not load.</strong> ' +
+          'The fee tables failed to load — check your connection and refresh the page. ' +
+          'If the problem continues, the worked examples and fee tables on this page still show the exact fee math.</p>';
+      });
+      return;
+    }
     document.querySelectorAll('.calc-app').forEach(function (root) {
       var mode = root.getAttribute('data-mode') || 'compare';
       if (mode === 'compare') initCompare(root);
