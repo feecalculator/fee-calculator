@@ -6,12 +6,17 @@
   --line: #e4e7ec;
   --bg: #ffffff;
   --soft: #f8fafc;
+  --card: #ffffff;
+  --hero-top: #f2f6fd;
+  --input-line: #b6c0cf;
   --navy: #0b1f3a;
   --navy-2: #12294d;
   --accent: #0b5fff;
   --accent-dark: #0047c2;
   --accent-ink: #ffffff;
   --accent-soft: #eaf1ff;
+  --btn-bg: var(--accent);
+  --grad: linear-gradient(135deg, var(--accent), #00a3ff);
   --good: #067647;
   --good-soft: #ecfdf3;
   --bad: #b42318;
@@ -19,9 +24,52 @@
   --warn-line: #fdb022;
   --best-bg: #eef4ff;
   --best-line: #0b5fff;
+  --toast-bg: var(--navy);
+  --chart-fees: #0b5fff;
+  --chart-ship: #f79009;
+  --chart-cost: #667085;
+  --chart-ad: #7a5af8;
+  --chart-ret: #f04438;
+  --chart-net: #067647;
   --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.06), 0 1px 3px rgba(16, 24, 40, 0.1);
   --shadow-md: 0 4px 8px rgba(16, 24, 40, 0.06), 0 12px 28px rgba(16, 24, 40, 0.08);
   --radius: 0.75rem;
+}
+/* ---------- Dark mode (Batch 5) ----------
+   Same brand, darker surfaces. All text/background pairs below were
+   checked against WCAG AA (4.5:1): links #7ab3ff on #0f1722 ≈ 8.4:1,
+   white on button blue #2f6fe0 ≈ 4.7:1, muted #a8b4c6 on card ≈ 7.9:1,
+   green #34d399 and red #f97066 on card ≈ 8.7:1 and 6:1. The header
+   and footer stay navy in both modes. */
+html.dark {
+  --ink: #e6ebf2;
+  --muted: #a8b4c6;
+  --line: #2a3648;
+  --bg: #0f1722;
+  --soft: #16202e;
+  --card: #16202e;
+  --hero-top: #101c2c;
+  --input-line: #3a4a61;
+  --accent: #7ab3ff;
+  --accent-dark: #a8c8ff;
+  --accent-soft: #16283f;
+  --btn-bg: #2f6fe0;
+  --grad: linear-gradient(135deg, #2f6fe0, #1d6fd1);
+  --good: #34d399;
+  --good-soft: #0f2a1d;
+  --bad: #f97066;
+  --warn-bg: #2a2113;
+  --best-bg: #12294d;
+  --best-line: #5b9bff;
+  --toast-bg: #1e3a5f;
+  --chart-fees: #5b9bff;
+  --chart-ship: #fdb022;
+  --chart-cost: #98a2b3;
+  --chart-ad: #9b8afb;
+  --chart-ret: #f97066;
+  --chart-net: #34d399;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3), 0 1px 3px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 4px 8px rgba(0, 0, 0, 0.3), 0 12px 28px rgba(0, 0, 0, 0.4);
 }
 html { -webkit-text-size-adjust: 100%; }
 body {
@@ -40,20 +88,15 @@ a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
 .site-header { background: linear-gradient(180deg, var(--navy), var(--navy-2)); border-bottom: 3px solid var(--accent); }
 .site-header .container { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; align-items: center; padding-top: 0.9rem; padding-bottom: 0.9rem; }
 .brand { display: flex; align-items: center; gap: 0.6rem; font-size: 1.3rem; font-weight: 800; letter-spacing: -0.01em; color: #ffffff; text-decoration: none; }
-.brand::before {
-  content: "$";
-  display: inline-flex; align-items: center; justify-content: center;
-  padding: 0.15rem 0.55rem;
-  font-size: 1.15rem; font-weight: 800; color: #ffffff;
-  background: linear-gradient(135deg, var(--accent), #00a3ff);
-  border-radius: 0.55rem;
-  box-shadow: 0 2px 8px rgba(11, 95, 255, 0.45);
-}
+.brand-mark { flex: none; border-radius: 0.55rem; box-shadow: 0 2px 8px rgba(11, 95, 255, 0.45); }
+.brand-text { display: block; line-height: 1.15; }
 .brand small { display: block; font-size: 0.78rem; font-weight: 500; color: #c4d2e8; letter-spacing: 0; }
 .site-nav { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; margin-left: auto; }
 .site-nav a { color: #dbe4f3; text-decoration: none; padding: 0.35rem 0.1rem; border-bottom: 2px solid transparent; font-weight: 600; font-size: 0.95rem; }
 .site-nav a:hover, .site-nav a[aria-current="page"] { border-bottom-color: #ffffff; color: #ffffff; text-decoration: none; }
-main { padding: 1.5rem 0 3rem; background: linear-gradient(180deg, #f2f6fd 0, #ffffff 20rem); }
+main { padding: 1.5rem 0 3rem; background: linear-gradient(180deg, var(--hero-top) 0, var(--bg) 20rem); animation: fadein 0.15s ease; }
+@keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { main { animation: none; } }
 .site-footer { border-top: 1px solid var(--line); background: var(--navy); padding: 1.75rem 0; font-size: 0.9rem; color: #aebdd4; }
 .site-footer a { color: #dbe4f3; }
 .site-footer .container { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; justify-content: space-between; }
@@ -72,7 +115,7 @@ th { background: var(--soft); font-weight: 700; }
 .table-scroll { overflow-x: auto; }
 
 /* ---------- Calculator form ---------- */
-.calc-form fieldset { border: 1px solid var(--line); border-radius: var(--radius); padding: 1.1rem 1.15rem; margin: 0 0 1rem; background: #ffffff; box-shadow: var(--shadow-sm); }
+.calc-form fieldset { border: 1px solid var(--line); border-radius: var(--radius); padding: 1.1rem 1.15rem; margin: 0 0 1rem; background: var(--card); box-shadow: var(--shadow-sm); }
 .calc-form legend { font-weight: 800; padding: 0 0.4rem; letter-spacing: -0.01em; }
 .grid-2 { display: grid; grid-template-columns: 1fr; gap: 0.75rem 1rem; }
 @media (min-width: 40rem) { .grid-2 { grid-template-columns: 1fr 1fr; } }
@@ -80,8 +123,8 @@ th { background: var(--soft); font-weight: 700; }
 @media (min-width: 56rem) { .settings-grid { grid-template-columns: 1fr 1fr 1fr; } }
 .field label { display: block; font-weight: 700; margin-bottom: 0.3rem; font-size: 0.95rem; }
 .field input[type="number"], .field input[type="text"], .field select {
-  width: 100%; padding: 0.6rem 0.7rem; font: inherit; border: 1px solid #b6c0cf;
-  border-radius: 0.5rem; background: #fff; color: var(--ink);
+  width: 100%; padding: 0.6rem 0.7rem; font: inherit; border: 1px solid var(--input-line);
+  border-radius: 0.5rem; background: var(--card); color: var(--ink);
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 .field input:focus, .field select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(11, 95, 255, 0.18); }
@@ -90,12 +133,12 @@ th { background: var(--soft); font-weight: 700; }
 .hint { font-size: 0.85rem; color: var(--muted); margin: 0.25rem 0 0; }
 .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 0.5rem 0 1.5rem; }
 .btn {
-  font: inherit; font-weight: 700; padding: 0.65rem 1.25rem; border: 1px solid var(--accent);
-  border-radius: 0.55rem; background: var(--accent); color: var(--accent-ink); cursor: pointer;
+  font: inherit; font-weight: 700; padding: 0.65rem 1.25rem; border: 1px solid var(--btn-bg);
+  border-radius: 0.55rem; background: var(--btn-bg); color: var(--accent-ink); cursor: pointer;
   box-shadow: 0 2px 6px rgba(11, 95, 255, 0.3);
   transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
 }
-.btn.secondary { background: #fff; color: var(--accent); box-shadow: var(--shadow-sm); }
+.btn.secondary { background: var(--card); color: var(--accent); box-shadow: var(--shadow-sm); }
 .btn:hover { filter: brightness(1.06); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(11, 95, 255, 0.35); }
 .btn:active { transform: translateY(1px) scale(0.99); box-shadow: 0 1px 3px rgba(11, 95, 255, 0.3); }
 .btn:focus-visible, .field input:focus-visible, .field select:focus-visible, .linklike:focus-visible, .share a:focus-visible, .share button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -106,10 +149,10 @@ th { background: var(--soft); font-weight: 700; }
 .results-grid { display: grid; grid-template-columns: 1fr; gap: 1rem; margin: 1rem 0; }
 @media (min-width: 56rem) { .results-grid { grid-template-columns: repeat(3, 1fr); } }
 .results-grid.single { grid-template-columns: 1fr; max-width: 40rem; }
-.result-card { border: 1px solid var(--line); border-radius: var(--radius); padding: 1.15rem 1.25rem; background: #fff; box-shadow: var(--shadow-sm); }
+.result-card { border: 1px solid var(--line); border-radius: var(--radius); padding: 1.15rem 1.25rem; background: var(--card); box-shadow: var(--shadow-sm); }
 .result-card.best { border: 2px solid var(--best-line); background: linear-gradient(180deg, var(--best-bg), #ffffff 70%); box-shadow: var(--shadow-md); }
 .result-card h3 { margin-top: 0; }
-.best-badge { display: inline-block; font-size: 0.78rem; font-weight: 800; letter-spacing: 0.02em; text-transform: uppercase; color: var(--accent-ink); background: linear-gradient(135deg, var(--accent), #00a3ff); border-radius: 1rem; padding: 0.25rem 0.75rem; margin: 0 0 0.6rem; box-shadow: 0 2px 6px rgba(11, 95, 255, 0.35); }
+.best-badge { display: inline-block; font-size: 0.78rem; font-weight: 800; letter-spacing: 0.02em; text-transform: uppercase; color: var(--accent-ink); background: var(--grad); border-radius: 1rem; padding: 0.25rem 0.75rem; margin: 0 0 0.6rem; box-shadow: 0 2px 6px rgba(11, 95, 255, 0.35); }
 table.breakdown { font-size: 0.95rem; }
 table.breakdown td { padding: 0.4rem 0; }
 table.breakdown .detail { display: block; font-size: 0.82rem; color: var(--muted); font-weight: 400; }
@@ -124,10 +167,10 @@ table.breakdown tfoot td { font-weight: 800; border-top: 2px solid var(--ink); f
 .warning { background: var(--warn-bg); border: 1px solid var(--warn-line); border-radius: 0.5rem; padding: 0.8rem 1rem; box-shadow: var(--shadow-sm); }
 
 /* ---------- Saved products ---------- */
-.saved { border: 1px solid var(--line); border-radius: var(--radius); padding: 0.85rem 1.1rem; margin: 1.5rem 0; background: #fff; box-shadow: var(--shadow-sm); }
+.saved { border: 1px solid var(--line); border-radius: var(--radius); padding: 0.85rem 1.1rem; margin: 1.5rem 0; background: var(--card); box-shadow: var(--shadow-sm); }
 .saved summary { font-weight: 700; cursor: pointer; }
 .save-row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.75rem 0; }
-.save-row input { flex: 1 1 12rem; padding: 0.55rem 0.65rem; font: inherit; border: 1px solid #b6c0cf; border-radius: 0.5rem; }
+.save-row input { flex: 1 1 12rem; padding: 0.55rem 0.65rem; font: inherit; border: 1px solid var(--input-line); border-radius: 0.5rem; background: var(--card); color: var(--ink); }
 .saved-list { list-style: none; padding: 0; margin: 0.5rem 0 0; }
 .saved-list li { padding: 0.35rem 0; border-top: 1px solid var(--line); }
 
@@ -137,7 +180,7 @@ table.breakdown tfoot td { font-weight: 800; border-top: 2px solid var(--ink); f
 .faq dd { margin-left: 0; }
 .card-grid { display: grid; grid-template-columns: 1fr; gap: 1rem; margin: 1rem 0; }
 @media (min-width: 40rem) { .card-grid { grid-template-columns: 1fr 1fr; } }
-.card { border: 1px solid var(--line); border-radius: var(--radius); padding: 1.15rem 1.25rem; background: #fff; box-shadow: var(--shadow-sm); transition: transform 0.12s ease, box-shadow 0.12s ease; }
+.card { border: 1px solid var(--line); border-radius: var(--radius); padding: 1.15rem 1.25rem; background: var(--card); box-shadow: var(--shadow-sm); transition: transform 0.12s ease, box-shadow 0.12s ease; }
 .card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
 .card h3 { margin-top: 0; }
 
@@ -149,12 +192,12 @@ table.breakdown tfoot td { font-weight: 800; border-top: 2px solid var(--ink); f
 .btn.small { padding: 0.4rem 0.85rem; font-size: 0.9rem; }
 .share { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin: 1.5rem 0; padding: 0.85rem 1rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--soft); }
 .share span { font-weight: 700; margin-right: 0.25rem; }
-.share a, .share button.share-copy { display: inline-block; font: inherit; font-size: 0.9rem; font-weight: 700; padding: 0.4rem 0.85rem; border: 1px solid var(--accent); border-radius: 0.55rem; background: #fff; color: var(--accent); cursor: pointer; text-decoration: none; }
+.share a, .share button.share-copy { display: inline-block; font: inherit; font-size: 0.9rem; font-weight: 700; padding: 0.4rem 0.85rem; border: 1px solid var(--accent); border-radius: 0.55rem; background: var(--card); color: var(--accent); cursor: pointer; text-decoration: none; }
 .share a:hover, .share button.share-copy:hover { background: var(--accent-soft); text-decoration: none; }
 .author-line { font-size: 0.95rem; color: var(--muted); }
 
 /* ---------- Batch 2 (11 Dec 2026): automatic calculation history ---------- */
-.history { border: 1px solid var(--line); border-radius: var(--radius); padding: 0.85rem 1.1rem; margin: 1.5rem 0; background: #fff; box-shadow: var(--shadow-sm); }
+.history { border: 1px solid var(--line); border-radius: var(--radius); padding: 0.85rem 1.1rem; margin: 1.5rem 0; background: var(--card); box-shadow: var(--shadow-sm); }
 .history summary { font-weight: 700; cursor: pointer; }
 .history-actions { margin: 0.75rem 0 0.25rem; }
 .history-list { list-style: none; padding: 0; margin: 0.5rem 0 0; }
@@ -168,7 +211,7 @@ table.breakdown tfoot td { font-weight: 800; border-top: 2px solid var(--ink); f
    below it down (layout shift). Reserve a block of space up front; the form
    itself is taller, so this cuts the shift rather than removing it entirely. */
 .calc-app { min-height: 560px; }
-.ship-helper { border: 1px solid var(--line); border-radius: var(--radius); padding: 1.15rem 1.25rem; margin: 1.5rem 0; background: #fff; box-shadow: var(--shadow-sm); }
+.ship-helper { border: 1px solid var(--line); border-radius: var(--radius); padding: 1.15rem 1.25rem; margin: 1.5rem 0; background: var(--card); box-shadow: var(--shadow-sm); }
 .ship-helper h3 { margin-top: 0; }
 .shiphelp-result { font-weight: 600; }
 .shiphelp-applied { color: var(--good); font-weight: 600; }
@@ -177,7 +220,7 @@ table.breakdown tfoot td { font-weight: 800; border-top: 2px solid var(--ink); f
 /* One small toast, bottom-right, for copy/save/clear/download feedback.
    It is the single feedback path for those actions — buttons no longer
    swap their own text. Fades in/out; never blocks the page. */
-.toast { position: fixed; right: 1rem; bottom: 1rem; z-index: 100; max-width: min(90vw, 24rem); background: var(--navy); color: #ffffff; font-weight: 600; font-size: 0.95rem; padding: 0.7rem 1rem; border-radius: 0.55rem; box-shadow: var(--shadow-md); opacity: 0; transform: translateY(0.5rem); pointer-events: none; transition: opacity 0.2s ease, transform 0.2s ease; }
+.toast { position: fixed; right: 1rem; bottom: 1rem; z-index: 100; max-width: min(90vw, 24rem); background: var(--toast-bg); color: #ffffff; font-weight: 600; font-size: 0.95rem; padding: 0.7rem 1rem; border-radius: 0.55rem; box-shadow: var(--shadow-md); opacity: 0; transform: translateY(0.5rem); pointer-events: none; transition: opacity 0.2s ease, transform 0.2s ease; }
 .toast.show { opacity: 1; transform: translateY(0); }
 /* Brief green flash on a copy button after a successful copy — visual
    only; the toast carries the message. */
@@ -190,4 +233,86 @@ table.breakdown tfoot td { font-weight: 800; border-top: 2px solid var(--ink); f
   body { font-size: 0.85rem; }
   .result-card { box-shadow: none; break-inside: avoid; }
   a { color: var(--ink); text-decoration: none; }
+}
+
+/* ---------- Batch 5 (11 Dec 2026): dark mode toggle, hero, quick tools,
+   custom rates, fee chart, compare, favorites/templates, print sheet ---------- */
+/* Theme toggle in the header: sun icon in dark mode (switch to light),
+   moon icon in light mode (switch to dark). */
+.theme-toggle { display: inline-flex; align-items: center; justify-content: center; padding: 0.4rem 0.55rem; margin-left: 0.5rem; background: transparent; border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 0.55rem; color: #dbe4f3; cursor: pointer; }
+.theme-toggle:hover { border-color: #ffffff; color: #ffffff; }
+.theme-toggle:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; }
+.theme-toggle svg { display: block; }
+html:not(.dark) .theme-toggle .icon-sun { display: none; }
+html.dark .theme-toggle .icon-moon { display: none; }
+/* Icons sit on the text baseline inside buttons and chart titles. */
+.btn svg, .card-actions .btn svg { vertical-align: -3px; margin-right: 0.25rem; }
+.fee-chart-title svg { vertical-align: -3px; margin-right: 0.25rem; }
+.card h3 svg { vertical-align: -4px; margin-right: 0.35rem; color: var(--accent); }
+
+/* Hero (homepage): the h1/lede plus a $30-split illustration and chips. */
+.hero { border: 1px solid var(--line); border-radius: var(--radius); padding: 1.25rem 1.35rem; margin: 0.25rem 0 1.25rem; background: linear-gradient(180deg, var(--hero-top), var(--card)); box-shadow: var(--shadow-sm); }
+.hero h1 { margin-top: 0; }
+.hero-figure { margin: 1rem 0 0.5rem; }
+.hero-figure figcaption { font-size: 0.85rem; color: var(--muted); margin-top: 0.4rem; }
+.hero-figure svg .hf-frame { stroke: var(--line); }
+.hero-figure svg .hf-title, .hero-figure svg .hf-value { fill: var(--ink); }
+.hero-figure svg .hf-label { fill: var(--muted); }
+.hero-figure svg .hf-track { fill: var(--accent-soft); }
+.hero-figure svg .hf-keep { fill: var(--accent); }
+.hero-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.75rem 0 0; padding: 0; list-style: none; }
+.hero-chips li { font-size: 0.85rem; font-weight: 700; color: var(--accent); background: var(--accent-soft); border: 1px solid var(--line); border-radius: 1rem; padding: 0.2rem 0.7rem; }
+/* Quick tools: a compact pill row to the calculators + templates + FAQ. */
+.quick-tools { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin: 0 0 1.25rem; }
+.quick-tools span { font-weight: 700; margin-right: 0.25rem; }
+.quick-tools a { font-size: 0.9rem; font-weight: 700; padding: 0.4rem 0.85rem; border: 1px solid var(--accent); border-radius: 1rem; background: var(--card); color: var(--accent); text-decoration: none; }
+.quick-tools a:hover { background: var(--accent-soft); text-decoration: none; }
+
+/* Custom rates panel. */
+.custom-rates { border: 1px dashed var(--warn-line); border-radius: var(--radius); padding: 0.85rem 1.1rem; margin: 0 0 1rem; background: var(--card); }
+.custom-rates summary { font-weight: 700; cursor: pointer; }
+.custom-active-label { color: var(--bad); }
+.custom-rates-warning { background: var(--warn-bg); border: 1px solid var(--warn-line); border-radius: 0.5rem; padding: 0.5rem 0.75rem; font-size: 0.9rem; font-weight: 700; color: var(--ink); margin: 0 0 0.6rem; }
+
+/* Fee-split chart on every result card. */
+.fee-chart { margin-top: 0.9rem; border-top: 1px solid var(--line); padding-top: 0.75rem; }
+.fee-chart-title { font-weight: 700; font-size: 0.95rem; margin: 0 0 0.5rem; }
+.fee-chart-row-label { font-size: 0.85rem; color: var(--muted); margin: 0.6rem 0 0.3rem; }
+.fee-chart-bar { display: flex; height: 0.85rem; border-radius: 1rem; overflow: hidden; background: var(--soft); }
+.fee-seg { display: block; height: 100%; }
+.seg-fees { background: var(--chart-fees); }
+.seg-ship { background: var(--chart-ship); }
+.seg-cost { background: var(--chart-cost); }
+.seg-ad { background: var(--chart-ad); }
+.seg-ret { background: var(--chart-ret); }
+.seg-net { background: var(--chart-net); }
+.fee-chart-legend { list-style: none; padding: 0; margin: 0.5rem 0 0; font-size: 0.85rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; }
+.fee-chart-legend li { display: flex; align-items: center; gap: 0.35rem; }
+.fee-chart-legend .swatch { display: inline-block; flex: 0 0 0.7rem; height: 0.7rem; border-radius: 0.2rem; }
+
+/* Saved products: favorites + compare. */
+.star-btn { background: none; border: none; padding: 0.1rem 0.15rem; cursor: pointer; color: var(--muted); vertical-align: -3px; }
+.star-btn:hover { color: var(--accent); }
+.star-btn.fav { color: #f79009; }
+.star-btn.fav svg { fill: #f79009; }
+.compare-row { margin-top: 0.75rem; }
+.compare-wrap { margin-top: 0.75rem; }
+.compare-table caption { text-align: left; font-weight: 700; padding: 0.5rem 0; }
+.compare-table .best-cell { background: var(--good-soft); font-weight: 700; }
+.templates { border: 1px solid var(--line); border-radius: var(--radius); padding: 0.85rem 1.1rem; margin: 1.5rem 0; background: var(--card); box-shadow: var(--shadow-sm); }
+.templates summary { font-weight: 700; cursor: pointer; }
+.templates-list { list-style: none; padding: 0; margin: 0.5rem 0 0; }
+.templates-list li { padding: 0.35rem 0; border-top: 1px solid var(--line); }
+
+/* Print header: hidden on screen, shown in print only. */
+.print-header { display: none; }
+@media print {
+  .print-header { display: block; font-size: 0.9rem; border-bottom: 2px solid #101828; padding-bottom: 0.5rem; margin-bottom: 1rem; }
+  .quick-tools, .print-tip, .custom-rates, .templates, .compare-wrap, .theme-toggle { display: none !important; }
+  .results-grid { grid-template-columns: repeat(3, 1fr); gap: 0.5rem; }
+  .result-card { padding: 0.6rem 0.75rem; }
+  .fee-chart-bar { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  html.dark body { background: #fff; color: #101828; }
+  html.dark .result-card, html.dark .calc-app { background: #fff; }
+  html.dark a { color: #101828; }
 }
