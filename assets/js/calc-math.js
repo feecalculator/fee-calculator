@@ -1,7 +1,11 @@
 /* Fee & profit math — pure functions, no DOM.
    Works in the browser (global FeeCalc) and in Node (module.exports).
    All money is rounded to the cent per fee line, then lines are summed —
-   the way the marketplaces present fees. */
+   the way the marketplaces present fees.
+   Country support (Batch 8): calc functions take inp.country ('us'
+   default, 'uk') and select the UK tables in data/*.json when 'uk'.
+   Each calc sets the display currency from the country, so money() and
+   describeBands() render £ in UK mode and $ in US mode. */
 var FeeCalc = (function () {
   'use strict';
 
@@ -10,8 +14,17 @@ var FeeCalc = (function () {
     return Math.round((n + 1e-9) * 100) / 100;
   }
 
-  function money(n) {
-    return '$' + round2(n).toFixed(2);
+  // Display currency. The calc functions set it from inp.country on
+  // every call, so a UK calculation always renders £ and a US one $ —
+  // callers never have to set it first. The UI also sets it directly
+  // on the country toggle so copy text, charts and solver lines render
+  // in the right currency before the first recompute.
+  var currencySymbol = '$';
+  function setCurrency(sym) { currencySymbol = (sym === '£') ? '£' : '$'; }
+  function getCurrency() { return currencySymbol; }
+
+  function money(n, sym) {
+    return (sym || currencySymbol) + round2(n).toFixed(2);
   }
 
   // Portion-based tiers: rate applies to the slice of `base` inside each band.
@@ -44,11 +57,19 @@ var FeeCalc = (function () {
       if (bands[i].up_to === null) {
         parts.push(i === 0 ? pct + ' (flat)' : 'then ' + pct + ' above');
       } else {
-        parts.push(pct + ' up to $' + bands[i].up_to.toLocaleString('en-US'));
+        parts.push(pct + ' up to ' + currencySymbol + bands[i].up_to.toLocaleString('en-US'));
       }
     }
     return parts.join(', ');
   }
+
+  // 'us' unless inp.country is exactly 'uk'.
+  function countryOf(inp) { return (inp && inp.country === 'uk') ? 'uk' : 'us'; }
+
+  // VAT portion of a VAT-inclusive UK price: the price already includes
+  // 20% VAT, so the VAT in it is (price / 1.2) * 0.2 = price / 6.
+  // Informational only — never subtracted from profit.
+  function vatAmount(price, ship) { return round2(((+price || 0) + (+ship || 0)) / 6); }
 
   // Gross profit = what is left of the money the buyer paid after the
   // item itself and the shipping you paid for. (Marketplace fees are
@@ -88,18 +109,23 @@ var FeeCalc = (function () {
   function storageFromDimensions(inp, fees) {
     var L = +inp.storageLength || 0, W = +inp.storageWidth || 0, H = +inp.storageHeight || 0;
     if (!(L > 0 && W > 0 && H > 0)) return null;
-    var size = inp.storageSize === 'oversize' ? 'oversize' : 'standard';
+    var size = inp.storageSize === 'oversize' ? 'oversize' : (inp.storageSize === 'clothing' ? 'clothing' : 'standard');
     var season = inp.storageSeason === 'oct_dec' ? 'oct_dec' : 'jan_sep';
-    var key = size === 'oversize'
-      ? (season === 'oct_dec' ? 'oversize_oct_dec_per_cuft' : 'oversize_jan_sep_per_cuft')
-      : (season === 'oct_dec' ? 'standard_size_oct_dec_per_cuft' : 'standard_size_jan_sep_per_cuft');
+    // Rate keys differ by size class: standard_size_*, oversize_*,
+    // clothing_* (UK only — clothing, eyewear, footwear, rucksacks &
+    // handbags). A missing key means that size class has no rate in
+    // this country's table, so the caller falls back to the seller's
+    // per-unit storage input.
+    var prefix = size === 'oversize' ? 'oversize' : (size === 'clothing' ? 'clothing' : 'standard_size');
+    var key = prefix + '_' + season + '_per_cuft';
+    var sizeLabel = size === 'oversize' ? 'oversize' : (size === 'clothing' ? 'clothing, eyewear, footwear, rucksacks & handbags' : 'standard');
     var rate = fees ? fees[key] : 0;
     if (!(rate > 0)) return null;
     var cuFt = L * W * H / 1728;
     var amount = round2(cuFt * rate);
     return {
       cuFt: round2(cuFt), rate: rate, amount: amount,
-      detail: cuFt.toFixed(2) + ' cu ft × ' + money(rate) + '/cu ft (' + (season === 'oct_dec' ? 'Oct–Dec' : 'Jan–Sep') + ', ' + size + '-size) — per unit, per month. Storage is billed monthly on total inventory volume; this is one unit\'s share.'
+      detail: cuFt.toFixed(2) + ' cu ft × ' + money(rate) + '/cu ft (' + (season === 'oct_dec' ? 'Oct–Dec' : 'Jan–Sep') + ', ' + sizeLabel + '-size) — per unit, per month. Storage is billed monthly on total inventory volume; this is one unit\'s share.'
     };
   }
 
@@ -119,18 +145,33 @@ var FeeCalc = (function () {
     return v;
   }
 
-  /* ---------------- eBay ---------------- */
+  /* ---------------- eBay ----------------
+     US: category FVF table (no-store / Basic store) + per-order fee,
+     Top Rated Plus 10% off the percentage fee (US only).
+     UK (Batch 8): BUSINESS sellers only — UK-based private sellers pay
+     no final value fee and no regulatory operating fee, so there is
+     nothing to calculate for them. One FVF table (no store distinction)
+     + per-order fee + 0.35% regulatory operating fee. No sales-tax
+     input in UK mode: UK prices are VAT-inclusive, so the tax is
+     already inside the price and inp.tax is ignored. */
   function ebayCalc(inp, data) {
     var d = data.ebay;
-    var price = +inp.price || 0, ship = +inp.shippingCharged || 0, tax = +inp.tax || 0;
+    var uk = countryOf(inp) === 'uk';
+    setCurrency(uk ? '£' : '$');
+    var price = +inp.price || 0, ship = +inp.shippingCharged || 0, tax = uk ? 0 : (+inp.tax || 0);
     var shipCost = +inp.shippingCost || 0, itemCost = +inp.itemCost || 0;
     var base = round2(price + ship + tax);
+    var cats = uk ? d.uk.categories : d.categories;
     var cat = null;
-    for (var i = 0; i < d.categories.length; i++) {
-      if (d.categories[i].id === inp.categoryId) { cat = d.categories[i]; break; }
+    for (var i = 0; i < cats.length; i++) {
+      if (cats[i].id === inp.categoryId) { cat = cats[i]; break; }
     }
-    if (!cat) cat = d.categories[0];
-    var table = inp.store === 'basic' ? cat.basic : cat.no_store;
+    if (!cat) cat = cats[0];
+    var table = uk ? cat.table : (inp.store === 'basic' ? cat.basic : cat.no_store);
+    var po = uk ? d.uk.per_order_fee : d.per_order_fee;
+    var poDetail = base <= 10
+      ? money(po.at_or_under_10) + ' (order ' + money(10).replace(/\.00$/, '') + ' or less)'
+      : money(po.over_10) + ' (order over ' + money(10).replace(/\.00$/, '') + ')';
     var lines = [];
     var fvfPct, rateDesc;
     var customFvf = customRate(inp.customRates, 'ebayFvf');
@@ -140,32 +181,49 @@ var FeeCalc = (function () {
       // (flat rate on the same base); the per-order fee still applies.
       // The UI labels this result "Custom rates in use — not official rates".
       fvfPct = round2(base * customFvf);
-      lines.push({ label: 'Final value fee', detail: 'Custom rate ' + (customFvf * 100).toFixed(customFvf * 100 % 1 ? 2 : 0) + '% of ' + money(base) + ' — not the official rate (official: 13.6% most categories, no store). Category/store rules not applied.', amount: fvfPct });
-      lines.push({ label: 'Per-order fee', detail: base <= 10 ? '$0.30 (order $10 or less)' : '$0.40 (order over $10)', amount: base <= 10 ? 0.30 : 0.40 });
+      lines.push({ label: 'Final value fee', detail: 'Custom rate ' + (customFvf * 100).toFixed(customFvf * 100 % 1 ? 2 : 0) + '% of ' + money(base) + ' — not the official rate (official: ' + (uk ? '12.9% most categories, UK business' : '13.6% most categories, no store') + '). Category/store rules not applied.', amount: fvfPct });
+      lines.push({ label: 'Per-order fee', detail: poDetail, amount: base <= 10 ? po.at_or_under_10 : po.over_10 });
     } else if (table.type === 'shoes') {
-      if (base >= table.threshold) {
+      // US: threshold on the total amount of the sale. UK (trainers):
+      // the threshold is on the ITEM PRICE alone (eBay UK: "when the
+      // selling price (per item) is £100 or more"), and the 7% applies
+      // to the whole sale.
+      var thrBase = table.threshold_basis === 'item_price' ? price : base;
+      if (thrBase >= table.threshold) {
         fvfPct = base * table.rate_at_or_above;
-        rateDesc = (table.rate_at_or_above * 100) + '% (sale $150+, no per-order fee)';
+        rateDesc = (table.rate_at_or_above * 100) + '% (' + (uk ? 'item price ' : 'sale ') + money(table.threshold).replace(/\.00$/, '') + '+' + (uk ? '' : ', no per-order fee') + ')';
         lines.push({ label: 'Final value fee', detail: rateDesc, amount: round2(fvfPct) });
+        // UK trainers: the per-order fee still applies at/above £100
+        // (the non-UK rule is "8% + 30p"). US shoes at $150+ pay no
+        // per-order fee, so the line is UK-only here.
+        if (uk) lines.push({ label: 'Per-order fee', detail: poDetail, amount: base <= 10 ? po.at_or_under_10 : po.over_10 });
       } else {
         fvfPct = tieredFee(base, table.below.bands);
         rateDesc = describeBands(table.below.bands);
         lines.push({ label: 'Final value fee', detail: rateDesc, amount: round2(fvfPct) });
-        lines.push({ label: 'Per-order fee', detail: base <= 10 ? '$0.30 (order $10 or less)' : '$0.40 (order over $10)', amount: base <= 10 ? 0.30 : 0.40 });
+        lines.push({ label: 'Per-order fee', detail: poDetail, amount: base <= 10 ? po.at_or_under_10 : po.over_10 });
       }
     } else {
       fvfPct = table.type === 'tiered' ? tieredFee(base, table.bands) : wholeFee(base, table.bands);
       rateDesc = describeBands(table.bands);
-      lines.push({ label: 'Final value fee', detail: rateDesc + ' of ' + money(base), amount: round2(fvfPct) });
-      lines.push({ label: 'Per-order fee', detail: base <= 10 ? '$0.30 (order $10 or less)' : '$0.40 (order over $10)', amount: base <= 10 ? 0.30 : 0.40 });
+      lines.push({ label: 'Final value fee', detail: rateDesc + ' of ' + money(base) + (uk ? ' (UK business seller)' : ''), amount: round2(fvfPct) });
+      lines.push({ label: 'Per-order fee', detail: poDetail, amount: base <= 10 ? po.at_or_under_10 : po.over_10 });
     }
 
-    if (inp.topRatedPlus && customFvf === null) {
+    if (inp.topRatedPlus && customFvf === null && !uk) {
       // Discount is shown as its own negative line; the FVF line keeps its full amount.
       // With a custom rate the discount does not apply — the custom rate
       // already replaces the official percentage fee the discount is on.
+      // UK: Top Rated Plus is US-only, so no discount line in UK mode.
       var discount = round2(lines[0].amount * d.top_rated_plus.discount);
       lines.splice(1, 0, { label: 'Top Rated Plus discount (−10%)', detail: '10% off the percentage fee only — not the per-order fee', amount: -discount });
+    }
+
+    if (uk) {
+      // UK business sellers pay a 0.35% regulatory operating fee on the
+      // total amount of the sale, on top of the final value fee.
+      var reg = round2(d.uk.regulatory_operating_fee.rate * base);
+      lines.push({ label: 'Regulatory operating fee (0.35%)', detail: '0.35% of ' + money(base) + ' (total amount of the sale)', amount: reg });
     }
 
     var totalFees = round2(lines.reduce(function (s, l) { return s + l.amount; }, 0));
@@ -178,32 +236,58 @@ var FeeCalc = (function () {
       shippingCost: shipCost, itemCost: itemCost,
       adSpend: r.adSpend, returnsCost: r.returnsCost,
       customRatesActive: customFvf !== null,
-      categoryName: cat.name
+      categoryName: cat.name,
+      country: uk ? 'uk' : 'us', currency: uk ? '£' : '$',
+      vatAmount: uk ? vatAmount(price, ship) : null
     };
   }
 
-  /* ---------------- Etsy ---------------- */
+  /* ---------------- Etsy ----------------
+     US: $0.20 listing, 6.5% transaction (no sales tax in the base),
+     3% + $0.25 processing on the gross amount incl. tax, Offsite Ads
+     15%/12% capped at $100.
+     UK (Batch 8): same 6.5% transaction fee, but on the VAT-inclusive
+     price (UK prices include VAT, so no separate tax input — inp.tax
+     is ignored); payment processing 4% + £0.20 on the gross amount;
+     a 0.48% regulatory operating fee; Offsite Ads 15%/12% capped at
+     $100 USD (≈ £76.92 at the £1 = $1.30 planning rate). The listing
+     fee is $0.20 USD worldwide — Etsy converts it to GBP at the market
+     rate, so the calculator uses £0.15 as a labelled planning figure. */
   function etsyCalc(inp, data) {
     var d = data.etsy;
-    var price = +inp.price || 0, ship = +inp.shippingCharged || 0, tax = +inp.tax || 0;
+    var uk = countryOf(inp) === 'uk';
+    setCurrency(uk ? '£' : '$');
+    var price = +inp.price || 0, ship = +inp.shippingCharged || 0, tax = uk ? 0 : (+inp.tax || 0);
     var shipCost = +inp.shippingCost || 0, itemCost = +inp.itemCost || 0;
     var lines = [];
-    lines.push({ label: 'Listing fee', detail: '$0.20 per item listed', amount: d.listing_fee.amount });
+    if (uk) {
+      lines.push({ label: 'Listing fee', detail: '$0.20 USD, about ' + money(d.uk.listing_fee.amount_gbp_planning) + ' at £1 = $1.30 — Etsy converts at the market rate on the day', amount: d.uk.listing_fee.amount_gbp_planning });
+    } else {
+      lines.push({ label: 'Listing fee', detail: '$0.20 per item listed', amount: d.listing_fee.amount });
+    }
     var transBase = round2(price + ship);
     var customTrans = customRate(inp.customRates, 'etsyTrans');
     var trans = customTrans !== null
       ? round2(customTrans * transBase)
       : round2(d.transaction_fee.rate * transBase);
-    lines.push({ label: 'Transaction fee (' + (customTrans !== null ? (customTrans * 100).toFixed(customTrans * 100 % 1 ? 2 : 0) + '% — custom rate, not the official 6.5%' : '6.5%') + ')', detail: (customTrans !== null ? (customTrans * 100).toFixed(customTrans * 100 % 1 ? 2 : 0) + '% of ' : '6.5% of ') + money(transBase) + ' (price + shipping; US: no sales tax)', amount: trans });
+    lines.push({ label: 'Transaction fee (' + (customTrans !== null ? (customTrans * 100).toFixed(customTrans * 100 % 1 ? 2 : 0) + '% — custom rate, not the official 6.5%' : '6.5%') + ')', detail: (customTrans !== null ? (customTrans * 100).toFixed(customTrans * 100 % 1 ? 2 : 0) + '% of ' : '6.5% of ') + money(transBase) + (uk ? ' (price + delivery; VAT-inclusive)' : ' (price + shipping; US: no sales tax)'), amount: trans });
     var procBase = round2(price + ship + tax);
-    var proc = round2(d.payment_processing_fee_us.rate * procBase + d.payment_processing_fee_us.flat);
-    lines.push({ label: 'Payment processing (3% + $0.25)', detail: '3% of ' + money(procBase) + ' (price + shipping + tax) + $0.25', amount: proc });
+    var procRate = uk ? d.uk.payment_processing_fee_uk.rate : d.payment_processing_fee_us.rate;
+    var procFlat = uk ? d.uk.payment_processing_fee_uk.flat : d.payment_processing_fee_us.flat;
+    var proc = round2(procRate * procBase + procFlat);
+    var procPct = (procRate * 100).toFixed(procRate * 100 % 1 ? 2 : 0);
+    lines.push({ label: 'Payment processing (' + procPct + '% + ' + money(procFlat) + ')', detail: procPct + '% of ' + money(procBase) + (uk ? ' (price + delivery, VAT-inclusive) + ' : ' (price + shipping + tax) + ') + money(procFlat), amount: proc });
+    if (uk) {
+      var reg = round2(d.uk.regulatory_operating_fee_uk.rate * transBase);
+      lines.push({ label: 'Regulatory operating fee (0.48%)', detail: '0.48% of ' + money(transBase) + ' (price + delivery)', amount: reg });
+    }
     if (inp.offsiteAds && inp.offsiteAds !== 'none') {
       var rate = inp.offsiteAds === 'over10k' ? d.offsite_ads.at_or_over_10000_last_365_days : d.offsite_ads.under_10000_last_365_days;
       var raw = rate * transBase;
-      var capped = raw > d.offsite_ads.cap_per_order;
-      var off = round2(Math.min(raw, d.offsite_ads.cap_per_order));
-      lines.push({ label: 'Offsite Ads fee (' + (rate * 100) + '%)', detail: (rate * 100) + '% of ' + money(transBase) + (capped ? ' — capped at $100 per order' : ''), amount: off });
+      var cap = uk ? d.uk.offsite_ads.cap_gbp_planning : d.offsite_ads.cap_per_order;
+      var capped = raw > cap;
+      var off = round2(Math.min(raw, cap));
+      lines.push({ label: 'Offsite Ads fee (' + (rate * 100) + '%)', detail: (rate * 100) + '% of ' + money(transBase) + (capped ? (uk ? ' — capped at $100 USD (≈ ' + money(cap) + ' at £1 = $1.30)' : ' — capped at $100 per order') : ''), amount: off });
     }
     var totalFees = round2(lines.reduce(function (s, l) { return s + l.amount; }, 0));
     var revenue = round2(price + ship);
@@ -214,7 +298,9 @@ var FeeCalc = (function () {
       grossProfit: r.grossProfit, roiPct: r.roiPct,
       shippingCost: shipCost, itemCost: itemCost,
       adSpend: r.adSpend, returnsCost: r.returnsCost,
-      customRatesActive: customTrans !== null
+      customRatesActive: customTrans !== null,
+      country: uk ? 'uk' : 'us', currency: uk ? '£' : '$',
+      vatAmount: uk ? vatAmount(price, ship) : null
     };
   }
 
@@ -266,16 +352,32 @@ var FeeCalc = (function () {
     return 0;
   }
 
+  /* ---------------- Amazon FBA ----------------
+     US: referral table + FBA fulfilment from the verified $ table +
+     3.5% fuel surcharge + Individual $0.99 / Professional $39.99.
+     UK (Batch 8): referral table from sell.amazon.co.uk/pricing,
+     Individual £0.75 / Professional £25 (excl. VAT), 2% fuel surcharge
+     since 2 Nov 2026, storage £0.76/£1.51 (standard), £0.55/£0.87
+     (oversize), £0.62/£0.82 (clothing etc.). FBA fulfilment is
+     SELLER-ENTERED in UK mode: Amazon's per-tier £ table is in its
+     downloadable rate card, not on a public page, so no £ fulfilment
+     rate is invented — the seller enters the per-unit fee from Seller
+     Central Fee Preview (inp.fbaFeePerUnit). When nothing is entered
+     the result carries fulfilmentMissing: true and the UI warns that
+     the totals exclude fulfilment. */
   function amazonCalc(inp, data) {
     var d = data.amazon;
+    var uk = countryOf(inp) === 'uk';
+    setCurrency(uk ? '£' : '$');
     var price = +inp.price || 0, ship = +inp.shippingCharged || 0;
     var shipCost = +inp.shippingCost || 0, itemCost = +inp.itemCost || 0;
     var totalSalesPrice = round2(price + ship);
+    var cats = uk ? d.uk.referral_fee.categories : d.referral_fee.categories;
     var cat = null;
-    for (var i = 0; i < d.referral_fee.categories.length; i++) {
-      if (d.referral_fee.categories[i].id === inp.categoryId) { cat = d.referral_fee.categories[i]; break; }
+    for (var i = 0; i < cats.length; i++) {
+      if (cats[i].id === inp.categoryId) { cat = cats[i]; break; }
     }
-    if (!cat) cat = d.referral_fee.categories[0];
+    if (!cat) cat = cats[0];
     var lines = [];
 
     var refRaw, refDetail;
@@ -292,34 +394,49 @@ var FeeCalc = (function () {
     if (cat.closing_fee) refRaw += cat.closing_fee;
     if (cat.minimum !== null && cat.minimum !== undefined) refRaw = Math.max(refRaw, cat.minimum);
     var ref = round2(refRaw);
-    refDetail += (cat.closing_fee ? ' + $1.80 closing fee' : '') +
-      (cat.minimum ? ' (min $' + cat.minimum.toFixed(2) + ')' : '');
+    refDetail += (cat.closing_fee ? ' + ' + money(cat.closing_fee) + ' closing fee' : '') +
+      (cat.minimum ? ' (min ' + money(cat.minimum) + ')' : '');
     lines.push({ label: 'Referral fee', detail: refDetail, amount: ref });
 
-    var band = priceBand(price);
-    var bandLabel = band === 'under_10' ? 'under $10' : band === '10_to_50' ? '$10–$50' : 'over $50';
-    var ffRaw = fulfilmentFee(inp.sizeTier || 'small_standard', +inp.weightOz || 0, band, d.fulfilment_fees.tiers);
-    var ff = round2(ffRaw);
-    var tierName = (d.fulfilment_fees.tiers[inp.sizeTier] || {}).label || inp.sizeTier;
-    lines.push({ label: 'FBA fulfilment fee', detail: tierName + ', ' + (+inp.weightOz || 0) + ' oz, ' + bandLabel + ' price band (non-peak rate)', amount: ff });
+    var ff = 0, fulfilmentMissing = false;
+    if (uk) {
+      // UK fulfilment is seller-entered (see header note above).
+      ff = round2(+inp.fbaFeePerUnit || 0);
+      if (ff > 0) {
+        lines.push({ label: 'FBA fulfilment fee', detail: 'Your entered per-unit fee from Seller Central Fee Preview — Amazon\'s per-tier £ table is in its downloadable rate card, not on a public page', amount: ff });
+      } else {
+        fulfilmentMissing = true;
+      }
+      var fuelUk = round2(d.uk.fulfilment_fees.fuel_surcharge.rate * ff);
+      if (ff > 0) lines.push({ label: 'Fuel & logistics surcharge (2%)', detail: '2% of the fulfilment fee, since November 2, 2026', amount: fuelUk });
+    } else {
+      var band = priceBand(price);
+      var bandLabel = band === 'under_10' ? 'under $10' : band === '10_to_50' ? '$10–$50' : 'over $50';
+      var ffRaw = fulfilmentFee(inp.sizeTier || 'small_standard', +inp.weightOz || 0, band, d.fulfilment_fees.tiers);
+      ff = round2(ffRaw);
+      var tierName = (d.fulfilment_fees.tiers[inp.sizeTier] || {}).label || inp.sizeTier;
+      lines.push({ label: 'FBA fulfilment fee', detail: tierName + ', ' + (+inp.weightOz || 0) + ' oz, ' + bandLabel + ' price band (non-peak rate)', amount: ff });
 
-    var fuel = round2(d.fulfilment_fees.fuel_surcharge.rate * ff);
-    lines.push({ label: 'Fuel & logistics surcharge (3.5%)', detail: '3.5% of the fulfilment fee, since April 17, 2026', amount: fuel });
+      var fuel = round2(d.fulfilment_fees.fuel_surcharge.rate * ff);
+      lines.push({ label: 'Fuel & logistics surcharge (3.5%)', detail: '3.5% of the fulfilment fee, since April 17, 2026', amount: fuel });
+    }
 
+    var plans = uk ? d.uk.selling_plans : d.selling_plans;
     if (inp.plan === 'individual') {
-      lines.push({ label: 'Individual selling plan', detail: '$0.99 per item sold', amount: d.selling_plans.individual_per_item });
+      lines.push({ label: 'Individual selling plan', detail: money(plans.individual_per_item) + ' per item sold' + (uk ? ' (excl. VAT)' : ''), amount: plans.individual_per_item });
     }
     var inbound = round2(+inp.inboundPerUnit || 0);
-    if (inbound > 0) lines.push({ label: 'Inbound placement fee', detail: 'Your entered per-unit fee (minimal splits: $0.14–$1.90; $0 for Amazon-optimized splits)', amount: inbound });
+    if (inbound > 0) lines.push({ label: 'Inbound placement fee', detail: uk ? 'Your entered per-unit fee (check Amazon\'s UK rate card for the per-unit range)' : 'Your entered per-unit fee (minimal splits: $0.14–$1.90; $0 for Amazon-optimized splits)', amount: inbound });
     // Storage: if the seller entered the item's dimensions, the storage
     // fee is computed from the verified per-cu-ft rates; otherwise the
     // seller's per-unit allocation input is used as before.
-    var storageInfo = storageFromDimensions(inp, d.fulfilment_fees.storage_fees);
+    var storageFees = uk ? d.uk.fulfilment_fees.storage_fees : d.fulfilment_fees.storage_fees;
+    var storageInfo = storageFromDimensions(inp, storageFees);
     if (storageInfo) {
       lines.push({ label: 'Storage (computed from dimensions)', detail: storageInfo.detail, amount: storageInfo.amount });
     } else {
       var storage = round2(+inp.storagePerUnit || 0);
-      if (storage > 0) lines.push({ label: 'Storage (your per-unit allocation)', detail: 'Your entered per-unit storage cost ($0.78/cu ft Jan–Sep, $2.40/cu ft Oct–Dec)', amount: storage });
+      if (storage > 0) lines.push({ label: 'Storage (your per-unit allocation)', detail: uk ? 'Your entered per-unit storage cost (£0.76/cu ft Jan–Sep, £1.51/cu ft Oct–Dec, standard-size)' : 'Your entered per-unit storage cost ($0.78/cu ft Jan–Sep, $2.40/cu ft Oct–Dec)', amount: storage });
     }
 
     var totalFees = round2(lines.reduce(function (s, l) { return s + l.amount; }, 0));
@@ -333,7 +450,10 @@ var FeeCalc = (function () {
       adSpend: r.adSpend, returnsCost: r.returnsCost,
       customRatesActive: customRef !== null,
       storageComputed: storageInfo ? { cuFt: storageInfo.cuFt, rate: storageInfo.rate, amount: storageInfo.amount } : null,
-      categoryName: cat.name, priceBand: band
+      categoryName: cat.name, priceBand: uk ? null : band,
+      country: uk ? 'uk' : 'us', currency: uk ? '£' : '$',
+      vatAmount: uk ? vatAmount(price, ship) : null,
+      fulfilmentMissing: fulfilmentMissing
     };
   }
 
@@ -375,10 +495,10 @@ var FeeCalc = (function () {
      categories, small standard 8 oz, Professional plan). Returns the
      same result shape as the single calcs. bulkTotals sums revenue,
      fees and net profit across rows and gives the overall margin. */
-  function bulkCalc(row, data) {
-    var shared = { price: +row.price || 0, shippingCharged: +row.shippingCharged || 0, tax: 0, shippingCost: +row.shippingCost || 0, itemCost: +row.itemCost || 0, targetProfit: 0, adSpend: 0, returnsCost: 0 };
+  function bulkCalc(row, data, country) {
+    var shared = { price: +row.price || 0, shippingCharged: +row.shippingCharged || 0, tax: 0, shippingCost: +row.shippingCost || 0, itemCost: +row.itemCost || 0, targetProfit: 0, adSpend: 0, returnsCost: 0, country: country === 'uk' ? 'uk' : 'us' };
     if (row.marketplace === 'etsy') return etsyCalc(Object.assign({}, shared, { offsiteAds: 'none' }), data);
-    if (row.marketplace === 'amazon') return amazonCalc(Object.assign({}, shared, { categoryId: 'most', sizeTier: 'small_standard', weightOz: 8, plan: 'professional', inboundPerUnit: 0, storagePerUnit: 0 }), data);
+    if (row.marketplace === 'amazon') return amazonCalc(Object.assign({}, shared, { categoryId: 'most', sizeTier: 'small_standard', weightOz: 8, plan: 'professional', inboundPerUnit: 0, storagePerUnit: 0, fbaFeePerUnit: 0 }), data);
     return ebayCalc(Object.assign({}, shared, { categoryId: 'most', store: 'none', topRatedPlus: false }), data);
   }
   function bulkTotals(results) {
@@ -399,9 +519,10 @@ var FeeCalc = (function () {
   }
 
   return {
-    round2: round2, money: money, grossProfit: grossProfit, roiPct: roiPct,
+    round2: round2, money: money, setCurrency: setCurrency, getCurrency: getCurrency,
+    grossProfit: grossProfit, roiPct: roiPct,
     tieredFee: tieredFee, wholeFee: wholeFee, describeBands: describeBands,
-    storageFromDimensions: storageFromDimensions,
+    storageFromDimensions: storageFromDimensions, vatAmount: vatAmount, countryOf: countryOf,
     bulkCalc: bulkCalc, bulkTotals: bulkTotals,
     ebayCalc: ebayCalc, etsyCalc: etsyCalc, amazonCalc: amazonCalc,
     priceBand: priceBand, fulfilmentFee: fulfilmentFee,
