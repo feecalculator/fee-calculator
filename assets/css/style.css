@@ -318,11 +318,90 @@ html.dark .theme-toggle .icon-moon { display: none; }
 .print-header { display: none; }
 @media print {
   .print-header { display: block; font-size: 0.9rem; border-bottom: 2px solid #101828; padding-bottom: 0.5rem; margin-bottom: 1rem; }
-  .quick-tools, .print-tip, .custom-rates, .templates, .compare-wrap, .theme-toggle { display: none !important; }
+  .quick-tools, .recent-tools, .print-tip, .custom-rates, .templates, .compare-wrap, .theme-toggle { display: none !important; }
   .results-grid { grid-template-columns: repeat(3, 1fr); gap: 0.5rem; }
   .result-card { padding: 0.6rem 0.75rem; }
   .fee-chart-bar { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   html.dark body { background: #fff; color: #101828; }
   html.dark .result-card, html.dark .calc-app { background: #fff; }
   html.dark a { color: #101828; }
+}
+
+/* ---------- Batch 7 (11 Dec 2026): styled selects, interactive charts,
+   recents + pins, micro-animations ---------- */
+/* Elegant dropdowns (#25): the native arrow is replaced with a custom
+   chevron (inline SVG data-URI — no external fetch), with consistent
+   padding/border/radius and clear hover + focus states, in light and
+   dark mode. The existing focus ring (style.css:130) still applies. */
+.field select {
+  appearance: none; -webkit-appearance: none; cursor: pointer;
+  padding-right: 2.2rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23475467' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 0.7rem center;
+}
+.field select:hover { border-color: var(--accent); }
+html.dark .field select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23a8b4c6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+/* Bulk-table selects get the same treatment at their smaller size. */
+.bulk table select {
+  appearance: none; -webkit-appearance: none; cursor: pointer;
+  padding-right: 1.7rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23475467' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 0.4rem center;
+}
+.bulk table select:hover { border-color: var(--accent); }
+html.dark .bulk table select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23a8b4c6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+/* Interactive fee charts (#28): segments are buttons now. Hover/focus
+   highlights a segment; clicking isolates it (the rest dim) and a
+   second click restores the full bar. The readout line under the bar
+   shows the hovered/selected segment's label + amount (visible text,
+   not only a title tooltip). Focus uses an inset white ring — visible
+   on every segment colour — because the bar's overflow would clip an
+   outside outline. */
+.fee-seg { cursor: pointer; transition: opacity 0.15s ease, filter 0.15s ease; }
+button.fee-seg { border: 0; padding: 0; font: inherit; }
+.fee-seg:hover, .fee-seg.active { filter: brightness(1.25); }
+.fee-seg:focus-visible { outline: none; box-shadow: inset 0 0 0 2px #ffffff, inset 0 0 0 4px var(--accent); filter: brightness(1.25); }
+.fee-chart.isolated .fee-seg { opacity: 0.25; }
+.fee-chart.isolated .fee-seg.active { opacity: 1; filter: none; }
+/* The comparison page packs three bars into one .fee-chart, so its
+   isolation scope is the bar itself, not the chart. */
+.fee-chart-bar.isolated .fee-seg { opacity: 0.25; }
+.fee-chart-bar.isolated .fee-seg.active { opacity: 1; filter: none; }
+.fee-chart-readout { font-size: 0.9rem; font-weight: 600; margin: 0.5rem 0 0; min-height: 1.4em; }
+
+/* Micro-animations (#29): a brief soft highlight on result cards when
+   their computed values change (no layout shift — box-shadow only),
+   and a gentle hover lift on Quick-tools pills. Buttons keep their
+   Batch 4 pressed states. */
+@keyframes valueflash { 0% { box-shadow: 0 0 0 3px rgba(11, 95, 255, 0.30), var(--shadow-sm); } 100% { box-shadow: var(--shadow-sm); } }
+.result-card.value-flash { animation: valueflash 0.45s ease; }
+.quick-tools a { transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease; }
+.quick-tools a:hover { transform: translateY(-2px); box-shadow: var(--shadow-sm); }
+
+/* Recent tools + pinnable Quick tools (#84/#85): the auto-logged
+   "Recent tools" row under Quick tools, and the pin button beside
+   each Quick-tools link. Pinned button uses --btn-bg (white on it is
+   4.7:1 in dark mode, matching the main buttons); unpinned uses
+   --accent on --card (4.6:1 light, 8.4:1 dark). */
+.recent-tools { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin: 0 0 1.25rem; }
+.recent-tools span { font-weight: 700; margin-right: 0.25rem; }
+.recent-tools a { font-size: 0.9rem; font-weight: 700; padding: 0.4rem 0.85rem; border: 1px solid var(--line); border-radius: 1rem; background: var(--soft); color: var(--ink); text-decoration: none; }
+.recent-tools a:hover { background: var(--accent-soft); color: var(--accent); text-decoration: none; }
+.qt-item { display: inline-flex; align-items: center; }
+.pin-btn { flex: none; min-width: 1.7rem; min-height: 1.7rem; margin-left: 0.2rem; padding: 0; font: inherit; font-size: 0.95rem; line-height: 1; background: var(--card); border: 1px solid var(--accent); border-radius: 50%; color: var(--accent); cursor: pointer; transition: background-color 0.15s ease, transform 0.15s ease; }
+.pin-btn:hover { background: var(--accent-soft); transform: translateY(-1px); }
+.pin-btn.pinned { background: var(--btn-bg); border-color: var(--btn-bg); color: #ffffff; }
+.pin-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Batch 7 animations off under reduced motion (extends the Batch 5
+   main-fade rule). */
+@media (prefers-reduced-motion: reduce) {
+  .fee-seg, .quick-tools a, .pin-btn, .recent-tools a { transition: none; }
+  .result-card.value-flash { animation: none; }
+  .quick-tools a:hover, .pin-btn:hover { transform: none; }
 }
