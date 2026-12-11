@@ -2,12 +2,22 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-W02BW143S6"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-W02BW143S6');
+</script>
 <script>try{var __t=localStorage.getItem('feeCalc.theme');if(!__t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches){__t='dark';}if(__t==='dark'){document.documentElement.classList.add('dark');}}catch(__e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1f3a">
 <link rel="manifest" href="../manifest.json">
 <title>eBay vs Etsy vs Amazon Fees — Side-by-Side Comparison (2026)</title>
 <meta name="description" content="eBay vs Etsy vs Amazon FBA fees compared: percentage fees, per-order fees, fulfilment, and what you keep on a $30 order. Checked 10 Dec 2026.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/css/style.min.css">
 <link rel="icon" type="image/png" href="../favicon.png">
 <link rel="canonical" href="https://feecalculator.github.io/fee-calculator/ebay-vs-etsy-vs-amazon-fees/">
@@ -121,6 +131,32 @@
     </div>
     <p>On this order Etsy wins — but the ranking flips with different inputs. Amazon's fulfilment fee is flat-ish per unit, so on a $100 order it is a much smaller share of the price. eBay's 13.6% bites hardest on high-value items, and its per-order fee barely matters. Try your own product in the <a href="../">calculator</a>.</p>
 
+    <h2>Worked example: the same £30 order in the UK</h2>
+    <p>Item £25 + £5 delivery, £5 actual shipping cost, £10 item cost. eBay: UK business sellers, most categories. Etsy: no Offsite Ads, UK bank account. Amazon: most categories, Professional plan. Net profit = £30 revenue − total fees − £5 shipping cost − £10 item cost. UK prices include 20% VAT — of the £30, £5.00 is VAT (see the note below the table).</p>
+    <div class="table-scroll">
+    <table>
+      <thead><tr><th></th><th>eBay (UK)</th><th>Etsy (UK)</th><th>Amazon FBA (UK)</th></tr></thead>
+      <tbody>
+        <tr><td>Percentage fee</td><td>£3.87 (12.9% × £30)</td><td>£1.95 (6.5% × £30)</td><td>£4.50 (15% × £30)</td></tr>
+        <tr><td>Per-order / listing fees</td><td>£0.40</td><td>£0.15 listing + £1.40 processing</td><td>— (Professional plan: no per-item fee)</td></tr>
+        <tr><td>Regulatory operating fee</td><td>£0.11 (0.35% × £30)</td><td>£0.14 (0.48% × £30)</td><td>—</td></tr>
+        <tr><td>Fulfilment</td><td>— (you ship)</td><td>— (you ship)</td><td>Your fee from Seller Central + 2% fuel surcharge</td></tr>
+        <tr><td><strong>Total fees</strong></td><td><strong>£4.38</strong></td><td><strong>£3.64</strong></td><td><strong>£4.50 + 1.02 × your fulfilment fee</strong></td></tr>
+        <tr><td>You keep (revenue − fees)</td><td>£25.62</td><td>£26.36</td><td>£25.50 − 1.02 × your fulfilment fee</td></tr>
+        <tr><td>Net profit</td><td>£10.62</td><td><strong>£11.36</strong></td><td>£10.50 − 1.02 × your fulfilment fee</td></tr>
+        <tr><td>Margin</td><td>35.4%</td><td>37.9%</td><td>Depends on your fulfilment fee</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p>On this £30 order Etsy wins on fees, as in the US example. eBay UK (£4.38) is slightly cheaper than eBay US ($4.48) in relative terms, and Etsy UK (£3.64) is dearer than Etsy US ($3.30) because of the 4% + £0.20 payment processing fee and the 0.48% regulatory operating fee. Try your own product in the <a href="../">calculator</a> — switch the country toggle to United Kingdom.</p>
+    <ul>
+      <li><strong>VAT:</strong> UK prices include 20% VAT, so £5.00 of the £30 is VAT. You owe it to HMRC only if you are VAT-registered — it is never subtracted from your profit here, and the calculator shows it as information only.</li>
+      <li><strong>eBay UK is business sellers only:</strong> UK-based private sellers pay no final value fee at all, so there is nothing to calculate for them. The 12.9% rate above is the UK business-seller rate for most categories.</li>
+      <li><strong>Etsy listing fee:</strong> Etsy charges $0.20 USD worldwide — £0.15 is a planning figure at £1 = $1.30; Etsy converts at the market rate on the day. The Offsite Ads cap is $100 USD per order (about £76.92 at the same rate).</li>
+      <li><strong>Amazon fulfilment:</strong> Amazon's per-tier £ table is in its downloadable rate card, not on a public page, so no £ fulfilment figure is shown here — enter your per-unit fee from Seller Central Fee Preview in the calculator, and it adds the 2% fuel surcharge automatically.</li>
+      <li><strong>VAT on the fees themselves:</strong> eBay, Etsy and Amazon all quote their UK fees excluding VAT, and add 20% VAT to the fees for sellers without a VAT ID on file. That extra VAT is not included in the figures above.</li>
+    </ul>
+
     <h2>When each marketplace wins</h2>
     <ul>
       <li><strong>Etsy wins on fees</strong> for handmade, vintage and craft supplies at low-to-mid prices — the lowest percentage fee of the three, and no fulfilment fee. The catch: Etsy's audience is niche, and Offsite Ads can add 12–15% on attributed sales.</li>
@@ -149,6 +185,7 @@
   </div>
 </footer>
 <script defer src="../assets/js/share.min.js"></script>
+<script defer src="../assets/js/analytics.min.js"></script>
 <script defer src="../assets/js/theme.min.js"></script>
 </body>
 </html>
