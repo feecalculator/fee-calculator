@@ -67,10 +67,56 @@ var FeeCalc = (function () {
     return Math.round(netProfit / denom * 1000) / 10;
   }
 
-  function baseResult(revenue, totalFees, shippingCost, itemCost) {
-    var net = round2(revenue - totalFees - shippingCost - itemCost);
+  // Ad spend and returns/refunds are the seller's own costs, not
+  // marketplace fees: they reduce net profit (and margin) but are NOT
+  // part of gross profit or total fees. Both default to 0.
+  function baseResult(revenue, totalFees, shippingCost, itemCost, adSpend, returnsCost) {
+    var ad = round2(+adSpend || 0), ret = round2(+returnsCost || 0);
+    var net = round2(revenue - totalFees - shippingCost - itemCost - ad - ret);
     var margin = revenue > 0 ? round2(net / revenue * 100) : 0;
-    return { netProfit: net, marginPct: margin, grossProfit: grossProfit(revenue, itemCost, shippingCost), roiPct: roiPct(net, itemCost, shippingCost, totalFees) };
+    return { netProfit: net, marginPct: margin, grossProfit: grossProfit(revenue, itemCost, shippingCost), roiPct: roiPct(net, itemCost, shippingCost, totalFees), adSpend: ad, returnsCost: ret };
+  }
+
+  /* ---------------- Storage from dimensions (Batch 5) ----------------
+     Amazon storage is billed monthly per cubic foot on daily average
+     inventory volume — the per-cu-ft rates are already verified in
+     data/amazon.json ($0.78 Jan–Sep / $2.40 Oct–Dec standard-size,
+     $0.56 / $1.40 oversize). Given an item's dimensions in inches,
+     this returns the per-unit monthly storage cost (item volume × rate).
+     Returns null when any dimension is missing — the caller then falls
+     back to the seller's per-unit storage allocation input. */
+  function storageFromDimensions(inp, fees) {
+    var L = +inp.storageLength || 0, W = +inp.storageWidth || 0, H = +inp.storageHeight || 0;
+    if (!(L > 0 && W > 0 && H > 0)) return null;
+    var size = inp.storageSize === 'oversize' ? 'oversize' : 'standard';
+    var season = inp.storageSeason === 'oct_dec' ? 'oct_dec' : 'jan_sep';
+    var key = size === 'oversize'
+      ? (season === 'oct_dec' ? 'oversize_oct_dec_per_cuft' : 'oversize_jan_sep_per_cuft')
+      : (season === 'oct_dec' ? 'standard_size_oct_dec_per_cuft' : 'standard_size_jan_sep_per_cuft');
+    var rate = fees ? fees[key] : 0;
+    if (!(rate > 0)) return null;
+    var cuFt = L * W * H / 1728;
+    var amount = round2(cuFt * rate);
+    return {
+      cuFt: round2(cuFt), rate: rate, amount: amount,
+      detail: cuFt.toFixed(2) + ' cu ft × ' + money(rate) + '/cu ft (' + (season === 'oct_dec' ? 'Oct–Dec' : 'Jan–Sep') + ', ' + size + '-size) — per unit, per month. Storage is billed monthly on total inventory volume; this is one unit\'s share.'
+    };
+  }
+
+  /* ---------------- Custom fee rates (Batch 5) ----------------
+     Optional seller overrides for "what if" calculations. The official
+     rates always stay the default; an override is passed in as
+     inp.customRates = { ebayFvf, etsyTrans, amazonRef } (decimals or
+     null). The UI must label overridden results "Custom rates in use —
+     not official rates" and offer a one-click reset. Overrides are
+     never written into the fee tables. */
+  function customRate(customRates, key) {
+    if (!customRates) return null;
+    var v = customRates[key];
+    if (v === null || v === undefined || isNaN(+v)) return null;
+    v = +v;
+    if (v < 0 || v > 1) return null;
+    return v;
   }
 
   /* ---------------- eBay ---------------- */
@@ -87,8 +133,16 @@ var FeeCalc = (function () {
     var table = inp.store === 'basic' ? cat.basic : cat.no_store;
     var lines = [];
     var fvfPct, rateDesc;
+    var customFvf = customRate(inp.customRates, 'ebayFvf');
 
-    if (table.type === 'shoes') {
+    if (customFvf !== null) {
+      // Custom rate replaces the category/store FVF table entirely
+      // (flat rate on the same base); the per-order fee still applies.
+      // The UI labels this result "Custom rates in use — not official rates".
+      fvfPct = round2(base * customFvf);
+      lines.push({ label: 'Final value fee', detail: 'Custom rate ' + (customFvf * 100).toFixed(customFvf * 100 % 1 ? 2 : 0) + '% of ' + money(base) + ' — not the official rate (official: 13.6% most categories, no store). Category/store rules not applied.', amount: fvfPct });
+      lines.push({ label: 'Per-order fee', detail: base <= 10 ? '$0.30 (order $10 or less)' : '$0.40 (order over $10)', amount: base <= 10 ? 0.30 : 0.40 });
+    } else if (table.type === 'shoes') {
       if (base >= table.threshold) {
         fvfPct = base * table.rate_at_or_above;
         rateDesc = (table.rate_at_or_above * 100) + '% (sale $150+, no per-order fee)';
@@ -106,19 +160,24 @@ var FeeCalc = (function () {
       lines.push({ label: 'Per-order fee', detail: base <= 10 ? '$0.30 (order $10 or less)' : '$0.40 (order over $10)', amount: base <= 10 ? 0.30 : 0.40 });
     }
 
-    if (inp.topRatedPlus) {
+    if (inp.topRatedPlus && customFvf === null) {
       // Discount is shown as its own negative line; the FVF line keeps its full amount.
+      // With a custom rate the discount does not apply — the custom rate
+      // already replaces the official percentage fee the discount is on.
       var discount = round2(lines[0].amount * d.top_rated_plus.discount);
       lines.splice(1, 0, { label: 'Top Rated Plus discount (−10%)', detail: '10% off the percentage fee only — not the per-order fee', amount: -discount });
     }
 
     var totalFees = round2(lines.reduce(function (s, l) { return s + l.amount; }, 0));
     var revenue = round2(price + ship);
-    var r = baseResult(revenue, totalFees, shipCost, itemCost);
+    var r = baseResult(revenue, totalFees, shipCost, itemCost, inp.adSpend, inp.returnsCost);
     return {
       marketplace: 'eBay', lines: lines, totalFees: totalFees, feeBase: base,
       revenue: revenue, netProfit: r.netProfit, marginPct: r.marginPct,
       grossProfit: r.grossProfit, roiPct: r.roiPct,
+      shippingCost: shipCost, itemCost: itemCost,
+      adSpend: r.adSpend, returnsCost: r.returnsCost,
+      customRatesActive: customFvf !== null,
       categoryName: cat.name
     };
   }
@@ -131,8 +190,11 @@ var FeeCalc = (function () {
     var lines = [];
     lines.push({ label: 'Listing fee', detail: '$0.20 per item listed', amount: d.listing_fee.amount });
     var transBase = round2(price + ship);
-    var trans = round2(d.transaction_fee.rate * transBase);
-    lines.push({ label: 'Transaction fee (6.5%)', detail: '6.5% of ' + money(transBase) + ' (price + shipping; US: no sales tax)', amount: trans });
+    var customTrans = customRate(inp.customRates, 'etsyTrans');
+    var trans = customTrans !== null
+      ? round2(customTrans * transBase)
+      : round2(d.transaction_fee.rate * transBase);
+    lines.push({ label: 'Transaction fee (' + (customTrans !== null ? (customTrans * 100).toFixed(customTrans * 100 % 1 ? 2 : 0) + '% — custom rate, not the official 6.5%' : '6.5%') + ')', detail: (customTrans !== null ? (customTrans * 100).toFixed(customTrans * 100 % 1 ? 2 : 0) + '% of ' : '6.5% of ') + money(transBase) + ' (price + shipping; US: no sales tax)', amount: trans });
     var procBase = round2(price + ship + tax);
     var proc = round2(d.payment_processing_fee_us.rate * procBase + d.payment_processing_fee_us.flat);
     lines.push({ label: 'Payment processing (3% + $0.25)', detail: '3% of ' + money(procBase) + ' (price + shipping + tax) + $0.25', amount: proc });
@@ -145,11 +207,14 @@ var FeeCalc = (function () {
     }
     var totalFees = round2(lines.reduce(function (s, l) { return s + l.amount; }, 0));
     var revenue = round2(price + ship);
-    var r = baseResult(revenue, totalFees, shipCost, itemCost);
+    var r = baseResult(revenue, totalFees, shipCost, itemCost, inp.adSpend, inp.returnsCost);
     return {
       marketplace: 'Etsy', lines: lines, totalFees: totalFees, feeBase: transBase,
       revenue: revenue, netProfit: r.netProfit, marginPct: r.marginPct,
-      grossProfit: r.grossProfit, roiPct: r.roiPct
+      grossProfit: r.grossProfit, roiPct: r.roiPct,
+      shippingCost: shipCost, itemCost: itemCost,
+      adSpend: r.adSpend, returnsCost: r.returnsCost,
+      customRatesActive: customTrans !== null
     };
   }
 
@@ -213,12 +278,21 @@ var FeeCalc = (function () {
     if (!cat) cat = d.referral_fee.categories[0];
     var lines = [];
 
-    var refRaw = cat.type === 'tier' ? tieredFee(totalSalesPrice, cat.bands) : wholeFee(totalSalesPrice, cat.bands);
+    var refRaw, refDetail;
+    var customRef = customRate(inp.customRates, 'amazonRef');
+    if (customRef !== null) {
+      // Custom rate replaces the category referral table (flat rate on
+      // the total sales price); the closing fee and minimum still apply.
+      refRaw = customRef * totalSalesPrice;
+      refDetail = 'Custom rate ' + (customRef * 100).toFixed(customRef * 100 % 1 ? 2 : 0) + '% of ' + money(totalSalesPrice) + ' — not the official rate (official: 15% most categories).';
+    } else {
+      refRaw = cat.type === 'tier' ? tieredFee(totalSalesPrice, cat.bands) : wholeFee(totalSalesPrice, cat.bands);
+      refDetail = describeBands(cat.bands) + ' of ' + money(totalSalesPrice);
+    }
     if (cat.closing_fee) refRaw += cat.closing_fee;
     if (cat.minimum !== null && cat.minimum !== undefined) refRaw = Math.max(refRaw, cat.minimum);
     var ref = round2(refRaw);
-    var refDetail = describeBands(cat.bands) + ' of ' + money(totalSalesPrice) +
-      (cat.closing_fee ? ' + $1.80 closing fee' : '') +
+    refDetail += (cat.closing_fee ? ' + $1.80 closing fee' : '') +
       (cat.minimum ? ' (min $' + cat.minimum.toFixed(2) + ')' : '');
     lines.push({ label: 'Referral fee', detail: refDetail, amount: ref });
 
@@ -237,16 +311,28 @@ var FeeCalc = (function () {
     }
     var inbound = round2(+inp.inboundPerUnit || 0);
     if (inbound > 0) lines.push({ label: 'Inbound placement fee', detail: 'Your entered per-unit fee (minimal splits: $0.14–$1.90; $0 for Amazon-optimized splits)', amount: inbound });
-    var storage = round2(+inp.storagePerUnit || 0);
-    if (storage > 0) lines.push({ label: 'Storage (your per-unit allocation)', detail: 'Your entered per-unit storage cost ($0.78/cu ft Jan–Sep, $2.40/cu ft Oct–Dec)', amount: storage });
+    // Storage: if the seller entered the item's dimensions, the storage
+    // fee is computed from the verified per-cu-ft rates; otherwise the
+    // seller's per-unit allocation input is used as before.
+    var storageInfo = storageFromDimensions(inp, d.fulfilment_fees.storage_fees);
+    if (storageInfo) {
+      lines.push({ label: 'Storage (computed from dimensions)', detail: storageInfo.detail, amount: storageInfo.amount });
+    } else {
+      var storage = round2(+inp.storagePerUnit || 0);
+      if (storage > 0) lines.push({ label: 'Storage (your per-unit allocation)', detail: 'Your entered per-unit storage cost ($0.78/cu ft Jan–Sep, $2.40/cu ft Oct–Dec)', amount: storage });
+    }
 
     var totalFees = round2(lines.reduce(function (s, l) { return s + l.amount; }, 0));
     var revenue = round2(price + ship);
-    var r = baseResult(revenue, totalFees, shipCost, itemCost);
+    var r = baseResult(revenue, totalFees, shipCost, itemCost, inp.adSpend, inp.returnsCost);
     return {
       marketplace: 'Amazon FBA', lines: lines, totalFees: totalFees, feeBase: totalSalesPrice,
       revenue: revenue, netProfit: r.netProfit, marginPct: r.marginPct,
       grossProfit: r.grossProfit, roiPct: r.roiPct,
+      shippingCost: shipCost, itemCost: itemCost,
+      adSpend: r.adSpend, returnsCost: r.returnsCost,
+      customRatesActive: customRef !== null,
+      storageComputed: storageInfo ? { cuFt: storageInfo.cuFt, rate: storageInfo.rate, amount: storageInfo.amount } : null,
       categoryName: cat.name, priceBand: band
     };
   }
@@ -294,6 +380,7 @@ var FeeCalc = (function () {
   return {
     round2: round2, money: money, grossProfit: grossProfit, roiPct: roiPct,
     tieredFee: tieredFee, wholeFee: wholeFee, describeBands: describeBands,
+    storageFromDimensions: storageFromDimensions,
     ebayCalc: ebayCalc, etsyCalc: etsyCalc, amazonCalc: amazonCalc,
     priceBand: priceBand, fulfilmentFee: fulfilmentFee,
     breakEven: breakEven, reversePrice: reversePrice, profitAt: profitAt,
