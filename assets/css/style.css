@@ -10,6 +10,7 @@
   --navy-2: #12294d;
   --accent: #0b5fff;
   --accent-dark: #0047c2;
+  --accent-ink: #ffffff;
   --accent-soft: #eaf1ff;
   --good: #067647;
   --good-soft: #ecfdf3;
@@ -138,3 +139,24 @@ table.breakdown tfoot td { font-weight: 800; border-top: 2px solid var(--ink); f
 .card { border: 1px solid var(--line); border-radius: var(--radius); padding: 1.15rem 1.25rem; background: #fff; box-shadow: var(--shadow-sm); transition: transform 0.12s ease, box-shadow 0.12s ease; }
 .card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
 .card h3 { margin-top: 0; }
+
+/* ---------- Batch 1 (11 Dec 2026): validation, copy/print, share, noscript ---------- */
+.field-error { color: var(--bad); font-size: 0.85rem; font-weight: 600; margin: 0.25rem 0 0; }
+.field.invalid input[type="number"], .field.invalid select { border-color: var(--bad); box-shadow: 0 0 0 3px rgba(180, 35, 24, 0.15); }
+.calc-error, .noscript-msg { background: var(--warn-bg); border: 1px solid var(--warn-line); border-radius: 0.5rem; padding: 0.8rem 1rem; box-shadow: var(--shadow-sm); }
+.card-actions { display: flex; gap: 0.5rem; margin-top: 0.75rem; }
+.btn.small { padding: 0.4rem 0.85rem; font-size: 0.9rem; }
+.share { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin: 1.5rem 0; padding: 0.85rem 1rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--soft); }
+.share span { font-weight: 700; margin-right: 0.25rem; }
+.share a, .share button.share-copy { display: inline-block; font: inherit; font-size: 0.9rem; font-weight: 700; padding: 0.4rem 0.85rem; border: 1px solid var(--accent); border-radius: 0.55rem; background: #fff; color: var(--accent); cursor: pointer; text-decoration: none; }
+.share a:hover, .share button.share-copy:hover { background: var(--accent-soft); text-decoration: none; }
+.author-line { font-size: 0.95rem; color: var(--muted); }
+
+/* ---------- Print: results only ---------- */
+@media print {
+  .site-header, .site-footer, .calc-form, .actions, .saved, .share, .card-actions { display: none !important; }
+  main { background: none; padding: 0; }
+  body { font-size: 0.85rem; }
+  .result-card { box-shadow: none; break-inside: avoid; }
+  a { color: var(--ink); text-decoration: none; }
+}
