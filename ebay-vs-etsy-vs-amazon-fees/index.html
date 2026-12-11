@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>try{var __t=localStorage.getItem('feeCalc.theme');if(!__t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches){__t='dark';}if(__t==='dark'){document.documentElement.classList.add('dark');}}catch(__e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>eBay vs Etsy vs Amazon Fees — Side-by-Side Comparison (2026)</title>
 <meta name="description" content="eBay vs Etsy vs Amazon FBA fees compared: percentage fees, per-order fees, fulfilment, and what you keep on a $30 order. Checked 10 Dec 2026.">
@@ -42,7 +43,7 @@
 <body>
 <header class="site-header">
   <div class="container">
-    <a class="brand" href="../">FeeCalc<small>eBay · Etsy · Amazon FBA — what do you keep?</small></a>
+    <a class="brand" href="../"><svg class="brand-mark" width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><defs><linearGradient id="fcg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b5fff"/><stop offset="1" stop-color="#00a3ff"/></linearGradient></defs><rect width="34" height="34" rx="8" fill="url(#fcg)"/><text x="17" y="23.5" text-anchor="middle" font-size="19" font-weight="800" fill="#ffffff" font-family="system-ui, sans-serif">$</text></svg><span class="brand-text">FeeCalc<small>eBay · Etsy · Amazon FBA — what do you keep?</small></span></a>
     <nav class="site-nav" aria-label="Main">
       <a href="../">Calculator</a>
       <a href="../ebay-fee-calculator/">eBay fee calculator</a>
@@ -52,6 +53,7 @@
       <a href="../fee-change-log/">Fee change log</a>
       <a href="../about/">About</a>
     </nav>
+    <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch to dark mode"><svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button>
   </div>
 </header>
 
@@ -99,6 +101,21 @@
       </tbody>
     </table>
     </div>
+    <div class="fee-chart">
+      <p class="fee-chart-title">Where your $30 goes — fees vs what you keep</p>
+      <p class="fee-chart-row-label">eBay — fees $4.48 (14.9%), you keep $25.52 (85.1%)</p>
+      <div class="fee-chart-bar" role="img" aria-label="On a $30 sale, eBay takes $4.48 in fees and you keep $25.52.">
+        <span class="fee-seg seg-fees" style="width: 14.9%"></span><span class="fee-seg seg-net" style="width: 85.1%"></span>
+      </div>
+      <p class="fee-chart-row-label">Etsy — fees $3.30 (11.0%), you keep $26.70 (89.0%)</p>
+      <div class="fee-chart-bar" role="img" aria-label="On a $30 sale, Etsy takes $3.30 in fees and you keep $26.70.">
+        <span class="fee-seg seg-fees" style="width: 11%"></span><span class="fee-seg seg-net" style="width: 89%"></span>
+      </div>
+      <p class="fee-chart-row-label">Amazon FBA — fees $8.16 (27.2%), you keep $21.84 (72.8%)</p>
+      <div class="fee-chart-bar" role="img" aria-label="On a $30 sale, Amazon FBA takes $8.16 in fees and you keep $21.84.">
+        <span class="fee-seg seg-fees" style="width: 27.2%"></span><span class="fee-seg seg-net" style="width: 72.8%"></span>
+      </div>
+    </div>
     <p>On this order Etsy wins — but the ranking flips with different inputs. Amazon's fulfilment fee is flat-ish per unit, so on a $100 order it is a much smaller share of the price. eBay's 13.6% bites hardest on high-value items, and its per-order fee barely matters. Try your own product in the <a href="../">calculator</a>.</p>
 
     <h2>When each marketplace wins</h2>
@@ -129,5 +146,6 @@
   </div>
 </footer>
 <script defer src="../assets/js/share.min.js"></script>
+<script defer src="../assets/js/theme.min.js"></script>
 </body>
 </html>
