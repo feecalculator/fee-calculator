@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>FeeCalc — Fee Change Log</title>
+    <link>https://feecalculator.github.io/fee-calculator/fee-change-log/</link>
+    <description>When eBay, Etsy or Amazon FBA changes a fee, the change is recorded here first, then in the calculator. Fees last checked 10 December 2026.</description>
+    <language>en-us</language>
+    <lastBuildDate>Thu, 11 Dec 2026 00:00:00 GMT</lastBuildDate>
+    <item>
+      <title>10 December 2026 — initial fee check (site launch)</title>
+      <link>https://feecalculator.github.io/fee-calculator/fee-change-log/</link>
+      <guid isPermaLink="false">feecalc-log-2026-12-10-initial</guid>
+      <pubDate>Wed, 10 Dec 2026 00:00:00 GMT</pubDate>
+      <description>All eBay, Etsy and Amazon FBA fees verified against the marketplaces' official pages on 10 December 2026. eBay final value fee 13.6% (most categories, no store), Etsy transaction fee 6.5%, Amazon referral fee 15% (most categories). The full record, including conflicts found and fees that could not be verified, is in the fee change log.</description>
+    </item>
+    <item>
+      <title>Conflicts found on 10 December 2026</title>
+      <link>https://feecalculator.github.io/fee-calculator/fee-change-log/</link>
+      <guid isPermaLink="false">feecalc-log-2026-12-10-conflicts</guid>
+      <pubDate>Wed, 10 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Conflicts recorded at launch: an eBay US regulatory fee of 0.35% appears on some third-party sites but is a UK fee, so it is excluded; Amazon's small-standard fulfilment fee differs by $0.02–$0.10 between guides, so the FBAbase table is used and labelled a planning estimate; Etsy's $30 order totals $3.30 when sales tax is excluded from the transaction-fee base, $3.35 when it is included — both are correct under different assumptions.</description>
+    </item>
+  </channel>
+</rss>

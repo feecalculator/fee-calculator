@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>try{var __t=localStorage.getItem('feeCalc.theme');if(!__t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches){__t='dark';}if(__t==='dark'){document.documentElement.classList.add('dark');}}catch(__e){}</script>
 <meta name="msvalidate.01" content="D4BC6FC368F50EE9F7FDE1028CA4D452">
   <meta name="p:domain_verify" content="892df9586f9ef82a04be9b92b6027aa9">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -96,7 +97,7 @@
 <body>
 <header class="site-header">
   <div class="container">
-    <a class="brand" href="./">FeeCalc<small>eBay · Etsy · Amazon FBA — what do you keep?</small></a>
+    <a class="brand" href="./"><svg class="brand-mark" width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><defs><linearGradient id="fcg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b5fff"/><stop offset="1" stop-color="#00a3ff"/></linearGradient></defs><rect width="34" height="34" rx="8" fill="url(#fcg)"/><text x="17" y="23.5" text-anchor="middle" font-size="19" font-weight="800" fill="#ffffff" font-family="system-ui, sans-serif">$</text></svg><span class="brand-text">FeeCalc<small>eBay · Etsy · Amazon FBA — what do you keep?</small></span></a>
     <nav class="site-nav" aria-label="Main">
       <a href="./" aria-current="page">Calculator</a>
       <a href="ebay-fee-calculator/">eBay fee calculator</a>
@@ -106,14 +107,43 @@
       <a href="fee-change-log/">Fee change log</a>
       <a href="about/">About</a>
     </nav>
+    <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch to dark mode"><svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button>
   </div>
 </header>
 
 <main>
   <div class="container">
+    <section class="hero" aria-label="About this calculator">
     <h1>Multi-Marketplace Seller Fee &amp; Profit Calculator</h1>
     <p class="lede">Enter your price and costs once — see what eBay, Etsy and Amazon FBA each take, what you keep, and which one leaves you the most money. Every fee is shown line by line, with the rate and the exact base it is charged on.</p>
+    <figure class="hero-figure">
+      <svg viewBox="0 0 560 150" role="img" aria-label="On a $30 sale, eBay keeps $4.48 in fees and you keep $25.52; Etsy keeps $3.30 and you keep $26.70; Amazon FBA keeps $8.16 and you keep $21.84." width="100%" height="150" preserveAspectRatio="xMidYMid meet">
+        <rect class="hf-frame" x="10" y="10" width="540" height="130" rx="10" fill="none" />
+        <text class="hf-title" x="24" y="30" font-size="13" font-weight="700">Same $30 sale — what you keep vs what the marketplace takes</text>
+        <text class="hf-label" x="24" y="58" font-size="12">eBay</text>
+        <rect class="hf-track" x="80" y="46" width="360" height="14" rx="7" /><rect class="hf-keep" x="80" y="46" width="306" height="14" rx="7" /><text class="hf-value" x="446" y="57" font-size="12">$25.52 kept · $4.48 fees</text>
+        <text class="hf-label" x="24" y="88" font-size="12">Etsy</text>
+        <rect class="hf-track" x="80" y="76" width="360" height="14" rx="7" /><rect class="hf-keep" x="80" y="76" width="320" height="14" rx="7" /><text class="hf-value" x="446" y="87" font-size="12">$26.70 kept · $3.30 fees</text>
+        <text class="hf-label" x="24" y="118" font-size="12">Amazon</text>
+        <rect class="hf-track" x="80" y="106" width="360" height="14" rx="7" /><rect class="hf-keep" x="80" y="106" width="262" height="14" rx="7" /><text class="hf-value" x="446" y="117" font-size="12">$21.84 kept · $8.16 fees</text>
+      </svg>
+      <figcaption>On the same $30 sale, Etsy leaves you the most. Fees checked 10 December 2026.</figcaption>
+    </figure>
+    <ul class="hero-chips">
+      <li>Free forever</li>
+      <li>No account needed</li>
+      <li>Verified from official sources</li>
+    </ul>
     <p class="author-line">Built and maintained by <strong>Mahad Mughal</strong>. FeeCalc is a free tool — every fee table was checked against the marketplaces' official pages, and the sources are linked on each calculator.</p>
+    </section>
+    <nav class="quick-tools" aria-label="Quick tools">
+      <span>Quick tools:</span>
+      <a href="ebay-fee-calculator/">eBay calculator</a>
+      <a href="etsy-fee-calculator/">Etsy calculator</a>
+      <a href="amazon-fba-calculator/">Amazon FBA calculator</a>
+      <a href="#saved-templates">Templates</a>
+      <a href="faq/">FAQ</a>
+    </nav>
 
     <div class="calc-app" data-mode="compare"></div>
     <noscript><p class="noscript-msg"><strong>This calculator needs JavaScript.</strong> Your browser has JavaScript disabled, so the calculator cannot run. The worked examples and fee tables on this page still show the exact fees — enable JavaScript and reload to use the calculator.</p></noscript>
@@ -167,7 +197,8 @@
       <li><strong>eBay insertion fees</strong> ($0.35 per listing after the first 250 free per month) — they are per listing, not per sale.</li>
       <li><strong>eBay store subscriptions</strong> ($4.95–$2,999.95/month) and <strong>Amazon Professional</strong> ($39.99/month) — monthly costs, not per-unit costs. The per-unit effect depends on your sales volume.</li>
       <li><strong>Amazon holiday peak fulfilment fees</strong> (Oct 15 – Jan 14) — the exact per-tier peak table is not published publicly, so it is excluded and flagged on the calculator.</li>
-      <li><strong>Advertising</strong> (eBay Promoted Listings, Etsy Ads) and <strong>Etsy regulatory operating fees</strong>, which vary by jurisdiction.</li>
+      <li><strong>Advertising fees</strong> (eBay Promoted Listings, Etsy Ads) are not calculated — the rate depends on your ad settings. You can enter your own advertising spend per sale in the calculator; it is subtracted from net profit, not from the marketplace fees. The same applies to <strong>returns / refunds</strong>: enter your own cost per sale and it is subtracted from net profit.</li>
+      <li><strong>Etsy regulatory operating fees</strong>, which vary by jurisdiction (US sellers are not charged).</li>
     </ul>
     <p>See the <a href="fee-change-log/">fee change log</a> for the full list of verified fees, sources and dates, and everything we could not verify.</p>
 
@@ -211,5 +242,6 @@
 <script defer src="assets/js/calc-math.min.js"></script>
 <script defer src="assets/js/calculator.min.js"></script>
 <script defer src="assets/js/share.min.js"></script>
+<script defer src="assets/js/theme.min.js"></script>
 </body>
 </html>
