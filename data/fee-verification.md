@@ -49,6 +49,52 @@ The calculator itself is US-fee based. The UK note on the Amazon FBA page was ve
 
 - **Amazon UK (sell.amazon.co.uk/pricing, fetched directly 11 Dec 2026):** Individual plan £0.75 per item sold; Professional plan £25/month (excluding VAT). Referral fees mostly 8%–15% by category (Computers 7%, Consumer Electronics 7%, Amazon Device Accessories 45%, Clothing 5%/10%/15% by price, Books 15%), per-item minimum £0.25 in most categories. Referral fee is charged on the total sales price (item price + delivery + gift wrap). FBA fulfilment is a flat fee per unit by size tier and weight, charged in pounds (full per-tier table is in Amazon's downloadable rate cards, not on the pricing page — no per-tier £ figures are stated on the site). Fuel & logistics surcharge 2% of the fulfilment fee from 2 November 2026 (was 1.5%). Storage: standard-size, most categories £0.76/cu ft Jan–Sep and £1.51/cu ft Oct–Dec; clothing/accessories/eyewear/footwear/rucksacks/handbags £0.62/£0.82; oversize £0.55/£0.87. Low-Price FBA rates apply automatically to products priced at or below £20 in most categories. Amazon is lowering some UK fees from 15 January 2027 (FBA fees down on average £0.12/£0.21/£0.22 per unit; Home Linen and Rugs referral 15% → 8% at or below £20). US comparison figures used in the note: Individual $0.99/item, Professional $39.99/month, referral minimum $0.30, fuel surcharge 3.5%, storage $0.78/$2.40 — all from the verified US tables above. No UK rates were added to the calculator math; the note is informational only.
 
+## UK fee verification — 11 December 2026 (Batch 8)
+
+UK rates are now IN the calculator math (country toggle: United States / United Kingdom). All values below were verified 11 December 2026 from the sources named. No US verified value was changed.
+
+### eBay UK — business sellers (modelled); private sellers (excluded, see decision)
+
+- **Private sellers (official page fetched directly 11 Dec 2026, https://www.ebay.co.uk/help/selling/fees-credits-invoices/fees-for-private-sellers?id=4821, last updated 1 Dec 2026):** UK-based private sellers pay NO final value fee and NO regulatory operating fee (motors excluded). 300 free listings/month (400 with a Shop at £19.99/month); 35p per extra listing; 3% international fee outside the UK without eBay International Shipping; dispute fee £16.80; currency conversion 2.75%. All fees on that page are INCLUSIVE of VAT at 20%. Private sellers residing OUTSIDE the UK: FVF 12.8% + 30p, 3% above £5,000; trainers 8% + 30p at £100+; regulatory 0.42%.
+- **Business sellers (official page could NOT be fetched directly):** the official "Fees for business sellers" page (https://www.ebay.co.uk/help/selling/fees-credits-invoices/fees-for-business-sellers?id=4822, last updated 5 Nov 2026) currently serves the private-sellers page (redirect) and the plain URL returns Error 500. Rates were cross-checked across 8 independent guides (priceva, easync, thebinfinder, ecomli, ecommerceviews, sellmaths, resellersparadise, whatsales), all citing eBay's official "Fees for business sellers" page, all agreeing on every rate — the same verification standard used for the US category table (5+ guides checked against official pages). Corroborated by an eBay community post showing an actual eBay fee breakdown with a 0.35% regulatory fee.
+- **Business rates used:** most categories 12.9%; per-order fee £0.30 (order £10 or less) / £0.40 (over £10); regulatory operating fee 0.35% of the total sale. Fees quoted EXCLUDING VAT — 20% VAT is added to the fees for sellers without a VAT ID on file (VAT on fees is NOT included in the math; see VAT note below).
+- **Business category table (24 categories, in data/ebay.json `uk.categories`):** books 9.9%; clothes 11.9%; jewellery 14.9% up to £1,000 / 4% above; watches 12.9% up to £750 / 3% above; bags 12.9% up to £800 / 7% above; laptops/phones/TVs 6.9% up to £1,000 / 3% above; consoles 6.9% up to £400 / 2% above; coins 10.9% up to £450 / 3% above; home 11.9% up to £500 / 7.9% above; vehicle parts 9.5% up to £750 / 3% above; holidays 7.9% up to £650 / 3% above; business/office 12.5%; collectables, toys, health, sporting goods, musical instruments, antiques 10.9%; NFTs 5%; most categories 12.9%. Trainers: 11.9% below £100 item price, 7% at/above £100 (threshold on ITEM PRICE, not the total sale — confirmed by the fetched private page's non-UK trainer rule pattern).
+- **Decision — business sellers only:** the UK calculator models UK business sellers. UK-based private sellers pay £0 marketplace fees, so there is nothing to calculate for them. The calculator says so on the eBay settings and in the worked example.
+- **NOT modelled:** the 10p per-order exception (orders ≤£10 in selected Collectables / Home, Furniture & DIY listings, listing-date conditions) — standard 30p/40p used; recorded as a known limitation.
+
+### Etsy UK — verified from official Etsy pages, 11 Dec 2026
+
+| Fee | Value | Source |
+|---|---|---|
+| Listing fee | $0.20 USD worldwide — Etsy converts USD-set fees to GBP at the market rate; no official GBP figure exists. Calculator uses £0.15 as a clearly-labelled planning figure (£1 = $1.30) | Etsy official Fees & Payments Policy, UK version (https://www.etsy.com/uk/legal/fees), fetched 11 Dec 2026 |
+| Transaction fee | 6.5% on price + delivery + gift wrap; outside the US it applies to the VAT-inclusive listing price | Etsy official Fees & Payments Policy (UK version), fetched 11 Dec 2026 |
+| Payment processing fee (UK) | 4% + £0.20 GBP, on the gross order amount including delivery and tax (VAT-inclusive price) | Etsy official Etsy Payments Policy §9 country table (https://www.etsy.com/legal/etsy-payments), row "United Kingdom \| 4% + 0.20 GBP", fetched 11 Dec 2026 |
+| Regulatory operating fee (UK) | 0.48% of item price + delivery + gift wrap; subject to VAT where applicable. Raised from 0.32% on 22 June 2026 | Etsy Help "What is a Regulatory Operating Fee?" (https://help.etsy.com/hc/en-us/articles/1500011073202-What-is-a-Regulatory-Operating-Fee?segment=selling), fetched 11 Dec 2026 |
+| Offsite Ads | 15% standard; 12% once shop reaches $10,000 in sales over prior 365 days; on the VAT-inclusive total; capped at $100 USD per attributed order. Calculator cap converted at the same £1 = $1.30 planning rate → £76.92, labelled as ≈$100 USD | Etsy official Fees & Payments Policy (UK version), fetched 11 Dec 2026 |
+
+VAT on Etsy fees applies for sellers without a VAT ID on file (fees listed exclusive of VAT) — not included in the math; see VAT note below.
+
+### Amazon UK — verified from sell.amazon.co.uk/pricing, fetched directly 11 Dec 2026
+
+- **Selling plans:** Individual £0.75 per item sold; Professional £25/month — both excluding VAT.
+- **Referral fee table (34 categories, in data/amazon.json `uk.referral_fee.categories`):** most categories 15%, minimum £0.25; Computers / Consumer Electronics 7%; Clothing band 5% ≤£15 / 10% £15–20 / 15% above; Jewellery tier 20% ≤£225 / 5% above; Grocery band 5% ≤£10 / 15% above (no minimum); Baby / Beauty band 8% ≤£10 / 15% above; Automotive tier 15% ≤£45 / 9% above; Device Accessories 45%; Media (Books / Music / Video / DVD / Software) 15%, no minimum, no closing fee; Home Products band 8% ≤£20 / 15% above; Kitchen 15%; Tools 13%; Furniture tier 15% ≤£175 / 10% above; Watches tier 15% ≤£225 / 5% above; Electronics Accessories tier 15% ≤£100 / 8% above; 3D Printers tier 12% ≤£200 / 5% above (new category since 15 Nov 2026); Tyres 7%; Video Game Consoles 8% (no minimum); Video Games 15% (no minimum); Full-Size Appliances 7%. Type convention matches the US JSON: 'tier' = portion-based, 'band' = whole-price (UK wording "for the portion of" = tier, "for items priced at or up to" = band).
+- **Fuel & logistics surcharge:** 2% of the fulfilment fee from 2 November 2026 (was 1.5%).
+- **Storage:** standard-size, most categories £0.76/cu ft Jan–Sep, £1.51/cu ft Oct–Dec; clothing / eyewear / footwear / rucksacks / handbags £0.62/£0.82; oversize £0.55/£0.87. Dangerous-goods storage rates (£0.74/£1.30 standard, £0.70/£1.11 oversize) are NOT modelled.
+- **FBA fulfilment per-tier £ table — NOT retrievable from a public official source.** The pricing page was fetched twice (no per-tier table; "Downloadable rate cards" links did not extract), and searches for the "Rate Card Europe Fees" PDF returned no direct URL. Multiple secondary sources reproduce the table from the rate card effective 2 Nov 2026, but no £ fulfilment rate is invented. **Decision — seller-entered input:** in UK mode Amazon fulfilment is a seller-entered per-unit input ("enter your FBA fulfilment fee from Seller Central"), like inbound/storage today. The 2% fuel surcharge still applies to the entered fee. When nothing is entered the result carries a warning that totals exclude fulfilment. Peak season (15 Oct 2026–14 Jan 2027, +£0.07–£0.13/unit) is NOT included — the seller enters the peak rate from Seller Central.
+- **Digital Services Fee 2% (on referral + fulfilment): NOT INCLUDED.** Reported by several guides citing the rate card, but it does NOT appear on sell.amazon.co.uk/pricing (fetched 11 Dec 2026) — excluded, recorded as a known gap.
+- **2027 changes — NOT in the math (not yet in effect):** from 15 Jan 2027 FBA fees down on average £0.12/£0.21/£0.22 per unit, Home Linen and Rugs referral 15% → 8% at or below £20; from 1 Apr 2027 storage simplified, utilisation surcharge removed.
+
+### UK VAT 20% — treatment (decided 11 Dec 2026)
+
+- UK prices are VAT-inclusive; fee bases include VAT. The VAT portion = (price + delivery) ÷ 6, shown as an INFORMATIONAL line on result cards only (e.g. "of which VAT (20%): £5.00 — you owe this to HMRC only if you're VAT-registered"). NEVER subtracted from net profit.
+- **Disclosed limitation:** eBay UK business, Etsy UK and Amazon UK fees are all quoted EXCLUDING VAT, and 20% VAT is charged on the fees themselves for sellers without a VAT ID on file. VAT on fees is NOT included in the math.
+
+### UK worked example — £30 (item £25 + £5 delivery, £5 actual shipping cost, £10 item cost)
+
+- **eBay UK (business, most categories):** FVF 12.9% × £30 = £3.87; per-order £0.40; regulatory 0.35% × £30 = £0.11; total fees **£4.38**; keep £25.62; net **£10.62**; margin 35.4%; VAT in price £5.00.
+- **Etsy UK (no Offsite Ads):** listing £0.15 (≈$0.20); transaction 6.5% × £30 = £1.95; processing 4% × £30 + £0.20 = £1.40; regulatory 0.48% × £30 = £0.14; total **£3.64**; keep £26.36; net **£11.36**; margin 37.9%; VAT £5.00.
+- **Amazon UK (most categories, Professional):** referral 15% × £30 = £4.50; fulfilment = your fee from Seller Central; fuel 2% of fulfilment; total fees = £4.50 + 1.02 × fulfilment; keep = £25.50 − 1.02 × fulfilment; net = £10.50 − 1.02 × fulfilment; VAT £5.00. No £ fulfilment figure is used in the static example — see the FBA decision above.
+
 ## NOT VERIFIED — excluded from the calculator math
 
 | Item | Why | How the site handles it |
@@ -60,6 +106,9 @@ The calculator itself is US-fee based. The UK note on the Amazon FBA page was ve
 | eBay Below Standard surcharge (+6%, +7% after 4 months) | Basis confirmed 11 Dec 2026 from official eBay Selling fees page: +6% on FVF (+7% after 4 months); Very High item-not-as-described +5%/+6%. Applies only to Below Standard sellers | Excluded; noted on the eBay explainer |
 | eBay international fee (1.65%) | Applies only to buyers outside the US (unless eBay International Shipping) | Excluded; noted on the eBay explainer |
 | eBay Promoted Listings ad fees | Optional advertising, not a sale fee | Excluded; noted |
+| Amazon UK FBA fulfilment per-tier £ table | Not retrievable from a public official source — pricing page fetched twice, no per-tier table; "Downloadable rate cards" links did not extract; no direct PDF URL found in searches (checked 11 Dec 2026) | Excluded from math; UK mode uses a seller-entered per-unit FBA fee from Seller Central, with a warning when nothing is entered |
+| Amazon UK Digital Services Fee 2% | Reported by guides citing the rate card, but does NOT appear on sell.amazon.co.uk/pricing (fetched 11 Dec 2026) | Excluded; recorded as a known gap in the Batch 8 UK section above |
+| eBay UK 10p per-order exception | Orders ≤£10 in selected Collectables / Home, Furniture & DIY listings, listing-date conditions — too narrow to model reliably | Standard £0.30/£0.40 per-order fee used; recorded as a known limitation in the Batch 8 UK section above |
 
 ## CONFLICTS FOUND (recorded, not silently resolved)
 
