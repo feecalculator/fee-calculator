@@ -215,6 +215,94 @@
     return html + '</div>';
   }
 
+  /* ---------- Shipping cost helper (Batch 3) ----------
+     No live carrier lookup exists (carrier rate APIs are paid), and no
+     carrier rate is ever invented. The helper does two honest things:
+     (a) looks up the Amazon FBA fulfilment fee for a package from the
+     already-verified fulfilment table (a marketplace fee, NOT a postage
+     quote — it is already included in the Amazon card), and
+     (b) lets the seller type their actual shipping cost and apply it to
+     the calculator's shipping-cost field. */
+  var SHIP_TIERS = [
+    { value: 'small_standard', label: 'Small standard (up to 16 oz)', maxOz: 16, limitLabel: '16 oz' },
+    { value: 'large_standard', label: 'Large standard (up to 20 lb)', maxOz: 320, limitLabel: '20 lb' },
+    { value: 'small_bulky', label: 'Small bulky (up to 50 lb)', maxOz: 800, limitLabel: '50 lb' },
+    { value: 'large_bulky', label: 'Large bulky (up to 50 lb)', maxOz: 800, limitLabel: '50 lb' },
+    { value: 'extra_large', label: 'Extra-large (over 50 lb)', maxOz: Infinity, limitLabel: 'no limit' }
+  ];
+  function shipHelperHtml(p, initWeight, initTier) {
+    var opts = SHIP_TIERS.map(function (t) {
+      return '<option value="' + t.value + '"' + (t.value === initTier ? ' selected' : '') + '>' + esc(t.label) + '</option>';
+    }).join('');
+    return '<section class="ship-helper" aria-label="Shipping cost helper">' +
+      '<h3>Shipping cost helper</h3>' +
+      '<p>Two things, no guesswork. First, look up the <strong>Amazon FBA fulfilment fee</strong> for a package — that is a marketplace fee from the verified FBA table, already included in the Amazon card, <strong>not</strong> a postage quote. Second, enter <strong>your actual shipping cost</strong> and apply it to the calculator.</p>' +
+      '<div class="grid-2">' +
+      '<div class="field"><label for="' + p + '-shiphelp-weight">Package shipping weight (oz)</label>' +
+      '<input type="number" id="' + p + '-shiphelp-weight" value="' + (initWeight || 8) + '" step="0.1" min="0.1" inputmode="decimal">' +
+      '<p class="hint">Greater of actual weight and dimensional weight (L × W × H ÷ 139). Small standard uses actual weight only.</p></div>' +
+      '<div class="field"><label for="' + p + '-shiphelp-tier">Package size tier</label><select id="' + p + '-shiphelp-tier">' + opts + '</select></div>' +
+      '</div>' +
+      '<p class="shiphelp-result" aria-live="polite"></p>' +
+      '<div class="field"><label for="' + p + '-shiphelp-cost">Your actual shipping cost (USD)</label>' +
+      '<input type="number" id="' + p + '-shiphelp-cost" value="" step="0.01" min="0" inputmode="decimal" placeholder="e.g. 4.75">' +
+      '<p class="field-error" id="' + p + '-shiphelp-cost-err" role="alert" hidden></p>' +
+      '<p class="hint">What it costs YOU to ship the item (label, packaging, postage).</p></div>' +
+      '<div class="actions"><button type="button" class="btn secondary" data-act="apply-shipcost">Use this shipping cost in the calculator</button></div>' +
+      '<p class="shiphelp-applied hint" aria-live="polite"></p>' +
+      '<p class="hint">Carrier rates vary — confirm the exact postage on the carrier\'s site before you list. FeeCalc has no live carrier lookup (carrier rate APIs are paid services), so it never quotes postage.</p>' +
+      '</section>';
+  }
+  function initShipHelper(root, p, getPrice) {
+    var weightEl = root.querySelector('#' + p + '-shiphelp-weight');
+    var tierEl = root.querySelector('#' + p + '-shiphelp-tier');
+    var out = root.querySelector('.shiphelp-result');
+    if (!weightEl || !tierEl || !out) return { render: function () {} };
+    function render() {
+      var w = parseFloat(weightEl.value);
+      var tier = tierEl.value;
+      var tierDef = null;
+      SHIP_TIERS.forEach(function (t) { if (t.value === tier) tierDef = t; });
+      if (!tierDef) tierDef = SHIP_TIERS[0];
+      if (!(w > 0)) { out.textContent = 'Enter a package weight above 0 oz to look up the FBA fulfilment fee.'; return; }
+      if (w > tierDef.maxOz) {
+        out.textContent = 'This package does not fit the ' + tierDef.label.split(' (')[0] + ' tier (limit ' + tierDef.limitLabel + ') — pick a larger tier for a real fee.';
+        return;
+      }
+      var price = getPrice() || 0;
+      var band = FC.priceBand(price);
+      var bandLabel = band === 'under_10' ? 'under $10' : band === '10_to_50' ? '$10–$50' : 'over $50';
+      var ff = FC.round2(FC.fulfilmentFee(tier, w, band, DATA.amazon.fulfilment_fees.tiers));
+      var fuel = FC.round2(DATA.amazon.fulfilment_fees.fuel_surcharge.rate * ff);
+      var total = FC.round2(ff + fuel);
+      out.textContent = 'FBA fulfilment fee: ' + FC.money(ff) + ' (' + tierDef.label + ', ' + w + ' oz, ' + bandLabel + ' price band, non-peak rate) + fuel & logistics surcharge 3.5% ' + FC.money(fuel) + ' = ' + FC.money(total) + ' total. Planning estimate — verify your exact fee in Seller Central Fee Preview.';
+    }
+    weightEl.addEventListener('input', render);
+    tierEl.addEventListener('change', render);
+    var applyBtn = root.querySelector('[data-act="apply-shipcost"]');
+    var costEl = root.querySelector('#' + p + '-shiphelp-cost');
+    var costErr = root.querySelector('#' + p + '-shiphelp-cost-err');
+    var appliedEl = root.querySelector('.shiphelp-applied');
+    if (applyBtn && costEl) applyBtn.addEventListener('click', function () {
+      var raw = costEl.value;
+      var v = parseFloat(raw);
+      if (raw === '' || raw === null || isNaN(v) || v < 0) {
+        if (costErr) { costErr.textContent = 'Enter a shipping cost of $0 or more.'; costErr.hidden = false; }
+        if (appliedEl) appliedEl.textContent = '';
+        return;
+      }
+      if (costErr) { costErr.textContent = ''; costErr.hidden = true; }
+      var main = root.querySelector('#' + p + '-shipcost');
+      if (main) {
+        main.value = v.toFixed(2);
+        main.dispatchEvent(new window.Event('input', { bubbles: true }));
+      }
+      if (appliedEl) appliedEl.textContent = 'Applied ' + FC.money(v) + ' as your shipping cost — see the updated results above.';
+    });
+    render();
+    return { render: render };
+  }
+
   function trustBar(marketplace) {
     var links = {
       ebay: '<a href="https://www.ebay.com/help/selling/selling-fees/selling-fees?id=4822" target="_blank" rel="noopener">eBay Selling fees</a> · <a href="https://www.ebay.com/help/selling/selling-fees/store-fees?id=4809" target="_blank" rel="noopener">eBay Store fees</a>',
@@ -391,7 +479,9 @@
       '<button type="button" class="btn secondary" data-act="print">Print results</button></div>' +
       '</form>' + peakWarning() +
       '<div class="results-grid" aria-live="polite"></div>' +
-      '<div class="solver-wrap"></div>' + trustBar() + savedSection(p) + historySection(p, true);
+      '<div class="solver-wrap"></div>' + shipHelperHtml(p, state.amazon.weightOz, state.amazon.sizeTier) + trustBar() + savedSection(p) + historySection(p, true);
+
+    var shipHelper = initShipHelper(root, p, function () { return state.price; });
 
     // --- Automatic history (Batch 2): debounced log after the visitor
     // changes something. Never logs the defaults on page load.
@@ -477,6 +567,7 @@
         '<div><h4>Etsy</h4>' + solverLines('etsy', Object.assign({}, shared, state.etsy)) + '</div>' +
         '<div><h4>Amazon FBA</h4>' + solverLines('amazon', Object.assign({}, shared, state.amazon)) + '</div>' +
         '</div>';
+      shipHelper.render();
       scheduleLog();
     }
 
@@ -492,8 +583,8 @@
       render();
     }
 
-    root.addEventListener('input', function () { userTouched = true; render(); });
-    root.addEventListener('change', function () { userTouched = true; render(); });
+    root.addEventListener('input', function (e) { if (e.target && e.target.closest && e.target.closest('.ship-helper')) return; userTouched = true; render(); });
+    root.addEventListener('change', function (e) { if (e.target && e.target.closest && e.target.closest('.ship-helper')) return; userTouched = true; render(); });
     root.querySelector('[data-act="example"]').addEventListener('click', function () {
       applyState({ price: 25, shippingCharged: 5, tax: 0, shippingCost: 0, itemCost: 0, targetProfit: 10, etsy: { offsiteAds: 'none' } });
     });
@@ -536,7 +627,9 @@
       '<button type="button" class="btn secondary" data-act="print">Print results</button></div>' +
       '</form>' + (marketplace === 'amazon' ? peakWarning() : '') +
       '<div class="results-grid single" aria-live="polite"></div>' +
-      '<div class="solver-wrap"></div>' + trustBar(marketplace) + savedSection(p) + historySection(p, false);
+      '<div class="solver-wrap"></div>' + shipHelperHtml(p, marketplace === 'amazon' ? state.weightOz : 8, marketplace === 'amazon' ? state.sizeTier : 'small_standard') + trustBar(marketplace) + savedSection(p) + historySection(p, false);
+
+    var shipHelper = initShipHelper(root, p, function () { return state.price; });
 
     // --- Automatic history (Batch 2): see initCompare for the rules.
     var histTimer = null;
@@ -608,6 +701,7 @@
       root._lastResults[marketplace] = res;
       root.querySelector('.results-grid').innerHTML = resultCard(res, false, marketplace);
       root.querySelector('.solver-wrap').innerHTML = '<h3>Break-even &amp; reverse pricing</h3>' + solverLines(marketplace, state);
+      shipHelper.render();
       scheduleLog();
     }
 
@@ -623,8 +717,8 @@
       render();
     }
 
-    root.addEventListener('input', function () { userTouched = true; render(); });
-    root.addEventListener('change', function () { userTouched = true; render(); });
+    root.addEventListener('input', function (e) { if (e.target && e.target.closest && e.target.closest('.ship-helper')) return; userTouched = true; render(); });
+    root.addEventListener('change', function (e) { if (e.target && e.target.closest && e.target.closest('.ship-helper')) return; userTouched = true; render(); });
     root.querySelector('[data-act="example"]').addEventListener('click', function () { applyState(JSON.parse(JSON.stringify(defaults[marketplace]))); });
     root.querySelector('[data-act="reset"]').addEventListener('click', function () { applyState(JSON.parse(JSON.stringify(defaults[marketplace]))); });
     root.querySelector('[data-act="print"]').addEventListener('click', function () { window.print(); });
