@@ -2,6 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-W02BW143S6"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-W02BW143S6');
+</script>
 <script>try{var __t=localStorage.getItem('feeCalc.theme');if(!__t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches){__t='dark';}if(__t==='dark'){document.documentElement.classList.add('dark');}}catch(__e){}</script>
 <meta name="msvalidate.01" content="D4BC6FC368F50EE9F7FDE1028CA4D452">
   <meta name="p:domain_verify" content="892df9586f9ef82a04be9b92b6027aa9">
@@ -10,6 +17,9 @@
 <link rel="manifest" href="manifest.json">
 <title>Multi-Marketplace Seller Fee &amp; Profit Calculator — eBay, Etsy &amp; Amazon FBA</title>
 <meta name="description" content="Free calculator: what do you keep after eBay, Etsy and Amazon FBA fees? Fee breakdowns, net profit, margin, break-even and reverse pricing. Checked 10 Dec 2026.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/style.min.css">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="canonical" href="https://feecalculator.github.io/fee-calculator/">
@@ -57,7 +67,7 @@
       "name": "Is this calculator free?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Yes. No account, no sign-up, nothing is sent to a server. Saved products are stored in your own browser (localStorage) only."
+        "text": "Yes. No account, no sign-up. The numbers you enter are never sent to a server — the calculator runs in your browser. Saved products are stored in your own browser (localStorage) only."
       }
     },
     {
@@ -228,7 +238,7 @@
     <h2>Frequently asked questions</h2>
     <dl class="faq">
       <dt>Is this calculator free?</dt>
-      <dd>Yes. No account, no sign-up, nothing is sent to a server. Saved products are stored in your own browser (localStorage) only.</dd>
+      <dd>Yes. No account, no sign-up. The numbers you enter are never sent to a server — the calculator runs in your browser. Saved products are stored in your own browser (localStorage) only.</dd>
       <dt>Are the fees up to date?</dt>
       <dd>Every fee was last checked against official pages on 10 December 2026, and each page shows its sources. Marketplaces change fees — check the fee change log and the linked official pages before a big pricing decision.</dd>
       <dt>Why is the Amazon fulfilment fee labelled a planning estimate?</dt>
@@ -249,6 +259,7 @@
 </footer>
 <script defer src="assets/js/fees.min.js"></script>
 <script defer src="assets/js/calc-math.min.js"></script>
+<script defer src="assets/js/analytics.min.js"></script>
 <script defer src="assets/js/calculator.min.js"></script>
 <script defer src="assets/js/share.min.js"></script>
 <script defer src="assets/js/theme.min.js"></script>
