@@ -1,4 +1,4 @@
-/* Fee data — generated from data/*.json on 2026-12-10. Do not edit by hand; edit the JSON and regenerate. */
+/* Fee data — generated from data/*.json on 2026-12-11. Do not edit by hand; edit the JSON and regenerate. */
 var FEE_DATA = {
   "ebay": {
     "categories": [
@@ -586,6 +586,404 @@ var FEE_DATA = {
       "discount": 0.1,
       "source": "https://export.ebay.com/en/growth/seller-performance/top-rated-seller/",
       "us_only": true
+    },
+    "uk": {
+      "country": "United Kingdom (ebay.co.uk), business sellers",
+      "currency": "GBP",
+      "last_checked": "2026-12-11",
+      "seller_type": "business",
+      "seller_type_note": "UK-based PRIVATE sellers pay no final value fee and no regulatory operating fee (eBay UK 'Fees for private sellers', last updated 1 December 2026, fetched directly 11 Dec 2026) — so the UK calculator models BUSINESS sellers only. A private seller's UK sale has £0 marketplace fees.",
+      "fee_base": "Total amount of the sale = item price + postage + any applicable taxes. UK prices are VAT-inclusive, so the fee base includes the VAT in the price.",
+      "vat_on_fees_note": "Business-seller fees are quoted EXCLUDING VAT. eBay adds 20% VAT on the fees for sellers without a VAT ID on file. VAT on fees is NOT included in the calculator math (VAT is shown as an informational line only) — see fee-verification.md.",
+      "per_order_fee": {
+        "at_or_under_10": 0.3,
+        "over_10": 0.4,
+        "threshold_basis": "total amount of the sale",
+        "note": "Standard per-order fee. eBay reduces it to 10p on orders of £10 or less in selected Collectables and Home, Furniture & DIY listings (listing-date conditions apply) — that exception is NOT modelled; the standard 30p/40p is used."
+      },
+      "regulatory_operating_fee": {
+        "rate": 0.0035,
+        "base": "total amount of the sale (item price + postage + any applicable taxes)"
+      },
+      "categories": [
+        {
+          "id": "most",
+          "name": "Most categories",
+          "table": {
+            "type": "tiered",
+            "bands": [
+              {
+                "rate": 0.129,
+                "up_to": null
+              }
+            ]
+          }
+        },
+        {
+          "id": "books",
+          "name": "Books, Comics & Magazines",
+          "table": {
+            "type": "tiered",
+            "bands": [
+              {
+                "rate": 0.099,
+                "up_to": null
+              }
+            ]
+          }
+        },
+        {
+          "id": "electronics",
+          "name": "Cameras & Photography, Mobile Phones, Sound & Vision (most)",
+          "table": {
+            "type": "tiered",
+            "bands": [
+              {
+                "rate": 0.099,
+                "up_to": null
+              }
+            ]
+          }
+        },
+        {
+          "id": "computers",
+          "name": "Computers, Tablets & Networking (most)",
+          "table": {
+            "type": "tiered",
+            "bands": [
+              {
+                "rate": 0.099,
+                "up_to": null
+              }
+            ]
+          }
+        },
+        {
+          "id": "laptops",
+          "name": "Laptops, desktops, tablets, mobile & smart phones, TVs, headphones",
+          "table": {
+            "type": "tiered",
+            "bands": [
+              {
+                "rate": 0.069,
+                "up_to": 1000
+              },
+              {
+                "rate": 0.03,
+                "up_to": null
+              }
+            ]
+          }
+        },
+        {
+          "id": "trading_cards",
+          "name": "Collectables",
+          "table": {
+            "type": "tiered",
+            "bands": [
+              {
+                "rate": 0.109,
+                "up_to": null
+              }
+            ]
+          }
+        },
+        {
+          "id": "coins",
+          "name": "Coins",
+          "table": {
+            "type": "tiered",
+            "bands": [
+              {
+                "rate": 0.109,
+                "up_to": 450
+              },
+              {
+                "rate": 0.03,
+                "up_to": null
+              }
+            ]
+          }
+        },
+        {
+          "id": "bags",
+          "name": "Women's Bags & Handbags",
+          "table": {
+            "type": "tiered",
+            "bands": [
+              {
+                "rate": 0.129,
+                "up_to": 800
+              },
+              {
+                "rate": 0.07,
+                "up_to": null
+              }
+            ]
+          }
+        },
+        {
+          "id": "jewelry",
+          "name": "Jewellery & Watches (not watches)",
+          "table": {
+            "type": "tiered",
+            "bands": [
+              {
+                "rate": 0.149,
+                "up_to": 1000
+              },
+              {
+                "rate": 0.04,
+                "up_to": null
+              }
+            ]
+          }
+        },
+        {
+          "id": "watches",
+          "name": "Watches, Parts & Accessories",
+          "table": {
+            "type": "tiered",
+            "bands": [
+              {
+                "rate": 0.129,
+                "up_to": 750
+              },
+              {
+                "rate": 0.03,
+                "up_to": null
+              }
+            ]
+          }
+        },
+        {
+          "id": "shoes",
+          "name": "Trainers (men's and women's)",
+          "table": {
+            "type": "shoes",
+            "threshold": 100,
+            "threshold_basis": "item_price",
+            "rate_at_or_above": 0.07,
+            "below": {
+              "type": "tiered",
+              "bands": [
+                {
+                  "rate": 0.119,
+                  "up_to": null
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "clothes",
+          "name": "Clothes, Shoes & Accessories (most)",
+          "table": {
+            "type": "tiered",
+            "bands": [
+              {
+                "rate": 0.119,
+                "up_to": null
+              }
+            ]
+          }
+        },
+        {
+          "id": "home",
+          "name": "Home, Furniture & DIY (most)",
+          "table": {
+            "type": "tiered",
+            "bands": [
+              {
+                "rate": 0.119,
+                "up_to": 500
+              },
+              {
+                "rate": 0.079,
+                "up_to": null
+              }
+            ]
+          }
+        },
+        {
+          "id": "toys",
+          "name": "Toys & Games",
+          "table": {
+            "type": "tiered",
+            "bands": [
+              {
+                "rate": 0.109,
+                "up_to": null
+              }
+            ]
+          }
+        },
+        {
+          "id": "health_beauty",
+          "name": "Health & Beauty",
+          "table": {
+            "type": "tiered",
+            "bands": [
+              {
+                "rate": 0.109,
+                "up_to": null
+              }
+            ]
+          }
+        },
+        {
+          "id": "sporting_goods",
+          "name": "Sporting Goods",
+          "table": {
+            "type": "tiered",
+            "bands": [
+              {
+                "rate": 0.109,
+                "up_to": null
+              }
+            ]
+          }
+        },
+        {
+          "id": "musical_instruments",
+          "name": "Musical Instruments & DJ Equipment",
+          "table": {
+            "type": "tiered",
+            "bands": [
+              {
+                "rate": 0.109,
+                "up_to": null
+              }
+            ]
+          }
+        },
+        {
+          "id": "vehicle_parts",
+          "name": "Vehicle Parts & Accessories (most)",
+          "table": {
+            "type": "tiered",
+            "bands": [
+              {
+                "rate": 0.095,
+                "up_to": 750
+              },
+              {
+                "rate": 0.03,
+                "up_to": null
+              }
+            ]
+          }
+        },
+        {
+          "id": "video_games",
+          "name": "Video Games & Consoles (most)",
+          "table": {
+            "type": "tiered",
+            "bands": [
+              {
+                "rate": 0.099,
+                "up_to": null
+              }
+            ]
+          }
+        },
+        {
+          "id": "consoles",
+          "name": "Video Game Consoles",
+          "table": {
+            "type": "tiered",
+            "bands": [
+              {
+                "rate": 0.069,
+                "up_to": 400
+              },
+              {
+                "rate": 0.02,
+                "up_to": null
+              }
+            ]
+          }
+        },
+        {
+          "id": "nfts",
+          "name": "NFTs",
+          "table": {
+            "type": "tiered",
+            "bands": [
+              {
+                "rate": 0.05,
+                "up_to": null
+              }
+            ]
+          }
+        },
+        {
+          "id": "business_office",
+          "name": "Business, Office & Industrial",
+          "table": {
+            "type": "tiered",
+            "bands": [
+              {
+                "rate": 0.125,
+                "up_to": null
+              }
+            ]
+          }
+        },
+        {
+          "id": "antiques",
+          "name": "Antiques",
+          "table": {
+            "type": "tiered",
+            "bands": [
+              {
+                "rate": 0.109,
+                "up_to": null
+              }
+            ]
+          }
+        },
+        {
+          "id": "holidays",
+          "name": "Holidays & Travel",
+          "table": {
+            "type": "tiered",
+            "bands": [
+              {
+                "rate": 0.079,
+                "up_to": 650
+              },
+              {
+                "rate": 0.03,
+                "up_to": null
+              }
+            ]
+          }
+        },
+        {
+          "id": "appliances",
+          "name": "Appliances, DIY Tools & Workshop Equipment",
+          "table": {
+            "type": "tiered",
+            "bands": [
+              {
+                "rate": 0.069,
+                "up_to": 400
+              },
+              {
+                "rate": 0.03,
+                "up_to": null
+              }
+            ]
+          }
+        }
+      ],
+      "sources": {
+        "business_fees_official": "https://www.ebay.co.uk/help/selling/fees-credits-invoices/fees-for-business-sellers?id=4822",
+        "business_fees_note": "That URL currently serves the 'Fees for private sellers' page (fetched 11 Dec 2026, last updated 1 Dec 2026). The business-seller table above is cross-checked across 8 independent guides (priceva, easync, thebinfinder, ecomli, ecommerceviews, sellmaths, resellersparadise, whatsales), all citing eBay's official 'Fees for business sellers' page (last updated 5 November 2026) and all agreeing on every rate used. Same verification standard as the US category table (5+ guides checked against eBay's official pages).",
+        "private_fees_official": "https://www.ebay.co.uk/help/selling/fees-credits-invoices/fees-for-business-sellers?id=4822",
+        "private_fees_note": "Fetched directly 11 Dec 2026: 'It's now free for UK-based private sellers to sell on eBay (excluding motors). You won't pay final value fees or regulatory operating fees when your items sell.' Also confirms the 12.8% + 30p FVF and 0.42% regulatory fee for private sellers residing OUTSIDE the UK, and that fees on that page are inclusive of VAT at 20%."
+      }
     }
   },
   "etsy": {
@@ -617,8 +1015,8 @@ var FEE_DATA = {
       "rate": 0.03
     },
     "regulatory_operating_fee": {
-      "note": "Etsy's policy lists Regulatory Operating fees as a fee type, but the rate depends on the seller's location and is not a single encodable US rate. NOT included in v1 math. The calculator notes this.",
-      "status": "VARIES BY JURISDICTION — NOT A SINGLE RATE"
+      "note": "Official Etsy Help lists the countries where the Regulatory Operating fee applies: UK, France, Italy, India, Spain, Türkiye, Vietnam, Canada. The United States is not listed, so US sellers are NOT charged. NOT included in v1 math. Checked 11 Dec 2026.",
+      "status": "NOT CHARGED FOR US SELLERS"
     },
     "sources": {
       "fee_basics_help": "https://help.etsy.com/hc/en-us/articles/360035902374-Etsy-Fee-Basics",
@@ -629,6 +1027,46 @@ var FEE_DATA = {
       "base": "item price + shipping charged + gift wrapping",
       "rate": 0.065,
       "us_sales_tax": "NOT included in the transaction fee base for US sellers (per official Fees & Payments Policy: 'If you sell from the US, the transaction fee will not apply to sales tax.')"
+    },
+    "uk": {
+      "country": "United Kingdom seller, UK bank account",
+      "currency": "GBP",
+      "last_checked": "2026-12-11",
+      "listing_fee": {
+        "amount_usd": 0.2,
+        "amount_gbp_planning": 0.15,
+        "fx_usd_gbp": 1.3,
+        "note": "The listing fee is 0.20 USD worldwide (Etsy Fees & Payments Policy, UK version, fetched 11 Dec 2026). Etsy converts USD-set fees to GBP at the market rate when the fee is reflected in the payment account, so there is no official GBP figure. The calculator uses £0.15 (at £1 = $1.30) as a clearly-labelled planning figure — check your payment account for the exact amount. The same £1 = $1.30 planning rate converts the $100 USD Offsite Ads cap to £76.92."
+      },
+      "transaction_fee": {
+        "rate": 0.065,
+        "base": "item price + delivery + gift wrapping. Outside the US the transaction fee applies to the VAT-inclusive listing price (UK prices include VAT)."
+      },
+      "payment_processing_fee_uk": {
+        "rate": 0.04,
+        "flat": 0.2,
+        "base": "gross order amount, including delivery and tax (the VAT-inclusive price for UK sellers)",
+        "source": "Etsy Payments Policy section 9, country table row: 'United Kingdom | 4% + 0.20 GBP' (fetched directly 11 Dec 2026)"
+      },
+      "regulatory_operating_fee_uk": {
+        "rate": 0.0048,
+        "base": "item price + delivery + gift wrapping",
+        "source": "Etsy Help 'What is a Regulatory Operating Fee?' (fetched directly 11 Dec 2026): United Kingdom 0.48%. Raised from 0.32% on 22 June 2026."
+      },
+      "offsite_ads": {
+        "under_10000_last_365_days": 0.15,
+        "at_or_over_10000_last_365_days": 0.12,
+        "cap_usd": 100,
+        "cap_gbp_planning": 76.92,
+        "cap_note": "The policy caps the Offsite Ads fee at 100 USD per attributed order. Converted at the £1 = $1.30 planning rate (see listing fee note).",
+        "base": "total order amount (price + delivery + gift wrapping, VAT-inclusive for UK sellers)"
+      },
+      "vat_on_fees_note": "Etsy fees are listed exclusive of VAT. Etsy applies VAT on seller fees where applicable (sellers without a VAT ID on file). VAT on fees is NOT included in the calculator math (VAT is shown as an informational line only) — see fee-verification.md.",
+      "sources": {
+        "fees_policy_official_uk": "https://www.etsy.com/uk/legal/fees",
+        "payments_policy_official": "https://www.etsy.com/legal/etsy-payments",
+        "regulatory_fee_help_official": "https://help.etsy.com/hc/en-us/articles/1500011073202-What-is-a-Regulatory-Operating-Fee?segment=selling"
+      }
     }
   },
   "amazon": {
@@ -1390,6 +1828,512 @@ var FEE_DATA = {
       "fulfilment_table_note": "Rates as of 8 August 2026, sourced from Amazon's published fee schedules. PLANNING ESTIMATE — Amazon's full fulfilment fee schedule sits behind Seller Central login; verify your exact fee in Seller Central Fee Preview. Non-peak rates (January 15 – October 14, 2026), excluding apparel. Known discrepancy: dimmath.com's small-standard figures run $0.02-$0.10 lower than this table (e.g. 2 oz: $3.22 vs $3.32 in the $10-$50 band); this table is used because it is the most complete (all three price bands, full weight ladder) and its large-standard figures match dimmath exactly. Discrepancy recorded in fee-verification.md.",
       "pricing_official": "https://sell.amazon.com/pricing?ld=ASXXSCTNLDirect",
       "referral_fees_note": "Referral fee table below matches Amazon's official pricing page (sell.amazon.com/pricing) content as returned 10 Dec 2026, cross-checked against FBAbase's table (same page, sourced from Amazon's published schedules)."
+    },
+    "uk": {
+      "country": "United Kingdom marketplace",
+      "currency": "GBP",
+      "last_checked": "2026-12-11",
+      "selling_plans": {
+        "individual_per_item": 0.75,
+        "professional_per_month": 25,
+        "note": "Both excluding VAT (sell.amazon.co.uk/pricing, fetched directly 11 Dec 2026)."
+      },
+      "referral_fee": {
+        "base": "Total sales price = item price + delivery + gift wrap, VAT-inclusive (UK prices include VAT). Fee = greater of the percentage amount or the per-item minimum.",
+        "note_on_types": "'tier' = the rate applies to the PORTION of the total sales price inside each band. 'band' = one rate applies to the WHOLE total sales price, chosen by which band the price falls in. No closing fee on any UK category (unlike US media).",
+        "categories": [
+          {
+            "id": "most",
+            "name": "Most categories (Everything else)",
+            "type": "tier",
+            "bands": [
+              {
+                "rate": 0.15,
+                "up_to": null
+              }
+            ],
+            "minimum": 0.25
+          },
+          {
+            "id": "electronics",
+            "name": "Consumer Electronics",
+            "type": "tier",
+            "bands": [
+              {
+                "rate": 0.07,
+                "up_to": null
+              }
+            ],
+            "minimum": 0.25
+          },
+          {
+            "id": "computers",
+            "name": "Computers",
+            "type": "tier",
+            "bands": [
+              {
+                "rate": 0.07,
+                "up_to": null
+              }
+            ],
+            "minimum": 0.25
+          },
+          {
+            "id": "clothing",
+            "name": "Clothing and Accessories",
+            "type": "band",
+            "bands": [
+              {
+                "rate": 0.05,
+                "up_to": 15
+              },
+              {
+                "rate": 0.1,
+                "up_to": 20
+              },
+              {
+                "rate": 0.15,
+                "up_to": null
+              }
+            ],
+            "minimum": 0.25
+          },
+          {
+            "id": "jewelry",
+            "name": "Jewellery",
+            "type": "tier",
+            "bands": [
+              {
+                "rate": 0.2,
+                "up_to": 225
+              },
+              {
+                "rate": 0.05,
+                "up_to": null
+              }
+            ],
+            "minimum": 0.25
+          },
+          {
+            "id": "grocery",
+            "name": "Grocery and Gourmet",
+            "type": "band",
+            "bands": [
+              {
+                "rate": 0.05,
+                "up_to": 10
+              },
+              {
+                "rate": 0.15,
+                "up_to": null
+              }
+            ],
+            "minimum": null
+          },
+          {
+            "id": "baby",
+            "name": "Baby Products",
+            "type": "band",
+            "bands": [
+              {
+                "rate": 0.08,
+                "up_to": 10
+              },
+              {
+                "rate": 0.15,
+                "up_to": null
+              }
+            ],
+            "minimum": 0.25
+          },
+          {
+            "id": "beauty",
+            "name": "Beauty, Health and Personal Care",
+            "type": "band",
+            "bands": [
+              {
+                "rate": 0.08,
+                "up_to": 10
+              },
+              {
+                "rate": 0.15,
+                "up_to": null
+              }
+            ],
+            "minimum": 0.25
+          },
+          {
+            "id": "automotive",
+            "name": "Automotive and Powersports",
+            "type": "tier",
+            "bands": [
+              {
+                "rate": 0.15,
+                "up_to": 45
+              },
+              {
+                "rate": 0.09,
+                "up_to": null
+              }
+            ],
+            "minimum": 0.25
+          },
+          {
+            "id": "device_accessories",
+            "name": "Amazon Device Accessories",
+            "type": "tier",
+            "bands": [
+              {
+                "rate": 0.45,
+                "up_to": null
+              }
+            ],
+            "minimum": 0.25
+          },
+          {
+            "id": "media",
+            "name": "Media (Books, Music, Video, DVD, Software)",
+            "type": "tier",
+            "bands": [
+              {
+                "rate": 0.15,
+                "up_to": null
+              }
+            ],
+            "minimum": null
+          },
+          {
+            "id": "home_products",
+            "name": "Home Products",
+            "type": "band",
+            "bands": [
+              {
+                "rate": 0.08,
+                "up_to": 20
+              },
+              {
+                "rate": 0.15,
+                "up_to": null
+              }
+            ],
+            "minimum": 0.25
+          },
+          {
+            "id": "kitchen",
+            "name": "Kitchen",
+            "type": "tier",
+            "bands": [
+              {
+                "rate": 0.15,
+                "up_to": null
+              }
+            ],
+            "minimum": 0.25
+          },
+          {
+            "id": "toys",
+            "name": "Toys and Games",
+            "type": "tier",
+            "bands": [
+              {
+                "rate": 0.15,
+                "up_to": null
+              }
+            ],
+            "minimum": 0.25
+          },
+          {
+            "id": "sports",
+            "name": "Sports and Outdoors",
+            "type": "tier",
+            "bands": [
+              {
+                "rate": 0.15,
+                "up_to": null
+              }
+            ],
+            "minimum": 0.25
+          },
+          {
+            "id": "tools",
+            "name": "Tools and Home Improvement",
+            "type": "tier",
+            "bands": [
+              {
+                "rate": 0.13,
+                "up_to": null
+              }
+            ],
+            "minimum": 0.25
+          },
+          {
+            "id": "office",
+            "name": "Office Products",
+            "type": "tier",
+            "bands": [
+              {
+                "rate": 0.15,
+                "up_to": null
+              }
+            ],
+            "minimum": 0.25
+          },
+          {
+            "id": "pet",
+            "name": "Pet Supplies",
+            "type": "tier",
+            "bands": [
+              {
+                "rate": 0.15,
+                "up_to": null
+              }
+            ],
+            "minimum": 0.25
+          },
+          {
+            "id": "furniture",
+            "name": "Furniture",
+            "type": "tier",
+            "bands": [
+              {
+                "rate": 0.15,
+                "up_to": 175
+              },
+              {
+                "rate": 0.1,
+                "up_to": null
+              }
+            ],
+            "minimum": 0.25
+          },
+          {
+            "id": "watches",
+            "name": "Watches",
+            "type": "tier",
+            "bands": [
+              {
+                "rate": 0.15,
+                "up_to": 225
+              },
+              {
+                "rate": 0.05,
+                "up_to": null
+              }
+            ],
+            "minimum": 0.25
+          },
+          {
+            "id": "electronics_accessories",
+            "name": "Electronic Accessories",
+            "type": "tier",
+            "bands": [
+              {
+                "rate": 0.15,
+                "up_to": 100
+              },
+              {
+                "rate": 0.08,
+                "up_to": null
+              }
+            ],
+            "minimum": 0.25
+          },
+          {
+            "id": "printers_3d",
+            "name": "3D Printers",
+            "type": "tier",
+            "bands": [
+              {
+                "rate": 0.12,
+                "up_to": 200
+              },
+              {
+                "rate": 0.05,
+                "up_to": null
+              }
+            ],
+            "minimum": 0.25
+          },
+          {
+            "id": "tires",
+            "name": "Tyres",
+            "type": "tier",
+            "bands": [
+              {
+                "rate": 0.07,
+                "up_to": null
+              }
+            ],
+            "minimum": 0.25
+          },
+          {
+            "id": "backpacks",
+            "name": "Backpacks, Handbags, and Luggage",
+            "type": "tier",
+            "bands": [
+              {
+                "rate": 0.15,
+                "up_to": null
+              }
+            ],
+            "minimum": 0.25
+          },
+          {
+            "id": "eyewear",
+            "name": "Eyewear",
+            "type": "tier",
+            "bands": [
+              {
+                "rate": 0.15,
+                "up_to": null
+              }
+            ],
+            "minimum": 0.25
+          },
+          {
+            "id": "mattresses",
+            "name": "Mattresses",
+            "type": "tier",
+            "bands": [
+              {
+                "rate": 0.15,
+                "up_to": null
+              }
+            ],
+            "minimum": 0.25
+          },
+          {
+            "id": "musical_instruments",
+            "name": "Musical Instruments and AV Production",
+            "type": "tier",
+            "bands": [
+              {
+                "rate": 0.12,
+                "up_to": null
+              }
+            ],
+            "minimum": 0.25
+          },
+          {
+            "id": "lawn_garden",
+            "name": "Lawn and Garden",
+            "type": "tier",
+            "bands": [
+              {
+                "rate": 0.15,
+                "up_to": null
+              }
+            ],
+            "minimum": 0.25
+          },
+          {
+            "id": "business_industrial",
+            "name": "Business, Industrial, and Scientific Supplies",
+            "type": "tier",
+            "bands": [
+              {
+                "rate": 0.15,
+                "up_to": null
+              }
+            ],
+            "minimum": 0.25
+          },
+          {
+            "id": "video_games",
+            "name": "Video Games and Gaming Accessories",
+            "type": "tier",
+            "bands": [
+              {
+                "rate": 0.15,
+                "up_to": null
+              }
+            ],
+            "minimum": null
+          },
+          {
+            "id": "consoles",
+            "name": "Video Game Consoles",
+            "type": "tier",
+            "bands": [
+              {
+                "rate": 0.08,
+                "up_to": null
+              }
+            ],
+            "minimum": null
+          },
+          {
+            "id": "footwear",
+            "name": "Footwear",
+            "type": "tier",
+            "bands": [
+              {
+                "rate": 0.15,
+                "up_to": null
+              }
+            ],
+            "minimum": 0.25
+          },
+          {
+            "id": "appliances_full",
+            "name": "Full-Size Appliances",
+            "type": "tier",
+            "bands": [
+              {
+                "rate": 0.07,
+                "up_to": null
+              }
+            ],
+            "minimum": 0.25
+          },
+          {
+            "id": "appliances_compact",
+            "name": "Compact Appliances",
+            "type": "tier",
+            "bands": [
+              {
+                "rate": 0.15,
+                "up_to": null
+              }
+            ],
+            "minimum": 0.25
+          }
+        ]
+      },
+      "fulfilment_fees": {
+        "status": "SELLER_ENTERED",
+        "note": "Amazon's per-tier £ fulfilment table is published in its downloadable rate card ('Rate Card Europe Fees', linked from sell.amazon.co.uk/pricing), not on a public page. The rate card PDF could not be retrieved from a public official source on 11 Dec 2026 (the pricing page links it but the file itself was not fetchable). In UK mode the seller enters their per-unit fulfilment fee from Seller Central Fee Preview — no £ fulfilment rate is invented.",
+        "fuel_surcharge": {
+          "rate": 0.02,
+          "since": "2026-11-02",
+          "applies_to": "fulfilment fee only",
+          "source": "sell.amazon.co.uk/pricing, fetched directly 11 Dec 2026: \"Starting November 2, 2026, the fuel and logistics-related surcharge will increase from 1.5% to 2% and will apply to fulfillment fees across Fulfillment by Amazon (FBA) in our UK [and other EU] stores.\""
+        },
+        "storage_fees": {
+          "standard_size_jan_sep_per_cuft": 0.76,
+          "standard_size_oct_dec_per_cuft": 1.51,
+          "oversize_jan_sep_per_cuft": 0.55,
+          "oversize_oct_dec_per_cuft": 0.87,
+          "clothing_jan_sep_per_cuft": 0.62,
+          "clothing_oct_dec_per_cuft": 0.82,
+          "note": "Standard-size, most categories £0.76/£1.51; clothing/accessories/eyewear/footwear/rucksacks/handbags £0.62/£0.82; oversize £0.55/£0.87. Dangerous-goods rates (£0.74/£1.30 standard, £0.70/£1.11 oversize) are NOT modelled. Source: sell.amazon.co.uk/pricing, fetched directly 11 Dec 2026."
+        },
+        "inbound_placement_fee": {
+          "note": "UK per-unit range not verified from a public source — seller-entered, as in US mode."
+        },
+        "peak_season": {
+          "included_in_math": false,
+          "note": "Festive peak fulfilment fees apply 15 Oct 2026 – 14 Jan 2027 (about £0.07–£0.13 more per unit). Not included in the math — in UK mode the seller enters the peak rate from Seller Central.",
+          "period": "October 15, 2026 – January 14, 2027"
+        },
+        "digital_services_fee": {
+          "status": "NOT INCLUDED — NOT VERIFIED FROM AN OFFICIAL PUBLIC PAGE",
+          "note": "Several independent guides report a 2% Digital Services Fee on the referral fee and fulfilment fee for UK sellers, citing Amazon's rate card. It does NOT appear on sell.amazon.co.uk/pricing (fetched 11 Dec 2026), so it is excluded from the math and recorded here as a known gap."
+        }
+      },
+      "sources": {
+        "pricing_official": "https://sell.amazon.co.uk/pricing"
+      }
     }
   }
 };
