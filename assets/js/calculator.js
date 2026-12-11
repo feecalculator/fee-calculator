@@ -1039,6 +1039,161 @@
     });
   }
 
+  /* ---------- Bulk calculator (Batch 6, homepage only) ----------
+     Price several products at once — one row per product, each row
+     computed with the standard marketplace settings (see bulkCalc in
+     calc-math.js). No file upload: rows are typed in, and the table
+     exports as CSV. Nothing leaves the browser. */
+  var BULK_MAX_ROWS = 20;
+  var BULK_STARTERS = [
+    { marketplace: 'ebay', price: 25, shippingCharged: 5, shippingCost: 0, itemCost: 15 },
+    { marketplace: 'etsy', price: 25, shippingCharged: 5, shippingCost: 0, itemCost: 15 },
+    { marketplace: 'amazon', price: 25, shippingCharged: 5, shippingCost: 0, itemCost: 15 }
+  ];
+  function bulkRowHtml(row, i) {
+    // Placeholders + titles (Batch 4 standard): every numeric input
+    // shows an example value and a short native tooltip.
+    var FIELD_META = {
+      price: { ph: '25.00', title: 'Item price in USD — what the buyer pays for the item.' },
+      ship: { ph: '5.00', title: 'Shipping charged to the buyer in USD. $0 = free shipping.' },
+      shipcost: { ph: '0.00', title: 'What it costs you to ship the item in USD.' },
+      cost: { ph: '15.00', title: 'What you paid for the item in USD.' }
+    };
+    function num(name, v) {
+      var meta = FIELD_META[name] || { ph: '', title: '' };
+      return '<input type="number" data-bulk="' + name + '" value="' + v + '" step="0.01" min="0" inputmode="decimal" placeholder="' + meta.ph + '" title="' + esc(meta.title) + '" aria-label="' + name + ' row ' + (i + 1) + '">';
+    }
+    var opts = ['ebay', 'etsy', 'amazon'].map(function (mp) {
+      return '<option value="' + mp + '"' + (row.marketplace === mp ? ' selected' : '') + '>' + mpName(mp) + (mp === 'amazon' ? ' FBA' : '') + '</option>';
+    }).join('');
+    return '<tr class="bulk-row" data-row="' + i + '">' +
+      '<td><select data-bulk="marketplace" aria-label="Marketplace row ' + (i + 1) + '">' + opts + '</select></td>' +
+      '<td>' + num('price', row.price) + '</td>' +
+      '<td>' + num('ship', row.shippingCharged) + '</td>' +
+      '<td>' + num('shipcost', row.shippingCost) + '</td>' +
+      '<td>' + num('cost', row.itemCost) + '</td>' +
+      '<td class="amt bulk-fees">—</td>' +
+      '<td class="amt bulk-keep">—</td>' +
+      '<td class="amt bulk-net">—</td>' +
+      '<td class="amt bulk-margin">—</td>' +
+      '<td><button type="button" class="linklike danger" data-bulk-del="' + i + '" aria-label="Delete row ' + (i + 1) + '">Delete</button></td></tr>';
+  }
+  function bulkCsvText(rows, results, totals) {
+    var out = [['Marketplace', 'Price', 'Shipping charged', 'Shipping cost', 'Item cost', 'Total fees', 'You keep', 'Net profit', 'Margin']];
+    rows.forEach(function (row, i) {
+      var r = results[i];
+      out.push([mpName(row.marketplace) + (row.marketplace === 'amazon' ? ' FBA' : ''), FC.money(row.price), FC.money(row.shippingCharged), FC.money(row.shippingCost), FC.money(row.itemCost),
+        r ? FC.money(r.totalFees) : '—', r ? FC.money(r.revenue - r.totalFees) : '—', r ? FC.money(r.netProfit) : '—', r ? r.marginPct.toFixed(1) + '%' : '—']);
+    });
+    out.push(['TOTALS', FC.money(totals.revenue), '', '', '', FC.money(totals.totalFees), '', FC.money(totals.netProfit), totals.marginPct.toFixed(1) + '%']);
+    out.push(['Fees last checked', '10 December 2026']);
+    return csvRowsToText(out);
+  }
+  function initBulk(root) {
+    var wrap = root.querySelector('.bulk-wrap');
+    if (!wrap) return;
+    if (!DATA || !FC) {
+      wrap.innerHTML = '<p class="calc-error" role="alert"><strong>The bulk calculator could not load.</strong> The fee tables failed to load — check your connection and refresh the page.</p>';
+      return;
+    }
+    var rows = JSON.parse(JSON.stringify(BULK_STARTERS));
+    function readRows() {
+      var out = [];
+      wrap.querySelectorAll('.bulk-row').forEach(function (tr) {
+        function num(name) { var el = tr.querySelector('[data-bulk="' + name + '"]'); return el ? el.value : ''; }
+        function valid(raw) { if (raw === '' || raw === null) return false; var v = parseFloat(raw); return !isNaN(v) && v >= 0; }
+        var mp = tr.querySelector('[data-bulk="marketplace"]');
+        var vals = { price: num('price'), ship: num('ship'), shipcost: num('shipcost'), cost: num('cost') };
+        var ok = valid(vals.price) && valid(vals.ship) && valid(vals.shipcost) && valid(vals.cost);
+        out.push({ marketplace: mp ? mp.value : 'ebay', price: ok ? parseFloat(vals.price) : 0, shippingCharged: ok ? parseFloat(vals.ship) : 0, shippingCost: ok ? parseFloat(vals.shipcost) : 0, itemCost: ok ? parseFloat(vals.cost) : 0, valid: ok });
+      });
+      return out;
+    }
+    function snapshotRows() {
+      return readRows().map(function (r) { return { marketplace: r.marketplace, price: r.price, shippingCharged: r.shippingCharged, shippingCost: r.shippingCost, itemCost: r.itemCost }; });
+    }
+    function render() {
+      var current = readRows();
+      var results = [], skipped = 0;
+      current.forEach(function (row, i) {
+        var tr = wrap.querySelector('.bulk-row[data-row="' + i + '"]');
+        if (!tr) return;
+        if (!row.valid) {
+          skipped++; tr.classList.add('invalid');
+          ['.bulk-fees', '.bulk-keep', '.bulk-net', '.bulk-margin'].forEach(function (s) { tr.querySelector(s).textContent = '—'; });
+          results.push(null); return;
+        }
+        tr.classList.remove('invalid');
+        var res = FC.bulkCalc(row, DATA);
+        results.push(res);
+        tr.querySelector('.bulk-fees').textContent = FC.money(res.totalFees);
+        tr.querySelector('.bulk-keep').textContent = FC.money(res.revenue - res.totalFees);
+        tr.querySelector('.bulk-net').textContent = FC.money(res.netProfit);
+        tr.querySelector('.bulk-margin').textContent = res.marginPct.toFixed(1) + '%';
+      });
+      var totals = FC.bulkTotals(results);
+      function setTxt(sel, v) { var el = wrap.querySelector(sel); if (el) el.textContent = v; }
+      setTxt('.bulk-totals-rev', FC.money(totals.revenue));
+      setTxt('.bulk-totals-fees', FC.money(totals.totalFees));
+      setTxt('.bulk-totals-keep', FC.money(totals.revenue - totals.totalFees));
+      setTxt('.bulk-totals-net', FC.money(totals.netProfit));
+      setTxt('.bulk-totals-margin', totals.marginPct.toFixed(1) + '%');
+      var note = wrap.querySelector('.bulk-note');
+      if (note) note.textContent = skipped ? skipped + (skipped === 1 ? ' row' : ' rows') + ' skipped — check the highlighted values (enter $0 or more).' : '';
+      root._lastBulk = { rows: current, results: results, totals: totals };
+    }
+    function paint() {
+      wrap.innerHTML = '<div class="table-scroll"><table><thead><tr><th scope="col">Marketplace</th><th scope="col">Price</th><th scope="col">Shipping charged</th><th scope="col">Shipping cost</th><th scope="col">Item cost</th><th scope="col">Total fees</th><th scope="col">You keep</th><th scope="col">Net profit</th><th scope="col">Margin</th><th scope="col"></th></tr></thead>' +
+        '<tbody>' + rows.map(bulkRowHtml).join('') + '</tbody>' +
+        '<tfoot><tr><td>Totals</td><td class="amt bulk-totals-rev">—</td><td></td><td></td><td></td><td class="amt bulk-totals-fees">—</td><td class="amt bulk-totals-keep">—</td><td class="amt bulk-totals-net">—</td><td class="amt bulk-totals-margin">—</td><td></td></tr></tfoot></table></div>' +
+        '<p class="bulk-note" role="alert"></p>' +
+        '<div class="actions"><button type="button" class="btn" data-bulk-act="add">Add a row</button> ' +
+        '<button type="button" class="btn secondary" data-bulk-act="csv">' + icon('download') + ' Export bulk CSV</button> ' +
+        '<button type="button" class="btn secondary" data-bulk-act="clear">Reset to the $30 examples</button></div>' +
+        '<p class="hint">Each row uses the standard settings — eBay: most categories, no store; Etsy: no Offsite Ads; Amazon: most categories, small standard 8 oz, Professional plan. For full settings (store, category, weight, plan) use the single calculators above. Rows stay in this browser only; nothing is uploaded.</p>';
+      render();
+    }
+    wrap.addEventListener('input', function () { render(); });
+    wrap.addEventListener('change', function () { render(); });
+    wrap.addEventListener('click', function (e) {
+      var del = e.target && e.target.closest ? e.target.closest('[data-bulk-del]') : null;
+      if (del) {
+        var idx = +del.getAttribute('data-bulk-del');
+        rows = snapshotRows();
+        rows.splice(idx, 1);
+        if (!rows.length) rows = JSON.parse(JSON.stringify(BULK_STARTERS));
+        paint();
+        showToast('Row deleted');
+        return;
+      }
+      var btn = e.target && e.target.closest ? e.target.closest('[data-bulk-act]') : null;
+      if (!btn) return;
+      var act = btn.getAttribute('data-bulk-act');
+      if (act === 'add') {
+        if (wrap.querySelectorAll('.bulk-row').length >= BULK_MAX_ROWS) { showToast('Bulk calculator holds up to 20 rows.'); return; }
+        rows = snapshotRows();
+        rows.push({ marketplace: 'etsy', price: 25, shippingCharged: 5, shippingCost: 0, itemCost: 15 });
+        paint();
+        return;
+      }
+      if (act === 'clear') {
+        rows = JSON.parse(JSON.stringify(BULK_STARTERS));
+        paint();
+        showToast('Bulk table reset to the $30 examples');
+        return;
+      }
+      if (act === 'csv') {
+        var last = root._lastBulk || { rows: [], results: [], totals: { revenue: 0, totalFees: 0, netProfit: 0, marginPct: 0 } };
+        var csv = bulkCsvText(last.rows, last.results, last.totals);
+        root._lastBulkCsvText = csv;
+        var ok = downloadFile('feecalc-bulk-calculation.csv', csv);
+        showToast(ok ? 'Bulk CSV downloaded' : 'Bulk CSV ready — your browser blocked the download');
+        return;
+      }
+    });
+    paint();
+  }
+
   /* ---------- Compare mode (home page) ---------- */
   function initCompare(root) {
     var p = 'cmp';
@@ -1599,6 +1754,9 @@
       if (mode === 'compare') initCompare(root);
       else initSingle(root, mode);
     });
+    // Bulk calculator (Batch 6): homepage only — the section exists
+    // only on index.html, so this is a no-op on every other page.
+    document.querySelectorAll('#bulk-calc').forEach(function (el) { initBulk(el); });
     // Fee-tracker template download (homepage only, Batch 4 toast).
     document.addEventListener('click', function (e) {
       var a = e.target && e.target.closest ? e.target.closest('a[href$="fee-tracker-template.csv"]') : null;
