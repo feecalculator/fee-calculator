@@ -50,10 +50,27 @@ var FeeCalc = (function () {
     return parts.join(', ');
   }
 
+  // Gross profit = what is left of the money the buyer paid after the
+  // item itself and the shipping you paid for. (Marketplace fees are
+  // NOT subtracted here — that is net profit.)
+  function grossProfit(revenue, itemCost, shippingCost) {
+    return round2(revenue - itemCost - shippingCost);
+  }
+
+  // ROI = net profit ÷ money put in (item cost + shipping cost + fees),
+  // rounded to one decimal (that is how it is shown). Returns null when
+  // nothing was put in (e.g. a $0 sale) — the UI shows "—" instead of
+  // a meaningless number.
+  function roiPct(netProfit, itemCost, shippingCost, totalFees) {
+    var denom = round2(itemCost + shippingCost + totalFees);
+    if (denom <= 0) return null;
+    return Math.round(netProfit / denom * 1000) / 10;
+  }
+
   function baseResult(revenue, totalFees, shippingCost, itemCost) {
     var net = round2(revenue - totalFees - shippingCost - itemCost);
     var margin = revenue > 0 ? round2(net / revenue * 100) : 0;
-    return { netProfit: net, marginPct: margin };
+    return { netProfit: net, marginPct: margin, grossProfit: grossProfit(revenue, itemCost, shippingCost), roiPct: roiPct(net, itemCost, shippingCost, totalFees) };
   }
 
   /* ---------------- eBay ---------------- */
@@ -101,6 +118,7 @@ var FeeCalc = (function () {
     return {
       marketplace: 'eBay', lines: lines, totalFees: totalFees, feeBase: base,
       revenue: revenue, netProfit: r.netProfit, marginPct: r.marginPct,
+      grossProfit: r.grossProfit, roiPct: r.roiPct,
       categoryName: cat.name
     };
   }
@@ -130,7 +148,8 @@ var FeeCalc = (function () {
     var r = baseResult(revenue, totalFees, shipCost, itemCost);
     return {
       marketplace: 'Etsy', lines: lines, totalFees: totalFees, feeBase: transBase,
-      revenue: revenue, netProfit: r.netProfit, marginPct: r.marginPct
+      revenue: revenue, netProfit: r.netProfit, marginPct: r.marginPct,
+      grossProfit: r.grossProfit, roiPct: r.roiPct
     };
   }
 
@@ -227,6 +246,7 @@ var FeeCalc = (function () {
     return {
       marketplace: 'Amazon FBA', lines: lines, totalFees: totalFees, feeBase: totalSalesPrice,
       revenue: revenue, netProfit: r.netProfit, marginPct: r.marginPct,
+      grossProfit: r.grossProfit, roiPct: r.roiPct,
       categoryName: cat.name, priceBand: band
     };
   }
@@ -272,7 +292,7 @@ var FeeCalc = (function () {
   }
 
   return {
-    round2: round2, money: money,
+    round2: round2, money: money, grossProfit: grossProfit, roiPct: roiPct,
     tieredFee: tieredFee, wholeFee: wholeFee, describeBands: describeBands,
     ebayCalc: ebayCalc, etsyCalc: etsyCalc, amazonCalc: amazonCalc,
     priceBand: priceBand, fulfilmentFee: fulfilmentFee,

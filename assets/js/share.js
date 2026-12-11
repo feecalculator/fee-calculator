@@ -1,6 +1,8 @@
-// FeeCalc — share "Copy link" button. No dependencies.
-// Delegated click handler for [data-share-copy]: copies the URL, shows
-// "Link copied!" on the button for 2 seconds, never throws.
+// FeeCalc — share "Copy link" / "Copy calculation link" buttons. No dependencies.
+// Delegated click handler for [data-share-copy] and [data-share-calc-link]:
+// copies the URL, then confirms with the toast (calculator.js, where it is
+// loaded) or falls back to swapping the button text where it is not
+// (comparison page has no calculator). Never throws.
 (function () {
   function copyText(text, done) {
     if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -27,16 +29,22 @@
   }
 
   document.addEventListener('click', function (event) {
-    var btn = event.target && event.target.closest ? event.target.closest('[data-share-copy]') : null;
+    var btn = event.target && event.target.closest ? event.target.closest('[data-share-copy], [data-share-calc-link]') : null;
     if (!btn) return;
-    var url = btn.getAttribute('data-share-copy') || '';
+    var isCalc = btn.hasAttribute('data-share-calc-link');
+    var url = btn.getAttribute('data-share-calc-link') || btn.getAttribute('data-share-copy') || '';
     if (!url) return;
     var original = btn.textContent;
+    var doneMsg = isCalc ? 'Calculation link copied!' : 'Link copied!';
     try {
       copyText(url, function () {
         try {
-          btn.textContent = 'Link copied!';
-          setTimeout(function () { btn.textContent = original; }, 2000);
+          if (typeof window !== 'undefined' && typeof window.FeeCalcToast === 'function') {
+            window.FeeCalcToast(doneMsg);
+          } else {
+            btn.textContent = doneMsg;
+            setTimeout(function () { btn.textContent = original; }, 2000);
+          }
         } catch (e) { /* never throw */ }
       });
     } catch (e) { /* never throw */ }

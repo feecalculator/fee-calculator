@@ -9,9 +9,17 @@
 
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 
+  // Placeholders + tooltips (Batch 4): every numeric input shows an
+  // example value when empty and a short native tooltip (title) that
+  // explains the field. The hint paragraph below the field stays as is.
+  var PLACEHOLDERS = { price: '25.00', ship: '5.00', tax: '0.00', shipcost: '0.00', cost: '15.00', target: '10.00', 'amz-weight': '8.0', 'amz-inbound': '0.00', 'amz-storage': '0.00' };
   function numInput(id, label, value, step, min, hint) {
+    var key = id.split('-').slice(1).join('-');
+    var ph = PLACEHOLDERS[key] || '';
     return '<div class="field"><label for="' + id + '">' + label + '</label>' +
-      '<input type="number" id="' + id + '" value="' + value + '" step="' + (step || '0.01') + '" min="' + (min === undefined ? 0 : min) + '" inputmode="decimal" aria-describedby="' + id + '-err">' +
+      '<input type="number" id="' + id + '" value="' + value + '" step="' + (step || '0.01') + '" min="' + (min === undefined ? 0 : min) + '" inputmode="decimal" aria-describedby="' + id + '-err"' +
+      (ph ? ' placeholder="' + ph + '"' : '') +
+      (hint ? ' title="' + esc(hint) + '"' : '') + '>' +
       '<p class="field-error" id="' + id + '-err" role="alert" hidden></p>' +
       (hint ? '<p class="hint">' + hint + '</p>' : '') + '</div>';
   }
@@ -68,7 +76,32 @@
     return ok;
   }
 
-  /* ---------- Copy results (Batch 1) ---------- */
+  /* ---------- Toast notifications (Batch 4) ----------
+     One small toast for copy/save/clear/download feedback — the single
+     feedback path for these actions, so buttons no longer swap their
+     own text. No library. Exposed as window.FeeCalcToast so share.js
+     can route its "Link copied!" through the same toast on pages where
+     the calculator is loaded; where it is not (comparison page),
+     share.js falls back to its own button text. */
+  var toastEl = null, toastTimer = null;
+  function showToast(msg) {
+    try {
+      if (!toastEl) {
+        toastEl = document.createElement('div');
+        toastEl.className = 'toast';
+        toastEl.setAttribute('role', 'status');
+        toastEl.setAttribute('aria-live', 'polite');
+        document.body.appendChild(toastEl);
+      }
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 2500);
+    } catch (e) { /* never throw */ }
+  }
+  if (typeof window !== 'undefined') window.FeeCalcToast = showToast;
+
+  /* ---------- Copy results (Batch 1, toast feedback in Batch 4) ---------- */
   function copyTextFor(result, inputs) {
     var lines = ['FeeCalc — ' + result.marketplace + ' fee breakdown'];
     lines.push('Selling price: ' + FC.money(inputs.price || 0) + ' + ' + FC.money(inputs.shippingCharged || 0) + ' shipping charged');
@@ -77,8 +110,10 @@
     });
     lines.push('Total fees: ' + FC.money(result.totalFees));
     lines.push('You keep (revenue − fees): ' + FC.money(result.revenue - result.totalFees));
+    lines.push('Gross profit (revenue − item cost − shipping cost): ' + FC.money(result.grossProfit));
     lines.push('Net profit (after shipping + item cost): ' + FC.money(result.netProfit));
     lines.push('Profit margin: ' + result.marginPct.toFixed(1) + '%');
+    lines.push('ROI: ' + (result.roiPct === null ? '—' : result.roiPct.toFixed(1) + '%'));
     lines.push('Fees last checked 10 December 2026. https://feecalculator.github.io/fee-calculator/');
     return lines.join('\n');
   }
@@ -99,15 +134,173 @@
 
   function copyText(text, btn) {
     function done(ok) {
-      if (!btn) return;
-      var orig = btn.textContent;
-      btn.textContent = ok ? 'Copied!' : 'Copy failed — select the text manually';
-      btn.disabled = true;
-      setTimeout(function () { btn.textContent = orig; btn.disabled = false; }, 2000);
+      showToast(ok ? 'Copied!' : 'Copy failed — select the text manually');
+      if (ok && btn) {
+        // Brief green flash on the button (micro-interaction, Batch 4) —
+        // the toast carries the message, the flash is only visual.
+        btn.classList.add('copied');
+        setTimeout(function () { btn.classList.remove('copied'); }, 1200);
+      }
     }
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(function () { done(true); }, function () { fallbackCopy(text, done); });
     } else fallbackCopy(text, done);
+  }
+
+  /* ---------- CSV export (Batch 4) ----------
+     Exports the calculation on screen as a .csv download — separate
+     from the Batch 3 fee-tracker template, which is a blank tracker.
+     The CSV text is also kept on the root (_lastCsvText) so the DOM
+     tests can verify it without triggering a download. */
+  function csvEscape(v) {
+    var s = String(v === null || v === undefined ? '' : v);
+    return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+  function csvRowsToText(rows) {
+    return rows.map(function (r) { return r.map(csvEscape).join(','); }).join('\n') + '\n';
+  }
+  function csvForResult(result, inputs) {
+    var rows = [['Marketplace', result.marketplace],
+      ['Selling price', FC.money(inputs.price || 0)],
+      ['Shipping charged', FC.money(inputs.shippingCharged || 0)],
+      ['Sales tax collected', FC.money(inputs.tax || 0)],
+      ['Shipping cost', FC.money(inputs.shippingCost || 0)],
+      ['Item cost', FC.money(inputs.itemCost || 0)]];
+    result.lines.forEach(function (l) { rows.push(['Fee — ' + l.label, FC.money(l.amount)]); });
+    rows.push(['Total fees', FC.money(result.totalFees)]);
+    rows.push(['You keep (revenue - fees)', FC.money(result.revenue - result.totalFees)]);
+    rows.push(['Gross profit', FC.money(result.grossProfit)]);
+    rows.push(['Net profit', FC.money(result.netProfit)]);
+    rows.push(['Profit margin', result.marginPct.toFixed(1) + '%']);
+    rows.push(['ROI', result.roiPct === null ? '—' : result.roiPct.toFixed(1) + '%']);
+    rows.push(['Fees last checked', '10 December 2026']);
+    return csvRowsToText(rows);
+  }
+  function csvForHistory(entries) {
+    var rows = [['Date', 'Mode', 'Price', 'Shipping charged', 'eBay fees', 'eBay net', 'eBay margin', 'Etsy fees', 'Etsy net', 'Etsy margin', 'Amazon fees', 'Amazon net', 'Amazon margin']];
+    entries.forEach(function (e) {
+      var r = e.results || {};
+      function cell(mp) { var x = r[mp]; return x ? [FC.money(x.fees), FC.money(x.net), x.margin.toFixed(1) + '%'] : ['', '', '']; }
+      rows.push([fmtDate(e.ts), e.mode, FC.money(e.price), FC.money(e.ship)].concat(cell('ebay'), cell('etsy'), cell('amazon')));
+    });
+    return csvRowsToText(rows);
+  }
+  function downloadFile(filename, text) {
+    try {
+      var blob = new Blob([text], { type: 'text/csv;charset=utf-8' });
+      var URLObj = window.URL || window.webkitURL;
+      var url = URLObj.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function () { URLObj.revokeObjectURL(url); }, 1000);
+      return true;
+    } catch (e) { return false; }
+  }
+
+  /* ---------- Shareable calculation links (Batch 4) ----------
+     The current inputs are encoded in the URL query string, so opening
+     a shared link replays the exact calculation. Only validated values
+     are applied — unknown, negative, or absurd parameters are ignored,
+     never crash the page. The button in the share block ("Copy
+     calculation link") is kept up to date on every render; the plain
+     "Copy link" button keeps copying the static page URL. */
+  var PARAM_NUMS = ['price', 'ship', 'tax', 'shipcost', 'cost', 'target', 'inbound', 'storage'];
+  var PARAM_ENUMS = {
+    store: ['none', 'basic'],
+    trp: ['0', '1'],
+    ads: ['none', 'under10k', 'over10k'],
+    tier: ['small_standard', 'large_standard', 'small_bulky', 'large_bulky', 'extra_large'],
+    plan: ['professional', 'individual']
+  };
+  function parseCalcParams(search) {
+    var out = {};
+    var q = (search || '').replace(/^\?/, '');
+    if (!q) return out;
+    q.split('&').forEach(function (pair) {
+      var kv = pair.split('=');
+      if (kv.length !== 2) return;
+      var k = '', v = '';
+      try { k = decodeURIComponent(kv[0] || ''); v = decodeURIComponent(kv[1] || ''); } catch (e) { return; }
+      if (PARAM_NUMS.indexOf(k) !== -1 || k === 'weight') {
+        var n = parseFloat(v);
+        if (isNaN(n) || n < 0 || n >= 1000000) return;
+        if (k === 'weight' && n <= 0) return; // Amazon weight must be above 0 oz
+        out[k] = n;
+      } else if (k in PARAM_ENUMS) {
+        if (PARAM_ENUMS[k].indexOf(v) !== -1) out[k] = v;
+      } else if (k === 'ecat' || k === 'acat') {
+        out[k] = v; // validated against the real category lists at apply time
+      }
+    });
+    return out;
+  }
+  function buildCalcLink(state, mode, marketplace) {
+    var base = 'https://feecalculator.github.io/fee-calculator/';
+    try {
+      var canon = document.querySelector('link[rel="canonical"]');
+      if (canon && canon.href) base = canon.href;
+    } catch (e) { /* use default */ }
+    var p = new URLSearchParams();
+    p.set('price', String(state.price));
+    p.set('ship', String(state.shippingCharged));
+    p.set('tax', String(state.tax));
+    p.set('shipcost', String(state.shippingCost));
+    p.set('cost', String(state.itemCost));
+    p.set('target', String(state.targetProfit));
+    // Compare mode keeps settings in sub-objects (state.ebay / .etsy /
+    // .amazon); single mode keeps them flat on state itself.
+    var ebay = mode === 'compare' ? state.ebay : (marketplace === 'ebay' ? state : null);
+    var etsy = mode === 'compare' ? state.etsy : (marketplace === 'etsy' ? state : null);
+    var amazon = mode === 'compare' ? state.amazon : (marketplace === 'amazon' ? state : null);
+    if (ebay) {
+      p.set('ecat', ebay.categoryId);
+      p.set('store', ebay.store);
+      p.set('trp', ebay.topRatedPlus ? '1' : '0');
+    }
+    if (etsy) p.set('ads', etsy.offsiteAds);
+    if (amazon) {
+      p.set('acat', amazon.categoryId);
+      p.set('tier', amazon.sizeTier);
+      p.set('weight', String(amazon.weightOz));
+      p.set('plan', amazon.plan);
+      p.set('inbound', String(amazon.inboundPerUnit));
+      p.set('storage', String(amazon.storagePerUnit));
+    }
+    return base.split('#')[0] + '?' + p.toString();
+  }
+  function applyUrlParams(state, params, mode, marketplace) {
+    if (!params || !Object.keys(params).length) return;
+    if (params.price !== undefined) state.price = params.price;
+    if (params.ship !== undefined) state.shippingCharged = params.ship;
+    if (params.tax !== undefined) state.tax = params.tax;
+    if (params.shipcost !== undefined) state.shippingCost = params.shipcost;
+    if (params.cost !== undefined) state.itemCost = params.cost;
+    if (params.target !== undefined) state.targetProfit = params.target;
+    // Compare mode keeps settings in sub-objects; single mode flat.
+    var ebay = mode === 'compare' ? state.ebay : (marketplace === 'ebay' ? state : null);
+    var etsy = mode === 'compare' ? state.etsy : (marketplace === 'etsy' ? state : null);
+    var amazon = mode === 'compare' ? state.amazon : (marketplace === 'amazon' ? state : null);
+    if (ebay) {
+      if (params.ecat && DATA.ebay.categories.some(function (c) { return c.id === params.ecat; })) ebay.categoryId = params.ecat;
+      if (params.store) ebay.store = params.store;
+      if (params.trp !== undefined) ebay.topRatedPlus = params.trp === '1';
+    }
+    if (etsy && params.ads) etsy.offsiteAds = params.ads;
+    if (amazon) {
+      if (params.acat && DATA.amazon.referral_fee.categories.some(function (c) { return c.id === params.acat; })) amazon.categoryId = params.acat;
+      if (params.tier) amazon.sizeTier = params.tier;
+      if (params.weight !== undefined) amazon.weightOz = params.weight;
+      if (params.plan) amazon.plan = params.plan;
+      if (params.inbound !== undefined) amazon.inboundPerUnit = params.inbound;
+      if (params.storage !== undefined) amazon.storagePerUnit = params.storage;
+    }
+  }
+  function updateCalcLink(state, mode, marketplace) {
+    try {
+      var btn = document.querySelector('[data-share-calc-link]');
+      if (btn) btn.setAttribute('data-share-calc-link', buildCalcLink(state, mode, marketplace));
+    } catch (e) { /* never throw */ }
   }
 
   function selectInput(id, label, options, value) {
@@ -191,10 +384,13 @@
       '<table class="breakdown"><tbody>' + rows + '</tbody><tfoot>' +
       '<tr><td>Total fees</td><td class="amt">' + FC.money(result.totalFees) + '</td></tr>' +
       '<tr><td>You keep (revenue − fees)</td><td class="amt">' + FC.money(result.revenue - result.totalFees) + '</td></tr>' +
+      '<tr><td>Gross profit (revenue − item cost − shipping cost)</td><td class="amt">' + FC.money(result.grossProfit) + '</td></tr>' +
       '<tr><td>Net profit (after shipping + item cost)</td><td class="amt ' + profitCls + '">' + FC.money(result.netProfit) + '</td></tr>' +
       '<tr><td>Profit margin</td><td class="amt ' + profitCls + '">' + result.marginPct.toFixed(1) + '%</td></tr>' +
+      '<tr><td>Return on investment (ROI)</td><td class="amt ' + profitCls + '">' + (result.roiPct === null ? '—' : result.roiPct.toFixed(1) + '%') + '</td></tr>' +
       '</tfoot></table>' +
-      '<div class="card-actions"><button type="button" class="btn small secondary" data-act="copy" data-mp="' + esc(key || '') + '">Copy results</button></div></div>';
+      '<div class="card-actions"><button type="button" class="btn small secondary" data-act="copy" data-mp="' + esc(key || '') + '">Copy results</button> ' +
+      '<button type="button" class="btn small secondary" data-act="csv" data-mp="' + esc(key || '') + '">Export CSV</button></div></div>';
   }
 
   function solverLines(marketplace, inp) {
@@ -239,13 +435,13 @@
       '<p>Two things, no guesswork. First, look up the <strong>Amazon FBA fulfilment fee</strong> for a package — that is a marketplace fee from the verified FBA table, already included in the Amazon card, <strong>not</strong> a postage quote. Second, enter <strong>your actual shipping cost</strong> and apply it to the calculator.</p>' +
       '<div class="grid-2">' +
       '<div class="field"><label for="' + p + '-shiphelp-weight">Package shipping weight (oz)</label>' +
-      '<input type="number" id="' + p + '-shiphelp-weight" value="' + (initWeight || 8) + '" step="0.1" min="0.1" inputmode="decimal">' +
+      '<input type="number" id="' + p + '-shiphelp-weight" value="' + (initWeight || 8) + '" step="0.1" min="0.1" inputmode="decimal" placeholder="8.0" title="Package shipping weight in ounces — greater of actual weight and dimensional weight.">' +
       '<p class="hint">Greater of actual weight and dimensional weight (L × W × H ÷ 139). Small standard uses actual weight only.</p></div>' +
       '<div class="field"><label for="' + p + '-shiphelp-tier">Package size tier</label><select id="' + p + '-shiphelp-tier">' + opts + '</select></div>' +
       '</div>' +
       '<p class="shiphelp-result" aria-live="polite"></p>' +
       '<div class="field"><label for="' + p + '-shiphelp-cost">Your actual shipping cost (USD)</label>' +
-      '<input type="number" id="' + p + '-shiphelp-cost" value="" step="0.01" min="0" inputmode="decimal" placeholder="e.g. 4.75">' +
+      '<input type="number" id="' + p + '-shiphelp-cost" value="" step="0.01" min="0" inputmode="decimal" placeholder="e.g. 4.75" title="What it costs you to ship the item — label, packaging and postage.">' +
       '<p class="field-error" id="' + p + '-shiphelp-cost-err" role="alert" hidden></p>' +
       '<p class="hint">What it costs YOU to ship the item (label, packaging, postage).</p></div>' +
       '<div class="actions"><button type="button" class="btn secondary" data-act="apply-shipcost">Use this shipping cost in the calculator</button></div>' +
@@ -434,7 +630,8 @@
   function historySection(p, showSummary) {
     return '<details class="history"><summary>Recent calculations (0 / 20)</summary>' +
       (showSummary ? '<div class="monthly-summary"></div>' : '') +
-      '<div class="history-actions"><button type="button" class="btn secondary" data-act="clear-history">Clear history</button></div>' +
+      '<div class="history-actions"><button type="button" class="btn secondary" data-act="clear-history">Clear history</button> ' +
+      '<button type="button" class="btn secondary" data-act="export-history">Export history CSV</button></div>' +
       '<ul class="history-list"><li class="hint">Nothing calculated yet. History is recorded automatically when you change a value — it stays in this browser only, no account, nothing leaves your device.</li></ul></details>';
   }
   function renderHistoryList(root, p, applyState, showSummary) {
@@ -471,6 +668,9 @@
       etsy: { offsiteAds: 'none' },
       amazon: { categoryId: 'most', sizeTier: 'small_standard', weightOz: 8, plan: 'professional', inboundPerUnit: 0, storagePerUnit: 0 }
     };
+    // Shareable link (Batch 4): a URL with ?price=… replays that exact
+    // calculation on load. Invalid parameters are ignored safely.
+    applyUrlParams(state, parseCalcParams(window.location.search), 'compare');
     root.innerHTML =
       '<form class="calc-form" onsubmit="return false;">' + commonInputs(p, state) +
       '<div class="settings-grid">' + ebaySettings(p, state.ebay) + etsySettings(p, state.etsy) + amazonSettings(p, state.amazon) + '</div>' +
@@ -528,6 +728,19 @@
       copyText(text, btn);
     });
 
+    // Delegated CSV export handler (Batch 4): same delegation reason as copy.
+    root.addEventListener('click', function (e) {
+      var btn = e.target && e.target.closest ? e.target.closest('[data-act="csv"]') : null;
+      if (!btn) return;
+      var last = root._lastResults || {};
+      var res = last[btn.getAttribute('data-mp')];
+      if (!res) return;
+      var csv = csvForResult(res, last.inputs || {});
+      root._lastCsvText = csv;
+      var ok = downloadFile('feecalc-' + (btn.getAttribute('data-mp') || 'result') + '-calculation.csv', csv);
+      showToast(ok ? 'CSV downloaded' : 'CSV ready — your browser blocked the download');
+    });
+
     function readState() {
       var g = function (id) { var el = root.querySelector('#' + p + '-' + id); return el ? el.value : ''; };
       state.price = parseFloat(g('price')) || 0;
@@ -568,6 +781,7 @@
         '<div><h4>Amazon FBA</h4>' + solverLines('amazon', Object.assign({}, shared, state.amazon)) + '</div>' +
         '</div>';
       shipHelper.render();
+      updateCalcLink(state, 'compare');
       scheduleLog();
     }
 
@@ -602,11 +816,19 @@
       storeSaved(list);
       root.querySelector('#' + p + '-save-name').value = '';
       renderSavedList(root, p, applyState);
+      showToast('Saved to this browser');
     });
     render();
     renderSavedList(root, p, applyState);
     var clearHist = root.querySelector('[data-act="clear-history"]');
-    if (clearHist) clearHist.addEventListener('click', function () { storeHistory([]); renderHistoryList(root, p, applyState, true); });
+    if (clearHist) clearHist.addEventListener('click', function () { storeHistory([]); renderHistoryList(root, p, applyState, true); showToast('History cleared'); });
+    var exportHist = root.querySelector('[data-act="export-history"]');
+    if (exportHist) exportHist.addEventListener('click', function () {
+      var csv = csvForHistory(loadHistory());
+      root._lastHistoryCsvText = csv;
+      var ok = downloadFile('feecalc-calculation-history.csv', csv);
+      showToast(ok ? 'History CSV downloaded' : 'History CSV ready — your browser blocked the download');
+    });
     renderHistoryList(root, p, applyState, true);
   }
 
@@ -619,6 +841,9 @@
       amazon: { price: 24.99, shippingCharged: 0, tax: 0, shippingCost: 0, itemCost: 10, targetProfit: 10, categoryId: 'home_kitchen', sizeTier: 'large_standard', weightOz: 19.2, plan: 'professional', inboundPerUnit: 0, storagePerUnit: 0.04 }
     };
     var state = JSON.parse(JSON.stringify(defaults[marketplace]));
+    // Shareable link (Batch 4): a URL with ?price=… replays that exact
+    // calculation on load. Invalid parameters are ignored safely.
+    applyUrlParams(state, parseCalcParams(window.location.search), 'single', marketplace);
     var settingsHtml = marketplace === 'ebay' ? ebaySettings(p, state) : marketplace === 'etsy' ? etsySettings(p, state) : amazonSettings(p, state);
     root.innerHTML =
       '<form class="calc-form" onsubmit="return false;">' + commonInputs(p, state) + settingsHtml +
@@ -671,6 +896,19 @@
       copyText(text, btn);
     });
 
+    // Delegated CSV export handler (Batch 4): same delegation reason as copy.
+    root.addEventListener('click', function (e) {
+      var btn = e.target && e.target.closest ? e.target.closest('[data-act="csv"]') : null;
+      if (!btn) return;
+      var last = root._lastResults || {};
+      var res = last[btn.getAttribute('data-mp')];
+      if (!res) return;
+      var csv = csvForResult(res, last.inputs || {});
+      root._lastCsvText = csv;
+      var ok = downloadFile('feecalc-' + (btn.getAttribute('data-mp') || 'result') + '-calculation.csv', csv);
+      showToast(ok ? 'CSV downloaded' : 'CSV ready — your browser blocked the download');
+    });
+
     function readState() {
       var g = function (id) { var el = root.querySelector('#' + p + '-' + id); return el ? el.value : ''; };
       state.price = parseFloat(g('price')) || 0;
@@ -702,6 +940,7 @@
       root.querySelector('.results-grid').innerHTML = resultCard(res, false, marketplace);
       root.querySelector('.solver-wrap').innerHTML = '<h3>Break-even &amp; reverse pricing</h3>' + solverLines(marketplace, state);
       shipHelper.render();
+      updateCalcLink(state, 'single', marketplace);
       scheduleLog();
     }
 
@@ -730,11 +969,19 @@
       storeSaved(list);
       root.querySelector('#' + p + '-save-name').value = '';
       renderSavedList(root, p, applyState);
+      showToast('Saved to this browser');
     });
     render();
     renderSavedList(root, p, applyState);
     var clearHist = root.querySelector('[data-act="clear-history"]');
-    if (clearHist) clearHist.addEventListener('click', function () { storeHistory([]); renderHistoryList(root, p, applyState, false); });
+    if (clearHist) clearHist.addEventListener('click', function () { storeHistory([]); renderHistoryList(root, p, applyState, false); showToast('History cleared'); });
+    var exportHist = root.querySelector('[data-act="export-history"]');
+    if (exportHist) exportHist.addEventListener('click', function () {
+      var csv = csvForHistory(loadHistory());
+      root._lastHistoryCsvText = csv;
+      var ok = downloadFile('feecalc-calculation-history.csv', csv);
+      showToast(ok ? 'History CSV downloaded' : 'History CSV ready — your browser blocked the download');
+    });
     renderHistoryList(root, p, applyState, false);
   }
 
@@ -753,6 +1000,11 @@
       var mode = root.getAttribute('data-mode') || 'compare';
       if (mode === 'compare') initCompare(root);
       else initSingle(root, mode);
+    });
+    // Fee-tracker template download (homepage only, Batch 4 toast).
+    document.addEventListener('click', function (e) {
+      var a = e.target && e.target.closest ? e.target.closest('a[href$="fee-tracker-template.csv"]') : null;
+      if (a) showToast('Template downloading — check your downloads folder');
     });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
