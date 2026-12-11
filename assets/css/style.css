@@ -161,9 +161,20 @@ table.breakdown tfoot td { font-weight: 800; border-top: 2px solid var(--ink); f
 .monthly-summary { margin-top: 0.75rem; }
 .monthly-summary h4 { margin: 0.25rem 0 0.5rem; }
 
+/* ---------- Batch 3 (11 Dec 2026): shipping helper + layout-shift reserve ---------- */
+/* The calculator is built by JavaScript after the page loads, so the empty
+   .calc-app container would jump from 0px to full height and push everything
+   below it down (layout shift). Reserve a block of space up front; the form
+   itself is taller, so this cuts the shift rather than removing it entirely. */
+.calc-app { min-height: 560px; }
+.ship-helper { border: 1px solid var(--line); border-radius: var(--radius); padding: 1.15rem 1.25rem; margin: 1.5rem 0; background: #fff; box-shadow: var(--shadow-sm); }
+.ship-helper h3 { margin-top: 0; }
+.shiphelp-result { font-weight: 600; }
+.shiphelp-applied { color: var(--good); font-weight: 600; }
+
 /* ---------- Print: results only ---------- */
 @media print {
-  .site-header, .site-footer, .calc-form, .actions, .saved, .history, .share, .card-actions { display: none !important; }
+  .site-header, .site-footer, .calc-form, .actions, .saved, .history, .share, .card-actions, .ship-helper { display: none !important; }
   main { background: none; padding: 0; }
   body { font-size: 0.85rem; }
   .result-card { box-shadow: none; break-inside: avoid; }
