@@ -526,7 +526,7 @@
      all as shares of the revenue (price + shipping charged). The bars
      come from the already-computed numbers; nothing is invented. When
      net profit is negative the bar is omitted and the card says so. */
-  function feeChartHtml(result) {
+  function feeChartHtml(result, key) {
     var rev = result.revenue || 0;
     if (!(rev > 0)) return '';
     var parts = [
@@ -549,8 +549,11 @@
       segs.push({ label: part.label, amount: part.amount, pct: pct, cls: part.cls });
     });
     if (!segs.length) return '';
+    // Segments are buttons (Batch 7): hover/focus shows the segment in
+    // the readout line, click isolates it, second click restores. The
+    // numbers are identical to the legend — this only adds behaviour.
     var bar = segs.map(function (s) {
-      return '<span class="fee-seg ' + s.cls + '" style="width:' + s.pct.toFixed(1) + '%" title="' + esc(s.label) + ' ' + FC.money(s.amount) + ' (' + s.pct.toFixed(1) + '%)"></span>';
+      return '<button type="button" class="fee-seg ' + s.cls + '" style="width:' + s.pct.toFixed(1) + '%" data-seg="' + esc(s.label) + '" data-amount="' + esc(FC.money(s.amount)) + '" data-pct="' + s.pct.toFixed(1) + '" aria-label="' + esc(s.label) + ': ' + esc(FC.money(s.amount)) + ' (' + s.pct.toFixed(1) + '% of revenue) — activate to highlight this segment" aria-pressed="false" title="' + esc(s.label) + ' ' + esc(FC.money(s.amount)) + ' (' + s.pct.toFixed(1) + '%)"></button>';
     }).join('');
     var legend = segs.map(function (s) {
       return '<li><span class="swatch ' + s.cls + '"></span>' + esc(s.label) + ' ' + FC.money(s.amount) + ' (' + s.pct.toFixed(1) + '%)</li>';
@@ -558,9 +561,113 @@
     var note = result.netProfit < 0
       ? '<p class="hint">Net profit is negative — fees and costs exceed the revenue, so there is no profit slice to show.</p>'
       : '';
-    return '<div class="fee-chart"><p class="fee-chart-title">' + icon('chart') + ' Where your ' + FC.money(rev) + ' goes</p>' +
-      '<div class="fee-chart-bar" role="img" aria-label="Fee split: ' + segs.map(function (s) { return s.label + ' ' + s.pct.toFixed(1) + '%'; }).join(', ') + '">' + bar + '</div>' +
+    return '<div class="fee-chart" data-mp="' + esc(key || '') + '"><p class="fee-chart-title">' + icon('chart') + ' Where your ' + FC.money(rev) + ' goes</p>' +
+      '<div class="fee-chart-bar" role="group" aria-label="Fee split chart: ' + esc(segs.map(function (s) { return s.label + ' ' + s.pct.toFixed(1) + '%'; }).join(', ')) + '. Activate a segment to highlight it.">' + bar + '</div>' +
+      '<p class="fee-chart-readout" aria-live="polite">Hover or tap a segment to see its amount.</p>' +
       '<ul class="fee-chart-legend">' + legend + '</ul>' + note + '</div>';
+  }
+
+  /* ---------- Interactive fee charts (Batch 7, #28) ----------
+     Hovering/focusing a segment highlights it and shows its label +
+     amount in the readout line under the bar; clicking toggles an
+     isolated view (that segment full-strength, the rest dimmed) and a
+     second click restores the full bar. The isolated choice survives
+     re-renders (kept on the root as _chartIso), because result cards
+     re-render on every keystroke. Numbers are unchanged — this only
+     restyles and re-labels. */
+  var CHART_READOUT_DEFAULT = 'Hover or tap a segment to see its amount.';
+  function chartSegText(btn) {
+    return btn.getAttribute('data-seg') + ': ' + btn.getAttribute('data-amount') + ' (' + btn.getAttribute('data-pct') + '% of revenue)';
+  }
+  function chartShowSeg(chart, btn) {
+    if (!chart) return;
+    var ro = chart.querySelector('.fee-chart-readout');
+    if (ro) ro.textContent = btn ? chartSegText(btn) : CHART_READOUT_DEFAULT;
+    chart.querySelectorAll('.fee-seg').forEach(function (s) { s.classList.toggle('active', s === btn); });
+  }
+  function chartApplyIsolation(root) {
+    var iso = root._chartIso || {};
+    root.querySelectorAll('.fee-chart[data-mp]').forEach(function (chart) {
+      var label = iso[chart.getAttribute('data-mp')];
+      if (!label) return;
+      var btn = chart.querySelector('.fee-seg[data-seg="' + label + '"]');
+      if (!btn) return;
+      chart.classList.add('isolated');
+      btn.classList.add('active');
+      btn.setAttribute('aria-pressed', 'true');
+      var ro = chart.querySelector('.fee-chart-readout');
+      if (ro) ro.textContent = chartSegText(btn);
+    });
+  }
+  function chartToggleIsolate(root, btn) {
+    var chart = btn.closest('.fee-chart');
+    if (!chart) return;
+    var mp = chart.getAttribute('data-mp') || '';
+    var label = btn.getAttribute('data-seg');
+    root._chartIso = root._chartIso || {};
+    var isOn = root._chartIso[mp] === label;
+    chart.querySelectorAll('.fee-seg').forEach(function (s) { s.classList.remove('active'); s.setAttribute('aria-pressed', 'false'); });
+    if (isOn) {
+      delete root._chartIso[mp];
+      chart.classList.remove('isolated');
+      chartShowSeg(chart, null);
+    } else {
+      root._chartIso[mp] = label;
+      chart.classList.add('isolated');
+      btn.classList.add('active');
+      btn.setAttribute('aria-pressed', 'true');
+      chartShowSeg(chart, btn);
+    }
+  }
+  function attachChartHandlers(root) {
+    root.addEventListener('mouseover', function (e) {
+      var btn = e.target && e.target.closest ? e.target.closest('.fee-seg') : null;
+      if (!btn || !root.contains(btn)) return;
+      chartShowSeg(btn.closest('.fee-chart'), btn);
+    });
+    root.addEventListener('mouseout', function (e) {
+      var btn = e.target && e.target.closest ? e.target.closest('.fee-seg') : null;
+      if (!btn) return;
+      var chart = btn.closest('.fee-chart');
+      if (!chart) return;
+      var to = e.relatedTarget && e.relatedTarget.closest ? e.relatedTarget.closest('.fee-seg') : null;
+      if (to && chart.contains(to)) return; // moving to another segment: its mouseover takes over
+      var iso = (root._chartIso || {})[chart.getAttribute('data-mp') || ''];
+      var isoBtn = iso ? chart.querySelector('.fee-seg[data-seg="' + iso + '"]') : null;
+      chartShowSeg(chart, isoBtn);
+    });
+    root.addEventListener('focusin', function (e) {
+      var btn = e.target && e.target.closest ? e.target.closest('.fee-seg') : null;
+      if (!btn || !root.contains(btn)) return;
+      chartShowSeg(btn.closest('.fee-chart'), btn);
+    });
+    root.addEventListener('focusout', function (e) {
+      var btn = e.target && e.target.closest ? e.target.closest('.fee-seg') : null;
+      if (!btn) return;
+      var chart = btn.closest('.fee-chart');
+      if (!chart) return;
+      var iso = (root._chartIso || {})[chart.getAttribute('data-mp') || ''];
+      var isoBtn = iso ? chart.querySelector('.fee-seg[data-seg="' + iso + '"]') : null;
+      chartShowSeg(chart, isoBtn);
+    });
+    root.addEventListener('click', function (e) {
+      var btn = e.target && e.target.closest ? e.target.closest('.fee-seg') : null;
+      if (!btn || !root.contains(btn)) return;
+      chartToggleIsolate(root, btn);
+    });
+  }
+
+  /* ---------- Result value flash (Batch 7, #29) ----------
+     When the computed totals change, the cards get a brief soft
+     highlight so an update is visible, without any layout shift
+     (box-shadow only). The first render never flashes. Disabled
+     under prefers-reduced-motion by the CSS. */
+  function flashUpdatedCards(root, grid, sig) {
+    if (root._lastTotalsSig === undefined) { root._lastTotalsSig = sig; return; }
+    if (root._lastTotalsSig === sig) return;
+    root._lastTotalsSig = sig;
+    grid.querySelectorAll('.result-card').forEach(function (c) { c.classList.add('value-flash'); });
+    setTimeout(function () { grid.querySelectorAll('.result-card').forEach(function (c) { c.classList.remove('value-flash'); }); }, 500);
   }
 
   function resultCard(result, isBest, key) {
@@ -588,9 +695,10 @@
       '<tr><td>Profit margin</td><td class="amt ' + profitCls + '">' + result.marginPct.toFixed(1) + '%</td></tr>' +
       '<tr><td>Return on investment (ROI)</td><td class="amt ' + profitCls + '">' + (result.roiPct === null ? '—' : result.roiPct.toFixed(1) + '%') + '</td></tr>' +
       '</tfoot></table>' +
-      feeChartHtml(result) +
+      feeChartHtml(result, key) +
       '<div class="card-actions"><button type="button" class="btn small secondary" data-act="copy" data-mp="' + esc(key || '') + '">' + icon('copy') + ' Copy results</button> ' +
-      '<button type="button" class="btn small secondary" data-act="csv" data-mp="' + esc(key || '') + '">' + icon('download') + ' Export CSV</button></div></div>';
+      '<button type="button" class="btn small secondary" data-act="csv" data-mp="' + esc(key || '') + '">' + icon('download') + ' Export CSV</button> ' +
+      '<button type="button" class="btn small secondary" data-act="pdf" data-mp="' + esc(key || '') + '" title="Download PDF — saves these results as a PDF using your browser’s print dialog (choose “Save as PDF”)">' + icon('download') + ' Download PDF</button></div></div>';
   }
 
   function solverLines(marketplace, inp) {
@@ -1217,13 +1325,18 @@
       customRatesPanel(p, state.customRates) +
       '<div class="actions"><button type="button" class="btn" data-act="example">Load the Etsy $30 example</button> ' +
       '<button type="button" class="btn secondary" data-act="reset">Reset</button> ' +
-      '<button type="button" class="btn secondary" data-act="print">' + icon('print') + ' Print results</button></div>' +
+      '<button type="button" class="btn secondary" data-act="print">' + icon('print') + ' Print results</button> ' +
+      '<button type="button" class="btn secondary" data-act="pdf" title="Download PDF — saves the results as a PDF using your browser’s print dialog (choose “Save as PDF”)">' + icon('download') + ' Download PDF</button></div>' +
       '<p class="hint print-tip">Tip: Print results → Save as PDF gives you a clean one-page results sheet (fees, profit, margin, date and site address — no navigation or form).</p>' +
       '</form>' + peakWarning() +
       '<div class="results-grid" aria-live="polite"></div>' +
       '<div class="solver-wrap"></div>' + shipHelperHtml(p, state.amazon.weightOz, state.amazon.sizeTier) + trustBar() + savedSection(p) + templatesSection(p) + historySection(p, true);
 
     var shipHelper = initShipHelper(root, p, function () { return state.price; });
+
+    // Interactive fee charts (Batch 7): delegated handlers on the root,
+    // so they survive the result-card re-renders.
+    attachChartHandlers(root);
 
     // --- Automatic history (Batch 2): debounced log after the visitor
     // changes something. Never logs the defaults on page load.
@@ -1323,6 +1436,8 @@
       root._lastResults = { ebay: cmp.ebay, etsy: cmp.etsy, amazon: cmp.amazon, inputs: shared };
       root.querySelector('.results-grid').innerHTML =
         resultCard(cmp.ebay, cmp.best === 'ebay', 'ebay') + resultCard(cmp.etsy, cmp.best === 'etsy', 'etsy') + resultCard(cmp.amazon, cmp.best === 'amazon', 'amazon');
+      chartApplyIsolation(root);
+      flashUpdatedCards(root, root.querySelector('.results-grid'), [cmp.ebay.totalFees, cmp.etsy.totalFees, cmp.amazon.totalFees, cmp.ebay.netProfit, cmp.etsy.netProfit, cmp.amazon.netProfit].join('|'));
       root.querySelector('.solver-wrap').innerHTML =
         '<h3>Break-even &amp; reverse pricing</h3>' +
         '<div class="solver-grid">' +
@@ -1496,13 +1611,18 @@
       customRatesPanel(p, state.customRates) +
       '<div class="actions"><button type="button" class="btn" data-act="example">Load the worked example</button> ' +
       '<button type="button" class="btn secondary" data-act="reset">Reset</button> ' +
-      '<button type="button" class="btn secondary" data-act="print">' + icon('print') + ' Print results</button></div>' +
+      '<button type="button" class="btn secondary" data-act="print">' + icon('print') + ' Print results</button> ' +
+      '<button type="button" class="btn secondary" data-act="pdf" title="Download PDF — saves the results as a PDF using your browser’s print dialog (choose “Save as PDF”)">' + icon('download') + ' Download PDF</button></div>' +
       '<p class="hint print-tip">Tip: Print results → Save as PDF gives you a clean one-page results sheet (fees, profit, margin, date and site address — no navigation or form).</p>' +
       '</form>' + (marketplace === 'amazon' ? peakWarning() : '') +
       '<div class="results-grid single" aria-live="polite"></div>' +
       '<div class="solver-wrap"></div>' + shipHelperHtml(p, marketplace === 'amazon' ? state.weightOz : 8, marketplace === 'amazon' ? state.sizeTier : 'small_standard') + trustBar(marketplace) + savedSection(p) + templatesSection(p) + historySection(p, false);
 
     var shipHelper = initShipHelper(root, p, function () { return state.price; });
+
+    // Interactive fee charts (Batch 7): delegated handlers on the root,
+    // so they survive the result-card re-renders.
+    attachChartHandlers(root);
 
     // --- Automatic history (Batch 2): see initCompare for the rules.
     var histTimer = null;
@@ -1594,6 +1714,8 @@
       root._lastResults = { inputs: { price: state.price, shippingCharged: state.shippingCharged, tax: state.tax, shippingCost: state.shippingCost, itemCost: state.itemCost, targetProfit: state.targetProfit } };
       root._lastResults[marketplace] = res;
       root.querySelector('.results-grid').innerHTML = resultCard(res, false, marketplace);
+      chartApplyIsolation(root);
+      flashUpdatedCards(root, root.querySelector('.results-grid'), [res.totalFees, res.netProfit].join('|'));
       root.querySelector('.solver-wrap').innerHTML = '<h3>Break-even &amp; reverse pricing</h3>' + solverLines(marketplace, state);
       shipHelper.render();
       updateCalcLink(state, 'single', marketplace);
@@ -1761,6 +1883,20 @@
     document.addEventListener('click', function (e) {
       var a = e.target && e.target.closest ? e.target.closest('a[href$="fee-tracker-template.csv"]') : null;
       if (a) showToast('Template downloading — check your downloads folder');
+    });
+    // "Download PDF" buttons (Batch 7, #53): the site has no PDF library
+    // by design — the button opens the browser print dialog, where
+    // "Save as PDF" produces the clean results sheet (print header +
+    // results only, Batch 5). The toast says so explicitly, and each
+    // button's title says the same. root._pdfClicked lets tests assert
+    // the click reached the handler (jsdom has no print dialog).
+    document.addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('[data-act="pdf"]') : null;
+      if (!b) return;
+      var root = b.closest ? b.closest('.calc-app') : null;
+      if (root) root._pdfClicked = true;
+      try { window.print(); } catch (err) { /* print dialog unavailable */ }
+      showToast('In the print dialog, choose “Save as PDF” to download the results');
     });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
