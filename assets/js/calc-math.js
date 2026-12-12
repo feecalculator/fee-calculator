@@ -698,6 +698,7 @@ var FeeCalc = (function () {
       service: service, zone: zone,
       price: price, shippingCharged: ship, tax: tax, itemCost: itemCost, packaging: packaging,
       actualLb: w.actualLb, actualOz: w.actualOz, volume: w.volume,
+      length: w.length, width: w.width, height: w.height,
       dimLb: w.dimLb, dimApplies: w.dimApplies, billableLb: w.billableLb,
       weightTier: (service === 'ga' || service === 'pm') && w.billableLb > 0 ? shippingWeightTier(w.billableLb, service) : null,
       lengthGirth: lg,
