@@ -1,5 +1,5 @@
 # Fee Verification Record — Multi-Marketplace Seller Fee & Profit Calculator
-**Access date for all checks: 10 December 2026. Re-checked 11 December 2026: eBay and Etsy fees verified unchanged against official pages; Amazon FBA dollar rates still BLOCKED behind Seller Central login.**
+**Access date for all checks: 10 December 2026. Re-checked 11 December 2026: eBay and Etsy fees verified unchanged against official pages; Amazon FBA dollar rates still BLOCKED behind Seller Central login. Re-checked 12 December 2026: USPS shipping rates verified (see Shipping section); eBay/Etsy/Amazon fees unchanged.**
 **Rule applied:** no fee entered the calculator without a source. Anything not verifiable is listed under NOT VERIFIED and is NOT in the math.
 
 ## eBay — VERIFIED
@@ -115,3 +115,36 @@ VAT on Etsy fees applies for sellers without a VAT ID on file (fees listed exclu
 1. **eBay US regulatory operating fee — CONFLICT.** netmarginlab (several pages, Oct 2026) claims a 0.35% regulatory operating fee applies to US business sellers. resellmargin.com, which states its figures were "checked against eBay's official help pages on 7 December 2026", lists "Regulatory operating fee: None" and states "eBay.com doesn't charge a regulatory operating fee." Medium's 2026 guide lists the US regulatory fee as "Included in base rate" and the 0.35% figure explicitly as a UK business-seller fee. **Resolution:** the 0.35% figure is a UK fee misapplied to the US by some calculator sites. The US fee is NOT charged. It is excluded from the math, and this conflict is recorded here.
 2. **Amazon small-standard fulfilment fees — SMALL DISCREPANCY.** dimmath.com (rates verified July 22, 2026) lists small-standard 2 oz at $3.22 in the $10–$50 band; FBAbase lists $3.32. Large-standard figures match exactly between the two sources ($4.60 for 12–16 oz, $5.04 for 1–1.25 lb). **Resolution:** FBAbase's table is used (most complete: all three price bands, full weight ladder, rates as of 8 Aug 2026). The discrepancy is at most $0.10/unit on small-standard items and is recorded here.
 3. **Etsy $30 order — RESOLVED, NOT A CONFLICT.** xTool and Sumwise both give $3.30 total fees on a $30 order ($25 item + $5 shipping, no tax). Convertica's $3.35 example includes 6% sales tax in the processing-fee base ($31.80). Both are correct under their own assumptions; the difference is the tax base, not an arithmetic error. The calculator includes a sales-tax input so both cases reproduce exactly (see TEST-REPORT.md, tests 1–2).
+
+## Shipping (eBay) — VERIFIED (12 December 2026)
+
+Access date: 12 December 2026. USPS Notice 123 prices are time-limited holiday prices (Oct 4, 2026 – Jan 17, 2027); USPS has filed new prices for January 17, 2027 — re-check then.
+
+| Item | Value | Source |
+|---|---|---|
+| USPS Ground Advantage retail, zones 1–9, 4 oz–10 lb | Full table in data/shipping.json (14 weight rows; e.g. 1 lb Z5 $11.70, 10 lb Z8 $40.85) | USPS Notice 123, "USPS Ground Advantage-Retail", effective Oct 4, 2026 (read via ShipNow's guide, https://shipnow.com/guides/usps-retail-rates-by-zone/, checked against the USPS PDF Nov 27, 2026; corroborated by usglobalmail and ship.com) |
+| USPS Priority Mail retail, zones 1–9, 1–10 lb | Full table in data/shipping.json (10 weight rows; e.g. 1 lb Z5 $14.05, 5 lb Z5 $24.20, 10 lb Z8 $63.40) | USPS Notice 123, "Priority Mail, Retail", effective Oct 4, 2026 (same sources as above) |
+| Weight rounding | GA under 1 lb: 4/8/12/15.999 oz tiers; over 1 lb round UP to next whole lb (1 lb 1 oz = 2 lb). PM: round UP to next whole lb from 1 lb | USPS Notice 123 / DMM (via ShipNow guide) |
+| Dimensional weight | Divisor 139 (DMM 133 GA / DMM 123 PM), only when box is over 1 cu ft (1,728 cu in); each dimension rounded UP to whole inch; DIM weight rounded UP to next pound; billable = greater of actual and DIM | USPS DMM (via ShipNow guide); worked example in source: 15×12×10 in = 1,800 cu in → 13 lb DIM |
+| Nonstandard fees | Length 22–30 in +$4.50; length over 30 in +$10 GA / +$21 PM; volume over 2 cu ft +$21 GA / +$35 PM; tubes/cans/liquids +$4.50; oversized GA (108–130 in length+girth) zone price, zone 5 $211.30 | USPS Notice 123 |
+| Priority Mail Flat Rate retail / commercial | Envelope $13.90 / $11.97; Legal $14.25 / $12.51; Padded $15.00 / $12.84; Small Box $14.65 / $12.95; Medium Box $25.80 / $22.02; Large Box $36.10 / $32.75 | USPS Priority Mail page, https://www.usps.com/ship/priority-mail.htm (direct fetch, 12 Dec 2026) |
+| eBay Standard Envelope | 1 oz $0.82, 2 oz $1.11, 3 oz $1.40; max 3 oz, max $20 item price before tax/shipping, weight rounded UP to whole ounce; protection up to $20 single / $50 combined | eBay Help, https://www.ebay.com/help/shipping-items/selling/setting-shipping-options/ebay-standard-envelope?id=5308 (direct fetch, 12 Dec 2026) |
+| eBay Labels discount | Negotiated with UPS, USPS, FedEx; average 33% off retail (eBay internal comparison, March 2024) — an average, not a promise per package; only via eBay Labels | eBay Seller Center, https://www.ebay.com/sellercenter/shipping/calculated-shipping-rates (direct fetch, 12 Dec 2026) |
+| Ground Advantage commercial sample (comparison only) | 1 lb Z1 $8.01 / Z5 $9.29 / Z8 $11.22; 2 lb 8.39/10.50/13.42; 5 lb 10.35/14.53/20.24; 10 lb 12.56/17.81/26.39 | USPS Notice 123 (via ShipNow guide) |
+| 1 lb to zone 5, other carriers (comparison note only, NOT in math) | GA retail $11.70, PM retail $14.05, UPS Ground retail $15.79, FedEx Ground list $14.00 | ShipNow 1-lb guide (secondary source) |
+
+### NOT VERIFIED — shipping (excluded from the estimator)
+
+| Item | Why | How the site handles it |
+|---|---|---|
+| eBay Labels exact rates | eBay publishes no label rate card; no table can show the exact label price | Estimator uses USPS retail only, labelled as such; page states the label screen is the final price and cites the 33% average |
+| UPS Ground / FedEx Ground rates | Not verified from official public sources (only the 1 lb zone 5 comparison above, secondary source) | Not estimated; shown as a comparison note only |
+| UK shipping rates (Royal Mail, Parcelforce) | Not verified | Shipping page is US-only, stated plainly; no UK mode |
+| Packages over 10 lb billable | Tables run to 10 lb; heavier packages (including any DIM package, since DIM only triggers above 1,728 cu in = min 13 lb) are not estimated | Calculator does not estimate; seller enters the actual label price instead |
+| Oversized parcels (length+girth over 108 in) | Zone-priced (GA zone 5 $211.30); not estimated | overLimit — no estimate shown |
+| Signature confirmation, extra insurance above $100, Saturday delivery | Not in the rate tables | Not included; noted on the page |
+
+### CONFLICTS FOUND — shipping (12 December 2026)
+
+4. **eBay Standard Envelope price — CONFLICT.** eBay Seller Center still displayed older $0.78 / $1.07 / $1.36 on 20 Oct 2026 while the eBay Help page lists $0.82 / $1.11 / $1.40. **Resolution:** the calculator uses the Help page figures ($0.82 / $1.11 / $1.40); the page notes the conflict and that the label screen is the final price.
+5. **Dimensional weight divisor — CONFLICT.** Older DMM archives show divisor 166; the current DMM (133 for Ground Advantage, 123 for Priority Mail) shows 139. **Resolution:** the calculator uses 139 (current DMM); the conflict is recorded here.
