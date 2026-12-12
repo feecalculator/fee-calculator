@@ -17,7 +17,8 @@
 
   var FeeCalcAnalytics = {
     /* Settled calculator use — call once per debounced recalculation, not
-       on every keystroke. marketplace: 'ebay' | 'etsy' | 'amazon' | 'compare'. */
+       on every keystroke. marketplace: 'ebay' | 'etsy' | 'amazon' |
+       'compare' | 'shipping'. */
     calculatorUsed: function (marketplace) {
       send('calculator_used', { marketplace: marketplace || 'unknown' });
     },
