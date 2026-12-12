@@ -393,6 +393,31 @@
     } catch (e) { /* never throw */ }
   }
 
+  /* ---------- Static forms (Batch 13) ----------
+     The 4 main calculator pages carry the form + default results in
+     static HTML (generated from this same code by
+     tools/gen-static-forms.js), so the calculator is visible and the
+     worked-example results readable with JavaScript off or broken.
+     The static form tag carries data-static="1". On load, buildUI
+     attaches to it instead of rebuilding it — same fields, same
+     handlers, same results. Non-default state (shared links, saved
+     settings) is synced onto the static fields; a UK country always
+     takes the rebuild path (the static form is US). */
+  function defaultSeason() {
+    var m = new Date().getMonth() + 1;
+    return (m >= 10 || m <= 12) ? 'oct_dec' : 'jan_sep';
+  }
+  function syncPeakWarning(root, country) {
+    // The static form may carry a peak-season warning baked at
+    // generation time; make it match today's date either way.
+    var form = root.querySelector('.calc-form');
+    if (!form) return;
+    var old = form.nextElementSibling;
+    if (old && old.classList && old.classList.contains('warning')) old.parentNode.removeChild(old);
+    var w = peakWarning(country);
+    if (w) form.insertAdjacentHTML('afterend', w);
+  }
+
   /* ---------- Country toggle (Batch 8) ----------
      Radio buttons (not a select — the DOM tests assert exact select
      counts per page). One toggle at the top of every calculator form;
@@ -914,6 +939,12 @@
 
   function trustBar(marketplace, country) {
     var uk = country === 'uk';
+    // Batch 13 fix: the verification-record link is depth-sensitive —
+    // the homepage sits at the site root (data/...) while the single
+    // pages live one folder down (../data/...). The old hardcoded
+    // ../data/... was a 404 on the live homepage; the static HTML
+    // made the raw-file link check see it for the first time.
+    var rootPrefix = marketplace ? '../' : '';
     var links = {
       ebay: '<a href="https://www.ebay.com/help/selling/selling-fees/selling-fees?id=4822" target="_blank" rel="noopener">eBay Selling fees</a> · <a href="https://www.ebay.com/help/selling/selling-fees/store-fees?id=4809" target="_blank" rel="noopener">eBay Store fees</a>',
       etsy: '<a href="https://www.etsy.com/legal/fees/" target="_blank" rel="noopener">Etsy Fees &amp; Payments Policy</a> · <a href="https://www.etsy.com/legal/etsy-payments/" target="_blank" rel="noopener">Etsy Payments Policy</a>',
@@ -927,7 +958,7 @@
     var all = uk ? (ukLinks.ebay + ' · ' + ukLinks.etsy + ' · ' + ukLinks.amazon) : (links.ebay + ' · ' + links.etsy + ' · ' + links.amazon);
     return '<p class="trust">Fees last checked: <strong>' + (uk ? '11 December 2026 (UK rates)' : '10 December 2026') + '</strong>. Sources: ' + ((uk ? ukLinks : links)[marketplace] || all) + '. ' +
       (uk ? 'UK FBA fulfilment fees are entered by you from Seller Central — Amazon\'s per-tier £ table is not on a public page. UK marketplace fees are quoted excluding VAT: if you have no VAT ID on file, the marketplace adds 20% VAT to the fees themselves, and that extra VAT is not included in the figures above. ' : 'FBA fulfilment fees are a planning estimate — verify your exact fee in Seller Central Fee Preview. ') +
-      'Full verification record: <a href="../data/fee-verification.md">fee-verification.md</a>.</p>';
+      'Full verification record: <a href="' + rootPrefix + 'data/fee-verification.md">fee-verification.md</a>.</p>';
   }
 
   function peakWarning(country) {
@@ -1460,8 +1491,34 @@
     // ONCE to the root below and survive a rebuild; the direct button
     // bindings and the ship helper live here and are re-bound each time.
     var shipHelper = null;
+    // Static form (Batch 13): sync the baked US form's field values
+    // from state (shared link / saved settings) without touching
+    // userTouched — the page must not log history on load.
+    function syncStaticForm() {
+      if (!state.amazon.storageSeason) state.amazon.storageSeason = defaultSeason();
+      var set = function (id, v) { if (v === undefined || v === null) return; var el = root.querySelector('#' + p + '-' + id); if (el) el.value = v; };
+      set('price', state.price); set('ship', state.shippingCharged); set('tax', state.tax);
+      set('shipcost', state.shippingCost); set('cost', state.itemCost); set('target', state.targetProfit);
+      set('adspend', state.adSpend); set('returns', state.returnsCost);
+      set('ebay-cat', state.ebay.categoryId); set('ebay-store', state.ebay.store);
+      var trp = root.querySelector('#' + p + '-ebay-trp'); if (trp) trp.checked = !!state.ebay.topRatedPlus;
+      set('etsy-ads', state.etsy.offsiteAds);
+      set('amz-cat', state.amazon.categoryId); set('amz-tier', state.amazon.sizeTier); set('amz-weight', state.amazon.weightOz);
+      set('amz-plan', state.amazon.plan); set('amz-inbound', state.amazon.inboundPerUnit); set('amz-storage', state.amazon.storagePerUnit);
+      set('amz-ukfba', state.amazon.fbaFeePerUnit); set('slen', state.amazon.storageLength); set('swid', state.amazon.storageWidth);
+      set('sht', state.amazon.storageHeight); set('ssize', state.amazon.storageSize); set('sseas', state.amazon.storageSeason);
+      syncCustomRatesPanel();
+      syncPeakWarning(root, state.country);
+    }
     function buildUI() {
       FC.setCurrency(state.country === 'uk' ? '£' : '$');
+      var staticForm = root.querySelector('.calc-form[data-static]');
+      if (staticForm && state.country === 'us') {
+        // Static form baked into the page (Batch 13): attach to it.
+        // Remove the marker so a later rebuild can never double-attach.
+        staticForm.removeAttribute('data-static');
+        syncStaticForm();
+      } else {
       root.innerHTML =
         '<form class="calc-form" onsubmit="return false;">' + countryToggleHtml(p, state.country) + commonInputs(p, state, state.country) +
         '<div class="settings-grid">' + ebaySettings(p, state.ebay, state.country) + etsySettings(p, state.etsy) + amazonSettings(p, state.amazon, state.country) + '</div>' +
@@ -1474,6 +1531,7 @@
         '</form>' + peakWarning(state.country) +
         '<div class="results-grid" aria-live="polite"></div>' +
         '<div class="solver-wrap"></div>' + shipHelperHtml(p, state.amazon.weightOz, state.amazon.sizeTier, state.country) + trustBar(null, state.country) + savedSection(p) + templatesSection(p) + historySection(p, true);
+      } // end of JS-built form branch (else); the static-form branch attached above
       shipHelper = initShipHelper(root, p, function () { return state.price; }, state.country);
       root.querySelector('[data-act="example"]').addEventListener('click', function () {
         applyState({ price: 25, shippingCharged: 5, tax: 0, shippingCost: 0, itemCost: 0, targetProfit: 10, adSpend: 0, returnsCost: 0, etsy: { offsiteAds: 'none' } });
@@ -1783,9 +1841,31 @@
 
     // ---------- Country rebuild (Batch 8): see initCompare. ----------
     var shipHelper = null;
+    // Static form (Batch 13): sync the baked US form's field values
+    // from state (shared link / saved settings) without touching
+    // userTouched — the page must not log history on load.
+    function syncStaticForm() {
+      if (marketplace === 'amazon' && !state.storageSeason) state.storageSeason = defaultSeason();
+      var set = function (id, v) { if (v === undefined || v === null) return; var el = root.querySelector('#' + p + '-' + id); if (el) el.value = v; };
+      set('price', state.price); set('ship', state.shippingCharged); set('tax', state.tax);
+      set('shipcost', state.shippingCost); set('cost', state.itemCost); set('target', state.targetProfit);
+      set('adspend', state.adSpend); set('returns', state.returnsCost);
+      if (marketplace === 'ebay') { set('ebay-cat', state.categoryId); set('ebay-store', state.store); var trp = root.querySelector('#' + p + '-ebay-trp'); if (trp) trp.checked = !!state.topRatedPlus; }
+      if (marketplace === 'etsy') set('etsy-ads', state.offsiteAds);
+      if (marketplace === 'amazon') { set('amz-cat', state.categoryId); set('amz-tier', state.sizeTier); set('amz-weight', state.weightOz); set('amz-plan', state.plan); set('amz-inbound', state.inboundPerUnit); set('amz-storage', state.storagePerUnit); set('amz-ukfba', state.fbaFeePerUnit); set('slen', state.storageLength); set('swid', state.storageWidth); set('sht', state.storageHeight); set('ssize', state.storageSize); set('sseas', state.storageSeason); }
+      syncCustomRatesPanel();
+      if (marketplace === 'amazon') syncPeakWarning(root, state.country);
+    }
     function buildUI() {
       FC.setCurrency(state.country === 'uk' ? '£' : '$');
       var settingsHtml = marketplace === 'ebay' ? ebaySettings(p, state, state.country) : marketplace === 'etsy' ? etsySettings(p, state) : amazonSettings(p, state, state.country);
+      var staticForm = root.querySelector('.calc-form[data-static]');
+      if (staticForm && state.country === 'us') {
+        // Static form baked into the page (Batch 13): attach to it.
+        // Remove the marker so a later rebuild can never double-attach.
+        staticForm.removeAttribute('data-static');
+        syncStaticForm();
+      } else {
       root.innerHTML =
         '<form class="calc-form" onsubmit="return false;">' + countryToggleHtml(p, state.country) + commonInputs(p, state, state.country) + settingsHtml +
         customRatesPanel(p, state.customRates, state.country) +
@@ -1797,6 +1877,7 @@
         '</form>' + (marketplace === 'amazon' ? peakWarning(state.country) : '') +
         '<div class="results-grid single" aria-live="polite"></div>' +
         '<div class="solver-wrap"></div>' + shipHelperHtml(p, marketplace === 'amazon' ? state.weightOz : 8, marketplace === 'amazon' ? state.sizeTier : 'small_standard', state.country) + trustBar(marketplace, state.country) + savedSection(p) + templatesSection(p) + historySection(p, false);
+      } // end of JS-built form branch (else); the static-form branch attached above
       shipHelper = initShipHelper(root, p, function () { return state.price; }, state.country);
       root.querySelector('[data-act="example"]').addEventListener('click', function () { applyState(JSON.parse(JSON.stringify(defaults[marketplace]))); });
       root.querySelector('[data-act="reset"]').addEventListener('click', function () { applyState(JSON.parse(JSON.stringify(defaults[marketplace]))); });
@@ -2074,6 +2155,19 @@
     if (!DATA || !FC) {
       // Fee tables or math failed to load — say so instead of a blank calculator.
       document.querySelectorAll('.calc-app').forEach(function (root) {
+        if (root.querySelector('.calc-form[data-static]')) {
+          // Batch 13: a static form is baked into the page — keep it
+          // (and its worked-example results) visible and only add the
+          // error notice on top; live recalculation is what is lost.
+          var note = document.createElement('p');
+          note.className = 'calc-error';
+          note.setAttribute('role', 'alert');
+          note.innerHTML = '<strong>The calculator could not load.</strong> ' +
+            'The fee tables failed to load — check your connection and refresh the page. ' +
+            'The form and worked-example results below are still visible, but changing the numbers will not recalculate them.';
+          root.insertBefore(note, root.firstChild);
+          return;
+        }
         root.innerHTML = '<p class="calc-error" role="alert"><strong>The calculator could not load.</strong> ' +
           'The fee tables failed to load — check your connection and refresh the page. ' +
           'If the problem continues, the worked examples and fee tables on this page still show the exact fee math.</p>';
