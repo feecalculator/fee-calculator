@@ -487,6 +487,231 @@ var FeeCalc = (function () {
   function breakEven(marketplace, inp, data) { return solvePrice(marketplace, inp, data, 0); }
   function reversePrice(marketplace, inp, data, targetProfit) { return solvePrice(marketplace, inp, data, targetProfit); }
 
+  /* ---------------- eBay shipping (Batch 12) ----------------
+     USPS retail estimates (Notice 123, Oct 4 2026 – Jan 17 2027) +
+     the seller's own label price. US only — no UK shipping rates are
+     verified yet. The estimator's tables run to 10 lb billable weight;
+     heavier packages (including any package whose dimensional weight
+     pushes it over 10 lb) are NOT estimated — the caller asks for the
+     label price instead of guessing. eBay Labels are negotiated and
+     unpublished, so every estimate is the RETAIL (Post Office counter)
+     price and is labelled as such; the label screen is the final price.
+     eBay fees come from ebayCalc with the label + packaging as the
+     shipping cost, so the net profit matches the fee calculator. */
+
+  // Billable weight: actual weight vs dimensional weight (divisor 139,
+  // only when the box is over 1 cu ft / 1,728 cu in; each side rounded
+  // UP to the next whole inch; DIM weight rounded UP to the next pound).
+  function shippingBillableWeight(inp) {
+    var actualOz = (+inp.weightLb || 0) * 16 + (+inp.weightOz || 0);
+    var actualLb = actualOz / 16;
+    var L = Math.ceil(+inp.length || 0), W = Math.ceil(+inp.width || 0), H = Math.ceil(+inp.height || 0);
+    var volume = (L > 0 && W > 0 && H > 0) ? L * W * H : 0;
+    var dimLb = null;
+    if (volume > 1728) dimLb = Math.ceil(volume / 139);
+    var dimApplies = dimLb !== null && dimLb > actualLb;
+    return {
+      actualLb: round2(actualLb), actualOz: actualOz,
+      length: L, width: W, height: H, volume: volume,
+      dimLb: dimLb, dimApplies: dimApplies,
+      billableLb: dimApplies ? dimLb : actualLb
+    };
+  }
+
+  // Table row for a billable weight: Ground Advantage uses 4/8/12/
+  // 15.999 oz tiers under 1 lb, then whole pounds rounded up; Priority
+  // Mail uses whole pounds rounded up from 1 lb (anything up to 1 lb
+  // is the 1 lb price).
+  function shippingWeightTier(billableLb, service) {
+    if (service === 'pm') return Math.max(1, Math.ceil(billableLb));
+    if (billableLb <= 0.25) return '4oz';
+    if (billableLb <= 0.5) return '8oz';
+    if (billableLb <= 0.75) return '12oz';
+    if (billableLb < 1) return '15.999oz';
+    return Math.ceil(billableLb);
+  }
+
+  // Nonstandard fees (Notice 123): length, volume, irregular shape.
+  // Length is the longest side. Volume is the ceiled box volume.
+  function shippingNonstandard(inp, service, data) {
+    var s = data.shipping;
+    var table = service === 'pm' ? s.priority_mail.nonstandard : s.ground_advantage.nonstandard;
+    var w = shippingBillableWeight(inp);
+    var longest = Math.max(w.length, w.width, w.height);
+    var fees = [];
+    if (longest > 22 && longest <= 30) fees.push({ label: 'Length over 22 in (up to 30 in)', detail: 'Longest side ' + longest + ' in', amount: table.length_22_30 });
+    else if (longest > 30) fees.push({ label: 'Length over 30 in', detail: 'Longest side ' + longest + ' in', amount: table.length_over_30 });
+    if (w.volume > 3456) fees.push({ label: 'Volume over 2 cu ft', detail: w.volume.toLocaleString('en-US') + ' cu in', amount: table.volume_over_2cuft });
+    if (inp.irregular) fees.push({ label: 'Tube, can or liquid (irregular shape)', detail: 'Cylindrical tube/roll, can, wooden or metal box, or large liquid quantity', amount: table.irregular });
+    return fees;
+  }
+
+  // Length + girth: girth is twice the two shorter sides. Null when
+  // no dimensions are entered.
+  function shippingLengthGirth(inp) {
+    var w = shippingBillableWeight(inp);
+    var sides = [w.length, w.width, w.height].sort(function (a, b) { return a - b; });
+    if (!(sides[2] > 0)) return null;
+    return sides[2] + 2 * (sides[0] + sides[1]);
+  }
+
+  // Marginal (first-band) final value fee rate for the solver. The
+  // solver is exact while the fee base stays in the first band; the
+  // page verifies by plugging the solved charge back into shippingCalc.
+  function ebayMarginalFvfRate(categoryId, store, data) {
+    var cats = data.ebay.categories, cat = null;
+    for (var i = 0; i < cats.length; i++) if (cats[i].id === categoryId) { cat = cats[i]; break; }
+    if (!cat) cat = cats[0];
+    var table = store === 'basic' ? cat.basic : cat.no_store;
+    if (table.type === 'shoes') return table.below.bands[0].rate;
+    return table.bands[0].rate;
+  }
+
+  // Shipping charge that leaves exactly `target` net profit:
+  //   net = price + ship - (fvfRate x (price + ship + tax) + perOrder)
+  //         - itemCost - labelTotal - packaging
+  //   ship = [target + fvfRate x (price + tax) + perOrder + itemCost
+  //           + labelTotal + packaging - price] / (1 - fvfRate)
+  // The per-order fee is $0.40 when the total is over $10, $0.30 at
+  // $10 or less — both candidates are computed and the consistent one
+  // is used. A negative answer means the target is already met at free
+  // shipping, so the charge is $0.00. Known limit: assumes the standard
+  // per-order fee (athletic shoes of $150+ pay none).
+  function shippingChargeForTarget(o) {
+    var rate = +o.fvfRate || 0;
+    if (rate >= 1) return null;
+    var price = +o.price || 0, tax = +o.tax || 0;
+    var fixed = (+o.target || 0) + rate * (price + tax) + (+o.itemCost || 0) + (+o.labelTotal || 0) + (+o.packaging || 0) - price;
+    var ship40 = (fixed + 0.40) / (1 - rate);
+    var ship30 = (fixed + 0.30) / (1 - rate);
+    var ship = ship40;
+    if (price + tax + ship40 <= 10) ship = ship30;
+    if (price + tax + ship > 10) ship = ship40;
+    if (ship < 0) ship = 0;
+    return round2(ship);
+  }
+
+  // Full shipping calculation. inp: { price, shippingCharged, tax,
+  // itemCost, packaging, weightLb, weightOz, length, width, height,
+  // irregular, zone (1-9), service ('ga'|'pm'|'flat'|'envelope'|
+  // 'manual'), flatSize, labelCost, categoryId, store, topRatedPlus,
+  // targetProfit }. Returns the label estimate (or the reason it cannot
+  // be estimated), the nonstandard fees, the shipping result, the eBay
+  // fee breakdown from ebayCalc, and the charge needed for the target
+  // profit. When the label cannot be estimated (overLimit or
+  // labelUnknown), ebay/net-profit are null — the page must not show a
+  // net profit that excludes the label.
+  function shippingCalc(inp, data) {
+    var s = data.shipping;
+    setCurrency('$');
+    var price = +inp.price || 0, ship = +inp.shippingCharged || 0, tax = +inp.tax || 0;
+    var itemCost = +inp.itemCost || 0, packaging = +inp.packaging || 0;
+    var zone = parseInt(inp.zone, 10);
+    if (!(zone >= 1 && zone <= 9)) zone = s.zones.default;
+    var service = inp.service || 'ga';
+    if (['ga', 'pm', 'flat', 'envelope', 'manual'].indexOf(service) === -1) service = 'ga';
+    var w = shippingBillableWeight(inp);
+    var warnings = [];
+    var labelCost = null, labelDetail = '', labelSource = '';
+    var nonstandard = [], nonstandardTotal = 0;
+    var overLimit = false, labelUnknown = false;
+
+    var lg = shippingLengthGirth(inp);
+    if (lg !== null && lg > 108) {
+      overLimit = true;
+      warnings.push(service === 'ga'
+        ? 'Length + girth is ' + lg + ' in — over 108 in, so this is an Oversized Ground Advantage parcel (108–130 in), priced by zone. Only the zone-5 oversized price ($211.30) is recorded; the estimator cannot price it.'
+        : 'Length + girth is ' + lg + ' in — over the 108 in Priority Mail limit. Use another service or get the price at the Post Office.');
+    } else if (w.billableLb > s.rules.max_weight_lb) {
+      overLimit = true;
+      warnings.push('Billable weight ' + w.billableLb + ' lb is over the 70 lb USPS limit for these services.');
+    }
+
+    if (!overLimit) {
+      if (service === 'ga' || service === 'pm') {
+        if (w.billableLb <= 0) {
+          labelUnknown = true;
+          warnings.push('Enter the package weight to estimate the label.');
+        } else if (w.billableLb > s.rules.estimator_max_billable_lb) {
+          labelUnknown = true;
+          warnings.push('Billable weight ' + (w.dimApplies ? w.dimLb + ' lb (dimensional weight)' : w.billableLb + ' lb') + ' is over this estimator\'s 10 lb table. Enter your actual label price instead of guessing.');
+        } else {
+          var table = service === 'ga' ? s.ground_advantage.retail : s.priority_mail.retail;
+          var tier = shippingWeightTier(w.billableLb, service);
+          labelCost = table[String(tier)][zone - 1];
+          labelSource = 'retail-estimate';
+          labelDetail = (service === 'ga' ? 'USPS Ground Advantage' : 'Priority Mail') + ' retail, ' + (service === 'ga' ? (typeof tier === 'string' ? 'up to ' + tier : tier + ' lb') : tier + ' lb') + ', zone ' + zone + ' (Notice 123, Oct 4 2026 – Jan 17 2027)';
+          nonstandard = shippingNonstandard(inp, service, data);
+          nonstandard.forEach(function (f) { nonstandardTotal = round2(nonstandardTotal + f.amount); });
+        }
+      } else if (service === 'flat') {
+        var size = inp.flatSize || 'small_box';
+        var fr = s.priority_flat_rate[size];
+        if (!fr) { fr = s.priority_flat_rate.small_box; size = 'small_box'; }
+        if (w.billableLb > s.rules.max_weight_lb) {
+          overLimit = true;
+          warnings.push('Billable weight is over the 70 lb Flat Rate limit.');
+        } else {
+          labelCost = fr.retail;
+          labelSource = 'flat-rate';
+          labelDetail = 'Priority Mail Flat Rate — ' + fr.name + ', retail $' + fr.retail.toFixed(2) + ' (commercial $' + fr.commercial.toFixed(2) + ' online). Weight and zone do not change the price.';
+        }
+      } else if (service === 'envelope') {
+        var totalOz = (+inp.weightLb || 0) * 16 + (+inp.weightOz || 0);
+        if (price > s.ebay_standard_envelope.max_item_price) {
+          labelUnknown = true;
+          warnings.push('eBay Standard Envelope is only for items sold for $20 or less (before tax and shipping). This item is $' + price.toFixed(2) + ' — use a tracked package service.');
+        } else if (totalOz > s.ebay_standard_envelope.max_weight_oz) {
+          labelUnknown = true;
+          warnings.push('eBay Standard Envelope is only for envelopes up to 3 oz. This one is ' + totalOz + ' oz — use a tracked package service.');
+        } else if (totalOz <= 0) {
+          labelUnknown = true;
+          warnings.push('Enter the envelope weight (up to 3 oz) to price the Standard Envelope.');
+        } else {
+          var ozTier = Math.ceil(totalOz);
+          labelCost = s.ebay_standard_envelope.rates[String(ozTier)];
+          labelSource = 'standard-envelope';
+          labelDetail = 'eBay Standard Envelope, up to ' + ozTier + ' oz — $' + labelCost.toFixed(2) + ' (eBay Help). Flat item, $20 or less, limited tracking inside eBay.';
+        }
+      } else { // manual
+        labelCost = +inp.labelCost || 0;
+        if (!(labelCost > 0)) {
+          labelUnknown = true;
+          warnings.push('Enter the label price you paid (or were quoted) to see the shipping result and net profit.');
+        } else {
+          labelSource = 'manual';
+          labelDetail = 'Your label price — the price on the label screen is the final price.';
+        }
+      }
+    }
+
+    var labelTotal = labelCost === null ? null : round2(labelCost + nonstandardTotal);
+    var shippingResult = null, ebay = null, chargeForTarget = null;
+    if (!overLimit && !labelUnknown && labelTotal !== null) {
+      shippingResult = round2(ship - labelTotal - packaging);
+      ebay = ebayCalc({ price: price, shippingCharged: ship, tax: tax, shippingCost: labelTotal + packaging, itemCost: itemCost, categoryId: inp.categoryId || 'most', store: inp.store || 'none', topRatedPlus: !!inp.topRatedPlus, country: 'us' }, data);
+      var rate = ebayMarginalFvfRate(inp.categoryId || 'most', inp.store || 'none', data);
+      chargeForTarget = shippingChargeForTarget({ price: price, tax: tax, fvfRate: rate, target: +inp.targetProfit || 0, itemCost: itemCost, labelTotal: labelTotal, packaging: packaging });
+    }
+
+    return {
+      service: service, zone: zone,
+      price: price, shippingCharged: ship, tax: tax, itemCost: itemCost, packaging: packaging,
+      actualLb: w.actualLb, actualOz: w.actualOz, volume: w.volume,
+      dimLb: w.dimLb, dimApplies: w.dimApplies, billableLb: w.billableLb,
+      weightTier: (service === 'ga' || service === 'pm') && w.billableLb > 0 ? shippingWeightTier(w.billableLb, service) : null,
+      lengthGirth: lg,
+      labelCost: labelCost, labelSource: labelSource, labelDetail: labelDetail,
+      nonstandard: nonstandard, nonstandardTotal: nonstandardTotal,
+      labelTotal: labelTotal, labelUnknown: labelUnknown, overLimit: overLimit,
+      warnings: warnings,
+      shippingResult: shippingResult,
+      ebay: ebay,
+      chargeForTarget: chargeForTarget,
+      targetProfit: +inp.targetProfit || 0
+    };
+  }
+
   /* ---------------- Bulk calculator (Batch 6) ----------------
      One row: { marketplace: 'ebay'|'etsy'|'amazon', price,
      shippingCharged, shippingCost, itemCost }. Marketplace-specific
@@ -527,7 +752,11 @@ var FeeCalc = (function () {
     ebayCalc: ebayCalc, etsyCalc: etsyCalc, amazonCalc: amazonCalc,
     priceBand: priceBand, fulfilmentFee: fulfilmentFee,
     breakEven: breakEven, reversePrice: reversePrice, profitAt: profitAt,
-    compareAll: compareAll
+    compareAll: compareAll,
+    shippingBillableWeight: shippingBillableWeight, shippingWeightTier: shippingWeightTier,
+    shippingNonstandard: shippingNonstandard, shippingLengthGirth: shippingLengthGirth,
+    shippingCalc: shippingCalc, shippingChargeForTarget: shippingChargeForTarget,
+    ebayMarginalFvfRate: ebayMarginalFvfRate
   };
 })();
 
