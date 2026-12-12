@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-W02BW143S6"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-W02BW143S6');
+</script>
+<script>try{var __t=localStorage.getItem('feeCalc.theme');if(!__t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches){__t='dark';}if(__t==='dark'){document.documentElement.classList.add('dark');}}catch(__e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1f3a">
+<link rel="manifest" href="../manifest.json">
+<title>eBay Shipping Calculator — USPS Rates, Label Cost &amp; What to Charge (2026)</title>
+<meta name="description" content="Free eBay shipping calculator: USPS Ground Advantage and Priority Mail rates by zone, Flat Rate and Standard Envelope — what the label costs and what to charge.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/style.min.css">
+<link rel="icon" type="image/png" href="../favicon.png">
+<link rel="canonical" href="https://feecalculator.github.io/fee-calculator/ebay-shipping-calculator/">
+<meta property="og:title" content="eBay Shipping Calculator — USPS Rates, Label Cost &amp; What to Charge (2026)">
+<meta property="og:description" content="Free eBay shipping calculator: USPS Ground Advantage and Priority Mail rates by zone, Flat Rate and Standard Envelope — what the label costs and what to charge.">
+<meta property="og:url" content="https://feecalculator.github.io/fee-calculator/ebay-shipping-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="FeeCalc">
+<meta property="og:image" content="https://feecalculator.github.io/fee-calculator/og-image.png">
+<meta name="twitter:image" content="https://feecalculator.github.io/fee-calculator/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="eBay Shipping Calculator — USPS Rates, Label Cost &amp; What to Charge (2026)">
+<meta name="twitter:description" content="Free eBay shipping calculator: USPS Ground Advantage and Priority Mail rates by zone, Flat Rate and Standard Envelope — what the label costs and what to charge.">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "eBay Shipping Calculator — FeeCalc",
+  "applicationCategory": "FinanceApplication",
+  "operatingSystem": "Web",
+  "url": "https://feecalculator.github.io/fee-calculator/ebay-shipping-calculator/",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Does eBay charge its final value fee on the shipping I charge the buyer?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. The final value fee applies to the total amount of the sale — item price, shipping charged to the buyer, and sales tax. On the $30 example ($25 item + $5 shipping), the $5 shipping adds $0.68 of final value fee (13.6% × $5). Charging more for shipping always costs you the fee on that extra amount."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Why is the estimate a retail price, not my eBay label price?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "eBay publishes no label rate card, so no outside table can show your exact eBay Labels price. eBay says its negotiated label rates average 33% off retail rates (its own comparison, March 2024), so the label is usually lower than the retail estimate here — but that is an average, not a promise for your package. The price on the label screen before you buy is the final price."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What is a shipping zone?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "A zone is a distance code between the origin and destination ZIP codes. Zone 1 is local, zone 8 is the farthest in the contiguous US, and zone 9 is US territories and similar destinations. If you do not know the buyer's zone, zone 5 is a reasonable default — a typical cross-country average. Look up an exact zone with the USPS Domestic Zone Chart."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What is dimensional weight?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "When a box is over 1 cubic foot (1,728 cubic inches), USPS charges on the greater of the actual weight and the dimensional weight: length × width × height (each side rounded up to the next whole inch) ÷ 139, rounded up to the next pound. A 15 × 12 × 10 inch box at 5 lb is 1,800 cubic inches, so its dimensional weight is 13 lb — it is priced as 13 lb even though it weighs 5 lb."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "When is Flat Rate cheaper than weight-based Priority Mail?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "When the package is heavy and going far. A Medium Flat Rate Box is $25.80 anywhere in the US, while weight-based Priority Mail to zone 8 costs $28.10 at 3 lb — so Flat Rate wins from 3 lb to zone 8. A Small Flat Rate Box ($14.65) beats weight-based Priority Mail to zone 8 even at 1 lb ($17.95)."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What if my package is over 10 lb?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "This estimator's tables run to 10 lb, the most common eBay parcel range. Over 10 lb — including any package whose dimensional weight pushes it over 10 lb — the calculator does not guess: switch the service to “I already have a label price” and enter the price from eBay Labels or the USPS price calculator, and the fees and net profit are worked out from that exact figure."
+      }
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "FeeCalc",
+      "item": "https://feecalculator.github.io/fee-calculator/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "eBay Shipping Calculator",
+      "item": "https://feecalculator.github.io/fee-calculator/ebay-shipping-calculator/"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<header class="site-header">
+  <div class="container">
+    <a class="brand" href="../"><svg class="brand-mark" width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><defs><linearGradient id="fcg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b5fff"/><stop offset="1" stop-color="#00a3ff"/></linearGradient></defs><rect width="34" height="34" rx="8" fill="url(#fcg)"/><text x="17" y="23.5" text-anchor="middle" font-size="19" font-weight="800" fill="#ffffff" font-family="system-ui, sans-serif">$</text></svg><span class="brand-text">FeeCalc<small>eBay · Etsy · Amazon FBA — what do you keep?</small></span></a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="../">Calculator</a>
+      <a href="../ebay-fee-calculator/">eBay fee calculator</a>
+      <a href="../etsy-fee-calculator/">Etsy fee calculator</a>
+      <a href="../amazon-fba-calculator/">Amazon FBA calculator</a>
+      <a href="../ebay-vs-etsy-vs-amazon-fees/">eBay vs Etsy vs Amazon</a>
+      <a href="../fee-change-log/">Fee change log</a>
+      <a href="../about/">About</a>
+    </nav>
+    <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch to dark mode"><svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button>
+  </div>
+</header>
+
+<main>
+  <div class="container">
+    <h1>eBay Shipping Calculator</h1>
+    <p class="lede">What will shipping cost on an eBay sale — and what should you charge the buyer? Enter the package and the sale, and get the estimated label (USPS retail rates by zone), the eBay fees on the whole sale, your net profit, and the shipping charge that leaves the profit you want.</p>
+    <p><strong>US shipping only.</strong> Royal Mail and Parcelforce rates for UK sellers are not verified yet, so this page has no UK mode. The estimates below are USPS <strong>retail</strong> (Post Office counter) prices from Notice 123, Oct 4, 2026 – Jan 17, 2027 — eBay Labels are negotiated and usually lower. These are time-limited holiday prices: USPS has filed new prices for January 17, 2027, so check the <a href="../fee-change-log/">fee change log</a> after that date.</p>
+
+    <div class="calc-app" id="ship-app">
+    <form class="calc-form ship-form" onsubmit="return false;">
+      <div class="settings-grid">
+      <fieldset>
+        <legend>Your sale</legend>
+        <div class="field"><label for="ship-price">Item price ($)</label><input type="number" id="ship-price" value="25" min="0" step="0.01" placeholder="25" title="The item's sale price in dollars, before shipping and tax."></div>
+        <div class="field"><label for="ship-charged">Shipping charged to the buyer ($)</label><input type="number" id="ship-charged" value="5" min="0" step="0.01" placeholder="5" title="What the buyer pays for shipping. Enter 0 for free shipping — eBay still charges its final value fee on it when you do charge."></div>
+        <div class="field"><label for="ship-tax">Sales tax collected ($)</label><input type="number" id="ship-tax" value="0" min="0" step="0.01" placeholder="0" title="Sales tax collected on the order. eBay charges its final value fee on it."></div>
+        <div class="field"><label for="ship-cost">Item cost ($)</label><input type="number" id="ship-cost" value="15" min="0" step="0.01" placeholder="15" title="What the item cost you (your cost of goods)."></div>
+        <div class="field"><label for="ship-packaging">Packaging ($)</label><input type="number" id="ship-packaging" value="0" min="0" step="0.01" placeholder="0" title="Box, mailer, tape and padding for this order."></div>
+        <div class="field"><label for="ship-target">Profit you want to keep ($)</label><input type="number" id="ship-target" value="5" min="0" step="0.01" placeholder="5" title="The profit you want to keep on this sale — the calculator finds the shipping charge that leaves exactly this much."></div>
+      </fieldset>
+      <fieldset>
+        <legend>Your package</legend>
+        <div class="field"><label for="ship-lb">Weight — pounds</label><input type="number" id="ship-lb" value="1" min="0" step="1" placeholder="1" title="Package weight in whole pounds (the box and everything inside)."></div>
+        <div class="field"><label for="ship-oz">Weight — extra ounces</label><input type="number" id="ship-oz" value="0" min="0" max="15" step="1" placeholder="0" title="Extra ounces over the whole pounds above (0–15)."></div>
+        <div class="field"><label for="ship-length">Length (in)</label><input type="number" id="ship-length" value="" min="0" step="0.5" placeholder="12" title="Longest box side in inches, rounded up. Used for dimensional weight and length fees."></div>
+        <div class="field"><label for="ship-width">Width (in)</label><input type="number" id="ship-width" value="" min="0" step="0.5" placeholder="9" title="Box width in inches, rounded up. Used for dimensional weight and volume fees."></div>
+        <div class="field"><label for="ship-height">Height (in)</label><input type="number" id="ship-height" value="" min="0" step="0.5" placeholder="6" title="Box height in inches, rounded up. Used for dimensional weight and volume fees."></div>
+        <div class="field check"><label><input type="checkbox" id="ship-irregular"> Tube, can or liquid (irregular shape — +$4.50)</label></div>
+        <div class="field"><label for="ship-zone">Destination zone (1–9)</label><select id="ship-zone" title="Distance code between the origin and destination ZIP codes. Zone 1 is local, zone 8 is the farthest in the contiguous US, zone 9 is US territories. Zone 5 is a reasonable default when the destination is unknown."><option value="1">Zone 1 — local</option><option value="2">Zone 2</option><option value="3">Zone 3</option><option value="4">Zone 4</option><option value="5" selected>Zone 5 — typical cross-country average</option><option value="6">Zone 6</option><option value="7">Zone 7</option><option value="8">Zone 8 — farthest (contiguous US)</option><option value="9">Zone 9 — US territories</option></select></div>
+      </fieldset>
+      <fieldset>
+        <legend>Shipping service</legend>
+        <div class="field"><label for="ship-service">Service</label><select id="ship-service" title="USPS Ground Advantage is the cheapest for most packages (2–5 days). Priority Mail is faster (1–3 days). Flat Rate ignores weight and zone. eBay Standard Envelope is only for flat items of $20 or less, up to 3 oz."><option value="ga" selected>USPS Ground Advantage (2–5 days)</option><option value="pm">Priority Mail (1–3 days)</option><option value="flat">Priority Mail Flat Rate (any weight, any zone)</option><option value="envelope">eBay Standard Envelope (flat items ≤ $20, ≤ 3 oz)</option><option value="manual">I already have a label price</option></select></div>
+        <div class="field" id="ship-flat-row" hidden><label for="ship-flat">Flat Rate packaging</label><select id="ship-flat" title="One price for anything that fits, up to 70 lb, to any domestic address. Retail is the Post Office price; the commercial (online-label) price is shown in brackets."><option value="envelope">Flat Rate Envelope — $13.90 retail ($11.97 online)</option><option value="legal_envelope">Legal Flat Rate Envelope — $14.25 retail ($12.51 online)</option><option value="padded_envelope">Padded Flat Rate Envelope — $15.00 retail ($12.84 online)</option><option value="small_box" selected>Small Flat Rate Box — $14.65 retail ($12.95 online)</option><option value="medium_box">Medium Flat Rate Box — $25.80 retail ($22.02 online)</option><option value="large_box">Large Flat Rate Box — $36.10 retail ($32.75 online)</option></select></div>
+        <div class="field" id="ship-label-row" hidden><label for="ship-label">Your label price ($)</label><input type="number" id="ship-label" value="" min="0" step="0.01" placeholder="7.50" title="The exact label price from eBay Labels or the carrier — the price on the label screen is the final price."></div>
+        <div class="field"><label for="ship-cat">eBay category</label><select id="ship-cat" title="The final value fee rate depends on the category. Most categories are 13.6% with no store."><option value="most">Most categories</option></select></div>
+        <div class="field"><label for="ship-store">Store</label><select id="ship-store" title="A Basic store or above pays a lower final value fee in most categories (12.7% instead of 13.6%)."><option value="none" selected>No store</option><option value="basic">Basic store or above</option></select></div>
+        <div class="field check"><label><input type="checkbox" id="ship-trp"> Top Rated Plus (10% off the final value fee)</label></div>
+      </fieldset>
+      </div>
+    </form>
+    <div class="result-card" id="ship-results" aria-live="polite"></div>
+    <p><button type="button" class="btn secondary" data-act="example">Load the worked example</button></p>
+    </div>
+    <noscript><p class="noscript-msg"><strong>This calculator needs JavaScript.</strong> Your browser has JavaScript disabled, so the calculator cannot run. The worked examples and rate tables on this page still show the exact figures — enable JavaScript and reload to use the calculator.</p></noscript>
+
+    <div class="share">
+  <span>Share this page:</span>
+  <a href="https://twitter.com/intent/tweet?url=https%3A%2F%2Ffeecalculator.github.io%2Ffee-calculator%2Febay-shipping-calculator%2F&amp;text=eBay%20Shipping%20Calculator%20%E2%80%94%20USPS%20Rates%2C%20Label%20Cost%20%26%20What%20to%20Charge%20%282026%29" target="_blank" rel="noopener">X</a>
+  <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Ffeecalculator.github.io%2Ffee-calculator%2Febay-shipping-calculator%2F" target="_blank" rel="noopener">Facebook</a>
+  <a href="https://pinterest.com/pin/create/button/?url=https%3A%2F%2Ffeecalculator.github.io%2Ffee-calculator%2Febay-shipping-calculator%2F&amp;media=https%3A%2F%2Ffeecalculator.github.io%2Ffee-calculator%2Fog-image.png&amp;description=eBay%20Shipping%20Calculator%20%E2%80%94%20USPS%20Rates%2C%20Label%20Cost%20%26%20What%20to%20Charge%20%282026%29" target="_blank" rel="noopener">Pinterest</a>
+  <button type="button" class="share-copy" data-share-copy="https://feecalculator.github.io/fee-calculator/ebay-shipping-calculator/">Copy link</button>
+  <button type="button" class="share-copy" data-share-calc-link="https://feecalculator.github.io/fee-calculator/ebay-shipping-calculator/">Copy calculation link</button>
+</div>
+    <h2>USPS shipping rates, explained</h2>
+    <p>These are USPS <strong>retail</strong> prices — what you pay at a Post Office counter for a single package, before extra services. Zones 1, 5 and 8 are shown; the full 9-zone tables are in <a href="../data/shipping.json">data/shipping.json</a>. Under 1 lb, Ground Advantage is priced in 4, 8, 12 and 15.999 oz tiers; over 1 lb it is priced by the pound, rounded up (1 lb 1 oz is priced as 2 lb). Priority Mail is priced by the pound, rounded up, from 1 lb. Both services top out at 70 lb and include tracking and $100 of insurance.</p>
+    <div class="table-scroll">
+    <table>
+      <thead><tr><th>USPS Ground Advantage — retail</th><th>Zone 1</th><th>Zone 5</th><th>Zone 8</th></tr></thead>
+      <tbody>
+        <tr><td>Up to 4 oz</td><td>$8.40</td><td>$9.35</td><td>$10.20</td></tr>
+        <tr><td>Up to 8 oz</td><td>$8.40</td><td>$9.35</td><td>$10.20</td></tr>
+        <tr><td>Up to 12 oz</td><td>$10.05</td><td>$11.70</td><td>$13.65</td></tr>
+        <tr><td>Up to 15.999 oz</td><td>$10.05</td><td>$11.70</td><td>$13.65</td></tr>
+        <tr><td>1 lb</td><td>$10.05</td><td>$11.70</td><td>$13.65</td></tr>
+        <tr><td>2 lb</td><td>$11.30</td><td>$14.85</td><td>$19.80</td></tr>
+        <tr><td>3 lb</td><td>$11.80</td><td>$15.70</td><td>$23.15</td></tr>
+        <tr><td>4 lb</td><td>$13.05</td><td>$17.80</td><td>$25.65</td></tr>
+        <tr><td>5 lb</td><td>$13.75</td><td>$18.85</td><td>$27.45</td></tr>
+        <tr><td>6 lb</td><td>$14.30</td><td>$19.80</td><td>$29.75</td></tr>
+        <tr><td>7 lb</td><td>$14.80</td><td>$20.85</td><td>$32.00</td></tr>
+        <tr><td>8 lb</td><td>$15.40</td><td>$21.80</td><td>$34.55</td></tr>
+        <tr><td>9 lb</td><td>$15.90</td><td>$22.80</td><td>$37.10</td></tr>
+        <tr><td>10 lb</td><td>$16.75</td><td>$24.25</td><td>$40.85</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="table-scroll">
+    <table>
+      <thead><tr><th>Priority Mail — retail</th><th>Zone 1</th><th>Zone 5</th><th>Zone 8</th></tr></thead>
+      <tbody>
+        <tr><td>1 lb</td><td>$11.50</td><td>$14.05</td><td>$17.95</td></tr>
+        <tr><td>2 lb</td><td>$12.45</td><td>$17.85</td><td>$22.55</td></tr>
+        <tr><td>3 lb</td><td>$12.95</td><td>$19.05</td><td>$28.10</td></tr>
+        <tr><td>4 lb</td><td>$14.25</td><td>$22.85</td><td>$33.95</td></tr>
+        <tr><td>5 lb</td><td>$15.10</td><td>$24.20</td><td>$39.00</td></tr>
+        <tr><td>6 lb</td><td>$15.70</td><td>$25.35</td><td>$43.95</td></tr>
+        <tr><td>7 lb</td><td>$16.35</td><td>$27.20</td><td>$48.85</td></tr>
+        <tr><td>8 lb</td><td>$17.05</td><td>$28.50</td><td>$53.80</td></tr>
+        <tr><td>9 lb</td><td>$17.65</td><td>$29.55</td><td>$58.55</td></tr>
+        <tr><td>10 lb</td><td>$18.60</td><td>$30.75</td><td>$63.40</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p>Ground Advantage is the lower retail price at every weight from 4 oz to 10 lb. Priority Mail is the faster service (1–3 business days, against 2–5 for Ground Advantage). Source: USPS Notice 123, “USPS Ground Advantage-Retail” and “Priority Mail, Retail”, effective October 4, 2026.</p>
+    <div class="table-scroll">
+    <table>
+      <thead><tr><th>Priority Mail Flat Rate</th><th>Retail (Post Office)</th><th>Commercial (online label)</th></tr></thead>
+      <tbody>
+        <tr><td>Flat Rate Envelope (12-1/2 in × 9-1/2 in)</td><td>$13.90</td><td>$11.97</td></tr>
+        <tr><td>Legal Flat Rate Envelope (15 in × 9-1/2 in)</td><td>$14.25</td><td>$12.51</td></tr>
+        <tr><td>Padded Flat Rate Envelope (12-1/2 in × 9-1/2 in)</td><td>$15.00</td><td>$12.84</td></tr>
+        <tr><td>Small Flat Rate Box (inside 8-5/8 in × 5-3/8 in × 1-5/8 in)</td><td>$14.65</td><td>$12.95</td></tr>
+        <tr><td>Medium Flat Rate Box (top- or side-loading)</td><td>$25.80</td><td>$22.02</td></tr>
+        <tr><td>Large Flat Rate Box (inside 12 in × 11-3/4 in × 5-1/2 in)</td><td>$36.10</td><td>$32.75</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p>Flat Rate ignores weight (up to 70 lb) and distance: if it fits in the box, it ships for one price anywhere in the US. Source: <a href="https://www.usps.com/ship/priority-mail.htm" target="_blank" rel="noopener">USPS Priority Mail page</a>.</p>
+    <div class="table-scroll">
+    <table>
+      <thead><tr><th>eBay Standard Envelope</th><th>Price</th><th>Rule</th></tr></thead>
+      <tbody>
+        <tr><td>Up to 1 oz</td><td>$0.82</td><td>Flat items in eligible categories (trading cards, stamps, coins)</td></tr>
+        <tr><td>Up to 2 oz</td><td>$1.11</td><td>Item sold for $20 or less, before tax and shipping</td></tr>
+        <tr><td>Up to 3 oz</td><td>$1.40</td><td>Weight rounded up to the next whole ounce (1.2 oz is priced as 2 oz)</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p>Includes limited tracking inside eBay and shipping protection up to $20 on a single item ($50 on combined orders). No acceptance scan; tracking does not show delivery events through to the recipient. Source: <a href="https://www.ebay.com/help/shipping-items/selling/setting-shipping-options/ebay-standard-envelope?id=5308" target="_blank" rel="noopener">eBay Help — eBay Standard Envelope</a>. Note: eBay’s Seller Center page still displayed the older $0.78 / $1.07 / $1.36 on 20 October 2026 while the Help page lists $0.82 / $1.11 / $1.40 — the calculator uses the Help page figures, and the label screen is the final price.</p>
+    <div class="table-scroll">
+    <table>
+      <thead><tr><th>Nonstandard fee (Notice 123)</th><th>Ground Advantage</th><th>Priority Mail</th></tr></thead>
+      <tbody>
+        <tr><td>Longest side over 22 in, up to 30 in</td><td>+$4.50</td><td>+$4.50</td></tr>
+        <tr><td>Longest side over 30 in</td><td>+$10.00</td><td>+$21.00</td></tr>
+        <tr><td>Volume over 2 cu ft (3,456 cu in)</td><td>+$21.00</td><td>+$35.00</td></tr>
+        <tr><td>Tube, can or liquid (irregular shape)</td><td>+$4.50</td><td>+$4.50</td></tr>
+        <tr><td>Oversized — length + girth 108–130 in</td><td>Priced by zone (zone 5: $211.30)</td><td>Over the 108 in limit</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p>Dimensional weight applies only when the box is over 1 cu ft (1,728 cu in): each side is rounded up to the next whole inch, then length × width × height ÷ 139, rounded up to the next pound — and USPS bills the greater of actual and dimensional weight. A 15 × 12 × 10 inch box at 5 lb is 1,800 cu in, so its dimensional weight is 13 lb.</p>
+    <div class="table-scroll">
+    <table>
+      <thead><tr><th>Ground Advantage — retail vs commercial</th><th>Zone 1</th><th>Zone 5</th><th>Zone 8</th></tr></thead>
+      <tbody>
+        <tr><td>1 lb — retail / commercial</td><td>$10.05 / $8.01</td><td>$11.70 / $9.29</td><td>$13.65 / $11.22</td></tr>
+        <tr><td>2 lb — retail / commercial</td><td>$11.30 / $8.39</td><td>$14.85 / $10.50</td><td>$19.80 / $13.42</td></tr>
+        <tr><td>5 lb — retail / commercial</td><td>$13.75 / $10.35</td><td>$18.85 / $14.53</td><td>$27.45 / $20.24</td></tr>
+        <tr><td>10 lb — retail / commercial</td><td>$16.75 / $12.56</td><td>$24.25 / $17.81</td><td>$40.85 / $26.39</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p>Labels bought online (including eBay Labels) use commercial-style negotiated prices instead of retail — that is why your label is usually cheaper than the estimate here. eBay says its label rates average 33% off retail (its own comparison, March 2024), but it publishes no label rate card, so the commercial figures above are the closest published guide, not your eBay label price. Sources: <a href="https://www.ebay.com/sellercenter/shipping/calculated-shipping-rates" target="_blank" rel="noopener">eBay Seller Center — Calculated shipping rates</a> and USPS Notice 123. Last checked 12 December 2026.</p>
+
+    <h2>Worked examples</h2>
+    <h3>The $30 sale — the shipping trap</h3>
+    <p>Item price $25, shipping charged $5, no tax, most categories, no store, item cost $15, 1 lb, zone 5, Ground Advantage:</p>
+    <ul>
+      <li>Estimated label (retail): $11.70</li>
+      <li>eBay fees: 13.6% × $30.00 = $4.08 + $0.40 per-order fee = $4.48</li>
+      <li>Shipping result: $5.00 − $11.70 = <strong>−$6.70</strong> — you pay $6.70 of the shipping yourself</li>
+      <li><strong>Net profit: −$1.18 — charging $5 shipping loses money on this sale.</strong> Charge $12.15 shipping to keep a $5 profit.</li>
+    </ul>
+    <h3>The $5 trading card — Standard Envelope</h3>
+    <p>Item price $5, free shipping, trading cards, no store, item cost $2, packaging $0.20, 2 oz, eBay Standard Envelope:</p>
+    <ul>
+      <li>Label: $1.11 (up to 2 oz)</li>
+      <li>eBay fees: 13.25% × $5.00 = $0.66 + $0.30 per-order fee = $0.96</li>
+      <li><strong>Net profit: $0.73.</strong> Charge $1.47 shipping to keep a $2 profit.</li>
+    </ul>
+    <h3>The $60 sale — Priority Mail, 2 lb</h3>
+    <p>Item price $60, shipping charged $10, no tax, most categories, no store, item cost $30, packaging $1.00, 2 lb, zone 5, Priority Mail:</p>
+    <ul>
+      <li>Estimated label (retail): $17.85</li>
+      <li>eBay fees: 13.6% × $70.00 = $9.52 + $0.40 = $9.92</li>
+      <li>Shipping result: $10.00 − $17.85 − $1.00 = <strong>−$8.85</strong></li>
+      <li><strong>Net profit: $11.23 (16.0% margin).</strong> Charge $14.36 shipping to keep a $15 profit.</li>
+    </ul>
+    <p>Click “Load the worked example” above to see the $30 sale in the calculator.</p>
+
+    <h2>How to calculate eBay shipping, step by step</h2>
+    <ol>
+      <li><strong>Pack, weigh and measure the box.</strong> Weigh it with everything inside, and measure each side in inches, rounded up. A 1 lb 1 oz package is priced as 2 lb.</li>
+      <li><strong>Find the zone.</strong> Zone 1 is local, zone 8 is the farthest in the contiguous US, zone 9 is US territories. If you do not know the buyer’s zone, use zone 5.</li>
+      <li><strong>Read the retail price.</strong> For the $30 example: 1 lb, zone 5, Ground Advantage = $11.70. Check whether a Flat Rate box is cheaper — a Medium Flat Rate Box is $25.80 anywhere, while weight-based Priority Mail to zone 8 costs $28.10 at 3 lb.</li>
+      <li><strong>Add the nonstandard fees.</strong> A box over 22 in long adds $4.50; over 2 cu ft adds $21.00 (Ground Advantage) or $35.00 (Priority Mail); a tube, can or liquid adds $4.50. A box over 1 cu ft is billed on dimensional weight (÷ 139) if that is heavier.</li>
+      <li><strong>Add the eBay fees on the whole sale.</strong> The final value fee applies to item + shipping charged + tax — on the $30 example, 13.6% × $30.00 = $4.08, plus the $0.40 per-order fee, is $4.48.</li>
+      <li><strong>Subtract everything for net profit.</strong> $25 + $5 − $4.48 − $11.70 − $15 = −$1.18. The calculator also shows the shipping charge that leaves the profit you want ($12.15 for a $5 profit on this sale).</li>
+    </ol>
+
+    <h2>What is NOT in the numbers</h2>
+    <ul>
+      <li><strong>Your exact eBay Labels price.</strong> eBay publishes no label rate card. The estimate is the retail (Post Office counter) price; eBay says its negotiated labels average 33% off retail, so the label is usually lower — but that is an average, not a promise for your package. The price on the label screen is the final price.</li>
+      <li><strong>UPS and FedEx.</strong> Only USPS services are estimated. For a 1 lb package to zone 5, UPS Ground retail is $15.79 and FedEx Ground list is $14.00, against $11.70 for Ground Advantage and $14.05 for Priority Mail at retail — USPS is usually the cheapest at these weights, but check both carriers for heavier parcels.</li>
+      <li><strong>UK shipping.</strong> Royal Mail and Parcelforce rates are not verified, so there is no UK mode on this page.</li>
+      <li><strong>Packages over 10 lb.</strong> The estimator’s tables stop at 10 lb (including any package whose dimensional weight pushes it over 10 lb). Enter your actual label price instead — the calculator does not guess.</li>
+      <li><strong>Oversized parcels.</strong> Length + girth over 108 in is priced by zone (Ground Advantage zone 5: $211.30) and is not estimated.</li>
+      <li><strong>USPS cubic pricing.</strong> A commercial tier that prices small, dense boxes by size rather than weight — it can beat the weight price on a small heavy box. It is not estimated here; eBay Labels shows the cubic price when it applies.</li>
+      <li><strong>Extra services.</strong> Signature confirmation, insurance above the included $100, and Saturday delivery are not in the estimate.</li>
+      <li><strong>The January 17, 2027 price change.</strong> These are the time-limited holiday prices (Oct 4, 2026 – Jan 17, 2027). USPS has filed new prices for January 17, 2027 — the tables here must be re-checked then.</li>
+    </ul>
+    <p>Cross-check the label against <a href="https://www.ebay.com/shp/calc/rates" target="_blank" rel="noopener">eBay's own shipping calculator</a> — it quotes the negotiated label rates this page cannot show.</p>
+
+    <h2>Frequently asked questions</h2>
+    <dl class="faq">
+      <dt>Does eBay charge its final value fee on the shipping I charge the buyer?</dt>
+      <dd>Yes. The final value fee applies to the total amount of the sale — item price, shipping charged to the buyer, and sales tax. On the $30 example ($25 item + $5 shipping), the $5 shipping adds $0.68 of final value fee (13.6% × $5). Charging more for shipping always costs you the fee on that extra amount.</dd>
+      <dt>Why is the estimate a retail price, not my eBay label price?</dt>
+      <dd>eBay publishes no label rate card, so no outside table can show your exact eBay Labels price. eBay says its negotiated label rates average 33% off retail rates (its own comparison, March 2024), so the label is usually lower than the retail estimate here — but that is an average, not a promise for your package. The price on the label screen before you buy is the final price.</dd>
+      <dt>What is a shipping zone?</dt>
+      <dd>A zone is a distance code between the origin and destination ZIP codes. Zone 1 is local, zone 8 is the farthest in the contiguous US, and zone 9 is US territories and similar destinations. If you do not know the buyer’s zone, zone 5 is a reasonable default — a typical cross-country average. Look up an exact zone with the USPS Domestic Zone Chart.</dd>
+      <dt>What is dimensional weight?</dt>
+      <dd>When a box is over 1 cubic foot (1,728 cubic inches), USPS charges on the greater of the actual weight and the dimensional weight: length × width × height (each side rounded up to the next whole inch) ÷ 139, rounded up to the next pound. A 15 × 12 × 10 inch box at 5 lb is 1,800 cubic inches, so its dimensional weight is 13 lb — it is priced as 13 lb even though it weighs 5 lb.</dd>
+      <dt>When is Flat Rate cheaper than weight-based Priority Mail?</dt>
+      <dd>When the package is heavy and going far. A Medium Flat Rate Box is $25.80 anywhere in the US, while weight-based Priority Mail to zone 8 costs $28.10 at 3 lb — so Flat Rate wins from 3 lb to zone 8. A Small Flat Rate Box ($14.65) beats weight-based Priority Mail to zone 8 even at 1 lb ($17.95).</dd>
+      <dt>What if my package is over 10 lb?</dt>
+      <dd>This estimator’s tables run to 10 lb, the most common eBay parcel range. Over 10 lb — including any package whose dimensional weight pushes it over 10 lb — the calculator does not guess: switch the service to “I already have a label price” and enter the price from eBay Labels or the USPS price calculator, and the fees and net profit are worked out from that exact figure.</dd>
+    </dl>
+    <p><a href="../">← Back to the three-marketplace calculator</a></p>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <span>FeeCalc — a free tool for sellers. Fees last checked 10 December 2026.</span>
+    <span><a href="../about/">About</a> · <a href="../privacy/">Privacy</a> · <a href="../terms/">Terms</a> · <a href="../disclaimer/">Disclaimer</a> · <a href="../contact/">Contact</a> · <a href="../faq/">FAQ</a> · <a href="../how-it-works/">How It Works</a> · <a href="../how-we-calculate-fees/">How We Calculate Fees</a> · <a href="../sitemap/">Sitemap</a> · <a href="../tutorials/how-to-price-a-product/">Pricing tutorial</a></span>
+  </div>
+</footer>
+<script defer src="../assets/js/fees.min.js"></script>
+<script defer src="../assets/js/calc-math.min.js"></script>
+<script defer src="../assets/js/analytics.min.js"></script>
+<script defer src="../assets/js/shipping.min.js"></script>
+<script defer src="../assets/js/share.min.js"></script>
+<script defer src="../assets/js/theme.min.js"></script>
+</body>
+</html>
