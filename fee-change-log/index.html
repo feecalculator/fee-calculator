@@ -76,6 +76,17 @@ gtag('config', 'G-W02BW143S6');
     <h1>Fee Change Log</h1>
     <p class="lede">Every fee in this calculator, with its source and the date it was last checked. When a marketplace changes a fee, the change is recorded here first, then in the calculator. The full verification record — including conflicts we found and fees we could not verify — is in <a href="../data/fee-verification.md">data/fee-verification.md</a>. <a href="../feed.xml">Subscribe via RSS</a> for new log entries.</p>
 
+    <h2>12 December 2026 — USPS shipping rates checked (new eBay Shipping Calculator)</h2>
+    <h3>USPS — verified against USPS Notice 123 and the USPS Priority Mail page</h3>
+    <ul>
+      <li>Ground Advantage retail, zones 1–9, 4 oz–10 lb, and Priority Mail retail, zones 1–9, 1–10 lb: USPS Notice 123, effective October 4, 2026 – January 17, 2027 (time-limited holiday prices). Full tables in <a href="../data/shipping.json">data/shipping.json</a>.</li>
+      <li>Priority Mail Flat Rate: envelope $13.90, legal $14.25, padded $15.00, small box $14.65, medium box $25.80, large box $36.10 (retail); commercial $11.97 / $12.51 / $12.84 / $12.95 / $22.02 / $32.75.</li>
+      <li>eBay Standard Envelope: 1 oz $0.82, 2 oz $1.11, 3 oz $1.40; items of $20 or less, up to 3 oz (eBay Help page).</li>
+      <li>Nonstandard fees: length 22–30 in +$4.50; length over 30 in +$10.00 (Ground Advantage) / +$21.00 (Priority Mail); volume over 2 cu ft +$21.00 / +$35.00; tube, can or liquid +$4.50. Dimensional weight divisor 139, only over 1 cu ft.</li>
+      <li>eBay Labels: eBay publishes no label rate card, so the calculator estimates at USPS retail and says so plainly. eBay says its negotiated label rates average 33% off retail (its own comparison, March 2024) — an average, not a promise per package.</li>
+      <li>USPS has filed new prices for January 17, 2027 — these tables must be re-checked then.</li>
+    </ul>
+
     <h2>10 December 2026 — initial fee check (site launch)</h2>
     <h3>eBay — verified against eBay's official Selling fees, Seller Center and Store fees pages</h3>
     <ul>
@@ -118,6 +129,9 @@ gtag('config', 'G-W02BW143S6');
       <li>Etsy regulatory operating fee: rate varies by jurisdiction; no single US rate published.</li>
       <li>eBay Below Standard surcharge (+6%, +7% after 4 months): basis ambiguous in sources; applies only to Below Standard sellers.</li>
       <li>eBay international fee (1.65%): applies only to buyers outside the US.</li>
+      <li>eBay Labels exact rates: eBay publishes no label rate card. The shipping calculator estimates at USPS retail and says so; the label screen is the final price.</li>
+      <li>UPS Ground and FedEx Ground rates: not estimated by the shipping calculator (only USPS services). A 1 lb zone 5 comparison is shown on the shipping page as a reference, not in the math.</li>
+      <li>UK shipping rates (Royal Mail, Parcelforce): not verified; the shipping calculator is US-only.</li>
     </ul>
 
     <h2>How to check a fee yourself</h2>
@@ -125,6 +139,7 @@ gtag('config', 'G-W02BW143S6');
       <li>eBay: <a href="https://www.ebay.com/help/selling/selling-fees/selling-fees?id=4822" target="_blank" rel="noopener">Selling fees</a> · <a href="https://www.ebay.com/help/selling/selling-fees/store-fees?id=4809" target="_blank" rel="noopener">Store fees</a></li>
       <li>Etsy: <a href="https://www.etsy.com/legal/fees/" target="_blank" rel="noopener">Fees &amp; Payments Policy</a> · <a href="https://www.etsy.com/legal/etsy-payments/" target="_blank" rel="noopener">Payments Policy</a></li>
       <li>Amazon: <a href="https://sell.amazon.com/pricing" target="_blank" rel="noopener">Selling on Amazon pricing</a> · Seller Central Fee Preview (login required)</li>
+      <li>USPS shipping: <a href="https://www.usps.com/ship/priority-mail.htm" target="_blank" rel="noopener">Priority Mail</a> · USPS Notice 123 (retail rates, effective October 4, 2026 – January 17, 2027)</li>
     </ul>
   </div>
 </main>
