@@ -191,6 +191,61 @@ gtag('config', 'G-W02BW143S6');
       <div class="bulk-wrap"></div>
     </section>
 
+    <section class="reverse-pricing" id="reverse-pricing" aria-label="Reverse pricing calculator">
+      <h2>What price should I charge? (reverse pricing)</h2>
+      <p>Setting a price instead of checking one? Enter the profit you want to keep per sale, what the item cost you, and your shipping numbers — FeeCalc works backwards through each marketplace's fees and tells you the list price you need on eBay, Etsy and Amazon FBA. It uses the standard settings (eBay: most categories, no store; Etsy: no Offsite Ads; Amazon: most categories, small standard 8 oz, Professional plan) — for category, store and size-tier settings, use the main calculator above, which has the same reverse pricing built in.</p>
+      <div class="grid-2">
+        <div class="field"><label for="rev-profit">Desired profit per sale (USD)</label><input type="number" id="rev-profit" value="10" step="0.01" min="0" inputmode="decimal" placeholder="10.00" title="The net profit you want left after fees, item cost and shipping cost."><p class="hint">The net profit you want left after fees, item cost and shipping cost.</p></div>
+        <div class="field"><label for="rev-cost">Item cost (USD)</label><input type="number" id="rev-cost" value="15" step="0.01" min="0" inputmode="decimal" placeholder="15.00" title="What you paid for the item (product + any prep)."><p class="hint">What you paid for the item (product + any prep).</p></div>
+        <div class="field"><label for="rev-ship">Shipping charged to buyer (USD)</label><input type="number" id="rev-ship" value="5" step="0.01" min="0" inputmode="decimal" placeholder="5.00" title="What you charge the buyer for shipping. $0 = free shipping."><p class="hint">What you charge the buyer for shipping. $0 = free shipping.</p></div>
+        <div class="field"><label for="rev-shipcost">Your actual shipping cost (USD)</label><input type="number" id="rev-shipcost" value="0" step="0.01" min="0" inputmode="decimal" placeholder="0.00" title="What it costs YOU to ship the item (label, packaging, postage)."><p class="hint">What it costs YOU to ship the item (label, packaging, postage).</p></div>
+      </div>
+      <div class="table-scroll">
+      <table>
+        <thead><tr><th>Marketplace</th><th>List price needed</th><th>Fees at that price</th><th>Net profit check</th></tr></thead>
+        <tbody id="rev-results">
+          <tr><td>eBay</td><td><strong>$24.40</strong></td><td>$4.40</td><td>$10.00</td></tr>
+          <tr><td>Etsy</td><td><strong>$23.12</strong></td><td>$3.12</td><td>$10.00</td></tr>
+          <tr><td>Amazon FBA</td><td><strong>$28.72</strong></td><td>$8.72</td><td>$10.00</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p class="hint" id="rev-note">Example above: keep $10.00 profit on a $15.00 item with $5.00 shipping charged and no shipping cost of your own. Change any number and the prices update instantly — it all runs in your browser.</p>
+      <script>
+      document.addEventListener('DOMContentLoaded', function () {
+        var ids = ['rev-profit', 'rev-cost', 'rev-ship', 'rev-shipcost'];
+        var els = ids.map(function (id) { return document.getElementById(id); });
+        var body = document.getElementById('rev-results');
+        if (!body || typeof FeeCalc === 'undefined' || typeof FEE_DATA === 'undefined') return;
+        function num(el) { var v = parseFloat(el.value); return isNaN(v) || v < 0 ? 0 : v; }
+        function update() {
+          var target = num(els[0]);
+          var base = { shippingCharged: num(els[2]), tax: 0, shippingCost: num(els[3]), itemCost: num(els[1]), adSpend: 0, returnsCost: 0, country: 'us' };
+          var inps = {
+            ebay: Object.assign({}, base, { categoryId: 'most', store: 'none', topRatedPlus: false }),
+            etsy: Object.assign({}, base, { offsiteAds: 'none' }),
+            amazon: Object.assign({}, base, { categoryId: 'most', sizeTier: 'small_standard', weightOz: 8, plan: 'professional', inboundPerUnit: 0, storagePerUnit: 0 })
+          };
+          var labels = { ebay: 'eBay', etsy: 'Etsy', amazon: 'Amazon FBA' };
+          var calcs = { ebay: FeeCalc.ebayCalc, etsy: FeeCalc.etsyCalc, amazon: FeeCalc.amazonCalc };
+          var html = '';
+          ['ebay', 'etsy', 'amazon'].forEach(function (m) {
+            var price = FeeCalc.reversePrice(m, inps[m], FEE_DATA, target);
+            if (price === null) {
+              html += '<tr><td>' + labels[m] + '</td><td colspan="3">No price reaches that profit — lower the target.</td></tr>';
+              return;
+            }
+            var check = calcs[m](Object.assign({}, inps[m], { price: price }), FEE_DATA);
+            html += '<tr><td>' + labels[m] + '</td><td><strong>' + FeeCalc.money(price) + '</strong></td><td>' + FeeCalc.money(check.totalFees) + '</td><td>' + FeeCalc.money(check.netProfit) + '</td></tr>';
+          });
+          body.innerHTML = html;
+        }
+        els.forEach(function (el) { el.addEventListener('input', update); });
+        update();
+      });
+      </script>
+    </section>
+
     <h2>How the numbers are worked out</h2>
     <ul>
       <li><strong>eBay</strong> charges its final value fee on the <em>total amount of the sale</em> — item price + shipping you charge + sales tax — plus a $0.30/$0.40 per-order fee. Rates depend on category and store. Top Rated Plus sellers get 10% off the percentage fee.</li>
