@@ -1,0 +1,22 @@
+# FeeCalc
+
+> Free eBay, Etsy and Amazon FBA fee and profit calculator for US and UK sellers. Enter a price once and compare marketplace fees, net profit and margin side by side. No sign-up; everything runs in the browser.
+
+## Calculators
+- [FeeCalc home](https://feecalculator.github.io/fee-calculator/): compare eBay, Etsy and Amazon FBA fees on one price
+- [eBay fee calculator](https://feecalculator.github.io/fee-calculator/ebay-fee-calculator/)
+- [eBay shipping calculator](https://feecalculator.github.io/fee-calculator/ebay-shipping-calculator/): USPS retail rates
+- [Etsy fee calculator](https://feecalculator.github.io/fee-calculator/etsy-fee-calculator/)
+- [Amazon FBA calculator](https://feecalculator.github.io/fee-calculator/amazon-fba-calculator/)
+- [eBay vs Etsy vs Amazon fees](https://feecalculator.github.io/fee-calculator/ebay-vs-etsy-vs-amazon-fees/)
+- [UK calculators](https://feecalculator.github.io/fee-calculator/ebay-uk-fee-calculator/)
+
+## Key facts
+- On a $30 US sale, fees are about $4.48 on eBay, $3.30 on Etsy and $8.16 on Amazon FBA (checked December 2026).
+- Fees are calculated from official marketplace fee schedules; method: https://feecalculator.github.io/fee-calculator/how-we-calculate-fees/
+- Fee changes are tracked at https://feecalculator.github.io/fee-calculator/fee-change-log/
+
+## Guides
+- [eBay final value fee 2026](https://feecalculator.github.io/fee-calculator/blog/ebay-final-value-fee-2026/)
+- [Etsy Offsite Ads fee](https://feecalculator.github.io/fee-calculator/blog/etsy-offsite-ads-fee/)
+- [Amazon FBA cost](https://feecalculator.github.io/fee-calculator/blog/amazon-fba-cost/)
