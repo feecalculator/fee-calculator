@@ -39,7 +39,11 @@ gtag('config', 'G-W02BW143S6');
   "@type": "WebSite",
   "name": "FeeCalc",
   "url": "https://feecalculator.github.io/fee-calculator/",
-  "description": "Free calculator: what do you keep after eBay, Etsy and Amazon FBA fees? Line-item fee breakdowns, net profit, margin, break-even price and reverse pricing. Fees last checked 10 December 2026."
+  "description": "Free calculator: what do you keep after eBay, Etsy and Amazon FBA fees? Line-item fee breakdowns, net profit, margin, break-even price and reverse pricing. Fees last checked 10 December 2026.",
+  "author": {
+    "@type": "Person",
+    "name": "Mahad Mughal"
+  }
 }
 </script>
 <script type="application/ld+json">
@@ -50,6 +54,11 @@ gtag('config', 'G-W02BW143S6');
   "applicationCategory": "FinanceApplication",
   "operatingSystem": "Web",
   "url": "https://feecalculator.github.io/fee-calculator/",
+  "author": {
+    "@type": "Person",
+    "name": "Mahad Mughal"
+  },
+  "dateModified": "2026-12-14",
   "offers": {
     "@type": "Offer",
     "price": "0",
@@ -246,6 +255,33 @@ gtag('config', 'G-W02BW143S6');
       <div class="card"><h3><a href="etsy-uk-fee-calculator/">Etsy UK fees</a></h3><p>UK Etsy fees: 6.5% transaction, 4% + £0.20 processing, 0.48% regulatory fee, with a £30 worked example.</p></div>
       <div class="card"><h3><a href="amazon-uk-fba-calculator/">Amazon UK FBA fees</a></h3><p>UK referral fees by category, fulfilment, fuel surcharge and storage, with a £30 worked example.</p></div>
     </div>
+
+    <h2>Embed this calculator</h2>
+    <p>Run a seller blog, forum or resource page? Add the free FeeCalc mini calculator to your site — readers enter a sale price, pick eBay, Etsy or Amazon FBA, and instantly see the fees and what they keep. Copy the snippet below and paste it into your page:</p>
+    <p><label for="embed-snippet"><strong>Embed code</strong></label></p>
+    <textarea id="embed-snippet" readonly rows="4" style="width:100%;max-width:100%;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.85rem;padding:.75rem;border:1px solid var(--input-line);border-radius:.5rem;background:var(--soft);color:var(--ink)">&lt;iframe src="https://feecalculator.github.io/fee-calculator/embed/" width="100%" height="520" style="max-width:460px;border:0" loading="lazy" title="FeeCalc — eBay, Etsy and Amazon FBA fee calculator"&gt;&lt;/iframe&gt;
+&lt;p&gt;Powered by &lt;a href="https://feecalculator.github.io/fee-calculator/"&gt;FeeCalc&lt;/a&gt; — free eBay, Etsy &amp;amp; Amazon FBA fee calculator&lt;/p&gt;</textarea>
+    <p><button type="button" class="btn" id="embed-copy">Copy embed code</button> <span class="hint" id="embed-copy-status" aria-live="polite"></span></p>
+    <p class="hint">Free forever, no sign-up — the calculator runs entirely in your readers' browser, and the numbers they enter are never sent to a server. Please keep the “Powered by FeeCalc” credit line with the widget.</p>
+    <script>
+    (function () {
+      var btn = document.getElementById('embed-copy');
+      var box = document.getElementById('embed-snippet');
+      var status = document.getElementById('embed-copy-status');
+      if (!btn || !box) return;
+      btn.addEventListener('click', function () {
+        box.select();
+        function done() { if (status) status.textContent = 'Copied — paste it into your page.'; }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(box.value).then(done, function () {
+            document.execCommand('copy'); done();
+          });
+        } else {
+          document.execCommand('copy'); done();
+        }
+      });
+    })();
+    </script>
 
     <h2>Frequently asked questions</h2>
     <dl class="faq">
