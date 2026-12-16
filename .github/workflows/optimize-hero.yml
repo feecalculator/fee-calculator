@@ -16,6 +16,7 @@ jobs:
           python3 -m pip install --quiet pillow
           python3 - <<'PY'
           import os
+          import re
           from PIL import Image
 
           src = 'assets/images/hero-sellers-desk.webp'
@@ -24,7 +25,7 @@ jobs:
           for w in (480, 640, 960, 1280):
               h = round(1280 * w / 1920)
               out = f'assets/images/hero-sellers-desk-{w}.webp'
-              im.resize((w, h), Image.LANCZOS).save(out, 'WEBP', quality=72, method=6)
+              im.resize((w, h), Image.LANCZOS).save(out, 'WEBP', quality=80, method=6)
               print(out, w, h, os.path.getsize(out))
 
           srcset = ', '.join(
@@ -47,19 +48,19 @@ jobs:
           assert 'rel="preload" as="image"' not in html
           html = html.replace(charset, charset + '\n' + preload)
 
-          old_img = (
-              '<img src="assets/images/hero-sellers-desk.webp" '
-              'alt="Online seller desk with laptop, calculator, stacked coins and a shipping box" '
-              'width="1920" height="1280" loading="lazy" decoding="async">'
+          pattern = (
+              r'<img src="assets/images/hero-sellers-desk\.webp" '
+              r'alt="([^"]*)" width="1920" height="1280" loading="lazy">'
           )
+          matches = re.findall(pattern, html)
+          assert len(matches) == 1, matches
           new_img = (
               '<img src="assets/images/hero-sellers-desk-640.webp" '
               f'srcset="{srcset}" sizes="{sizes}" '
-              'alt="Online seller desk with laptop, calculator, stacked coins and a shipping box" '
+              f'alt="{matches[0]}" '
               'width="1920" height="1280" loading="eager" fetchpriority="high" decoding="async">'
           )
-          assert html.count(old_img) == 1
-          html = html.replace(old_img, new_img)
+          html = re.sub(pattern, lambda m: new_img, html, count=1)
           assert {v: html.count(v) for v in fee_counts} == fee_counts, fee_counts
           with open('index.html', 'w', encoding='utf-8') as f:
               f.write(html)
@@ -83,5 +84,5 @@ jobs:
             assets/images/hero-sellers-desk-960.webp \
             assets/images/hero-sellers-desk-1280.webp
           git status --short
-          git commit -m 'Optimize homepage hero image for mobile LCP' -m 'Add 480/640/960/1280px WebP variants (quality 72) of the 1920px, 305KB hero; preload the responsive image with fetchpriority=high; switch the hero img from loading=lazy to eager with srcset/sizes; bump the service-worker cache to v3. No fee values changed.'
+          git commit -m 'Optimize homepage hero image for mobile LCP' -m 'Add 480/640/960/1280px WebP variants (quality 80) of the 1920px, 305KB hero; preload the responsive image with fetchpriority=high; switch the hero img from loading=lazy to eager with srcset/sizes; bump the service-worker cache to v3. No fee values changed.'
           git push
