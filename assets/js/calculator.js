@@ -123,7 +123,7 @@
     return true;
   }
 
-  function validateAll(root, p, marketplace, country) {
+  function setFrozen(root, frozen) { var r = root.querySelector('.results'); if (r) { r.classList.toggle('is-frozen', frozen); r.setAttribute('aria-disabled', frozen ? 'true' : 'false'); } var n = root.querySelector('.frozen-note'); if (frozen && !n && r) { n = document.createElement('p'); n.className = 'frozen-note'; n.setAttribute('role', 'status'); n.textContent = 'Fix the highlighted field — results are paused at the last valid values.'; r.insertBefore(n, r.firstChild); } else if (!frozen && n) { n.remove(); } }   function validateAll(root, p, marketplace, country) {
     var ok = true;
     numericFields(marketplace).forEach(function (spec) {
       if (!validateField(root, p, spec)) ok = false;
@@ -1309,9 +1309,9 @@
      exports as CSV. Nothing leaves the browser. */
   var BULK_MAX_ROWS = 20;
   var BULK_STARTERS = [
-    { marketplace: 'ebay', price: 25, shippingCharged: 5, shippingCost: 0, itemCost: 15 },
-    { marketplace: 'etsy', price: 25, shippingCharged: 5, shippingCost: 0, itemCost: 15 },
-    { marketplace: 'amazon', price: 25, shippingCharged: 5, shippingCost: 0, itemCost: 15 }
+    { marketplace: 'ebay', price: 25, shippingCharged: 5, shippingCost: 5, itemCost: 15 },
+    { marketplace: 'etsy', price: 25, shippingCharged: 5, shippingCost: 5, itemCost: 15 },
+    { marketplace: 'amazon', price: 25, shippingCharged: 5, shippingCost: 5, itemCost: 15 }
   ];
   function bulkRowHtml(row, i) {
     // Placeholders + titles (Batch 4 standard): every numeric input
@@ -1440,7 +1440,7 @@
       if (act === 'add') {
         if (wrap.querySelectorAll('.bulk-row').length >= BULK_MAX_ROWS) { showToast('Bulk calculator holds up to 20 rows.'); return; }
         rows = snapshotRows();
-        rows.push({ marketplace: 'etsy', price: 25, shippingCharged: 5, shippingCost: 0, itemCost: 15 });
+        rows.push({ marketplace: 'etsy', price: 25, shippingCharged: 5, shippingCost: 5, itemCost: 15 });
         paint();
         return;
       }
@@ -1663,7 +1663,7 @@
 
     function render() {
       readState();
-      validateAll(root, p, 'compare');
+      if (!validateAll(root, p, 'compare', currentCountry)) { setFrozen(root, true); return; } setFrozen(root, false);
       var shared = { price: state.price, shippingCharged: state.shippingCharged, tax: state.tax, shippingCost: state.shippingCost, itemCost: state.itemCost, targetProfit: state.targetProfit, adSpend: state.adSpend, returnsCost: state.returnsCost, country: state.country, customRates: state.customRates };
       var cmp = FC.compareAll({
         ebay: Object.assign({}, shared, state.ebay),
@@ -1998,7 +1998,7 @@
 
     function render() {
       readState();
-      validateAll(root, p, marketplace, state.country);
+      if (!validateAll(root, p, marketplace, state.country)) { setFrozen(root, true); return; } setFrozen(root, false);
       var res = marketplace === 'ebay' ? FC.ebayCalc(state, DATA)
         : marketplace === 'etsy' ? FC.etsyCalc(state, DATA)
         : FC.amazonCalc(state, DATA);
