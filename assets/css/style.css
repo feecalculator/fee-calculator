@@ -425,3 +425,9 @@ main{padding-top:1rem}
 .table-scroll th,.table-scroll td{padding:.55rem .7rem}
 .table-scroll tbody tr:nth-child(even){background:rgba(127,127,127,.07)}
 @media (max-width:760px){.hero-photo,.hero-chips{display:none}.hero h1{font-size:1.65rem}.hero{margin-bottom:.6rem}main{padding-top:.7rem}}
+
+/* Priority fixes: frozen invalid results + mobile overflow. */
+.frozen-note{margin:0 0 .75rem;padding:.65rem .8rem;border:1px solid #b45309;border-radius:10px;background:#fffbeb;color:#92400e;font-weight:600}
+.results.is-frozen{opacity:.78}
+input[aria-invalid="true"]{outline:2px solid #dc2626;outline-offset:1px}
+@media(max-width:640px){html,body{overflow-x:hidden}.site-nav{flex-wrap:wrap;gap:.35rem .75rem}.grid-2{grid-template-columns:1fr}input,select,textarea{font-size:16px;max-width:100%}.table-scroll,.bulk-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}.container{padding-left:16px;padding-right:16px}.hero h1{font-size:1.65rem;line-height:1.15}}
