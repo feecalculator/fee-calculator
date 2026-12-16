@@ -1,0 +1,87 @@
+name: Optimize homepage hero image (one-off)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  optimize-hero:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate responsive hero variants and update markup
+        run: |
+          python3 -m pip install --quiet pillow
+          python3 - <<'PY'
+          import os
+          from PIL import Image
+
+          src = 'assets/images/hero-sellers-desk.webp'
+          im = Image.open(src).convert('RGB')
+          assert im.size == (1920, 1280), im.size
+          for w in (480, 640, 960, 1280):
+              h = round(1280 * w / 1920)
+              out = f'assets/images/hero-sellers-desk-{w}.webp'
+              im.resize((w, h), Image.LANCZOS).save(out, 'WEBP', quality=72, method=6)
+              print(out, w, h, os.path.getsize(out))
+
+          srcset = ', '.join(
+              f'assets/images/hero-sellers-desk-{w}.webp {w}w'
+              for w in (480, 640, 960, 1280)
+          )
+          sizes = '(max-width: 1152px) calc(100vw - 77px), 1075px'
+          preload = (
+              '<link rel="preload" as="image" '
+              'href="assets/images/hero-sellers-desk-640.webp" '
+              f'imagesrcset="{srcset}" imagesizes="{sizes}" fetchpriority="high">'
+          )
+
+          with open('index.html', encoding='utf-8') as f:
+              html = f.read()
+          fee_counts = {v: html.count(v) for v in ('$4.48', '$3.30', '$8.16')}
+
+          charset = '<meta charset="utf-8">'
+          assert html.count(charset) == 1
+          assert 'rel="preload" as="image"' not in html
+          html = html.replace(charset, charset + '\n' + preload)
+
+          old_img = (
+              '<img src="assets/images/hero-sellers-desk.webp" '
+              'alt="Online seller desk with laptop, calculator, stacked coins and a shipping box" '
+              'width="1920" height="1280" loading="lazy" decoding="async">'
+          )
+          new_img = (
+              '<img src="assets/images/hero-sellers-desk-640.webp" '
+              f'srcset="{srcset}" sizes="{sizes}" '
+              'alt="Online seller desk with laptop, calculator, stacked coins and a shipping box" '
+              'width="1920" height="1280" loading="eager" fetchpriority="high" decoding="async">'
+          )
+          assert html.count(old_img) == 1
+          html = html.replace(old_img, new_img)
+          assert {v: html.count(v) for v in fee_counts} == fee_counts, fee_counts
+          with open('index.html', 'w', encoding='utf-8') as f:
+              f.write(html)
+
+          with open('sw.js', encoding='utf-8') as f:
+              sw = f.read()
+          old_sw = "var CACHE_VERSION = 'v2'; /* Batch 9: 5 new pages added to CORE */"
+          new_sw = "var CACHE_VERSION = 'v3'; /* Hero image variants: clear cached 1920px hero */"
+          assert sw.count(old_sw) == 1
+          with open('sw.js', 'w', encoding='utf-8') as f:
+              f.write(sw.replace(old_sw, new_sw))
+          print('index.html and sw.js updated; $30 fee strings unchanged:', fee_counts)
+          PY
+      - name: Commit optimized hero
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html sw.js \
+            assets/images/hero-sellers-desk-480.webp \
+            assets/images/hero-sellers-desk-640.webp \
+            assets/images/hero-sellers-desk-960.webp \
+            assets/images/hero-sellers-desk-1280.webp
+          git status --short
+          git commit -m 'Optimize homepage hero image for mobile LCP' -m 'Add 480/640/960/1280px WebP variants (quality 72) of the 1920px, 305KB hero; preload the responsive image with fetchpriority=high; switch the hero img from loading=lazy to eager with srcset/sizes; bump the service-worker cache to v3. No fee values changed.'
+          git push
