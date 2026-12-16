@@ -12,7 +12,7 @@
    and only on http/https — file:// pages skip registration silently. */
 'use strict';
 
-var CACHE_VERSION = 'v4'; /* Hero image variants: clear cached 1920px hero */
+var CACHE_VERSION = 'v5'; /* Priority fixes: invalid freeze, unified defaults, mobile CSS */ /* Hero image variants: clear cached 1920px hero */
 var CACHE_NAME = 'feecalc-' + CACHE_VERSION;
 
 /* Core shell: every page + the assets the pages load. Paths resolve
