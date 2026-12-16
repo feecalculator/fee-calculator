@@ -464,3 +464,12 @@ main{padding-top:1.4rem}
 @media(max-width:980px){.brand small{display:none}.site-nav{overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.site-nav::-webkit-scrollbar{display:none}.site-nav a{padding:.42rem .58rem;font-size:.88rem}}
 @media(max-width:640px){.site-header .container{gap:.5rem;padding-top:.55rem;padding-bottom:.55rem}.brand strong{font-size:1rem}.brand-mark{width:36px;height:36px}#theme-toggle,.theme-toggle{width:36px;height:36px}main{padding-top:.9rem}.hero{padding:1.35rem 1.15rem;border-radius:22px;margin-bottom:1rem}.hero h1{font-size:1.95rem}.hero p{font-size:1rem}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.site-nav a,.btn,#theme-toggle,.theme-toggle{transition:none}.site-nav a:hover,.btn-primary:hover{transform:none}}
+
+.site-nav a{border-bottom:0}
+.hero figcaption{color:#9fb3d1}
+.hero-figure{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:1rem}
+.hero-figure .hf-title,.hero-figure .hf-label,.hero-figure .hf-value{fill:#eaf2ff}
+.hero-figure .hf-track{fill:rgba(255,255,255,.18)}
+.hero-figure .hf-frame{stroke:rgba(255,255,255,.25)}
+.hero .author-line strong{color:#fff}
+@media(max-width:1120px){.site-nav a{padding:.45rem .55rem;font-size:.86rem}.brand strong{font-size:1rem}}
