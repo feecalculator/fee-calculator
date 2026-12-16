@@ -1467,7 +1467,7 @@
   function initCompare(root) {
     var p = 'cmp';
     var state = {
-      price: 25, shippingCharged: 5, tax: 0, shippingCost: 0, itemCost: 0, targetProfit: 10,
+      price: 25, shippingCharged: 5, tax: 0, shippingCost: 5, itemCost: 15, targetProfit: 10,
       adSpend: 0, returnsCost: 0, country: 'us', customRates: loadCustomRates(),
       ebay: { categoryId: 'most', store: 'none', topRatedPlus: false },
       etsy: { offsiteAds: 'none' },
@@ -1534,10 +1534,10 @@
       } // end of JS-built form branch (else); the static-form branch attached above
       shipHelper = initShipHelper(root, p, function () { return state.price; }, state.country);
       root.querySelector('[data-act="example"]').addEventListener('click', function () {
-        applyState({ price: 25, shippingCharged: 5, tax: 0, shippingCost: 0, itemCost: 0, targetProfit: 10, adSpend: 0, returnsCost: 0, etsy: { offsiteAds: 'none' } });
+        applyState({ price: 25, shippingCharged: 5, tax: 0, shippingCost: 5, itemCost: 15, targetProfit: 10, adSpend: 0, returnsCost: 0, etsy: { offsiteAds: 'none' } });
       });
       root.querySelector('[data-act="reset"]').addEventListener('click', function () {
-        applyState({ price: 25, shippingCharged: 5, tax: 0, shippingCost: 0, itemCost: 0, targetProfit: 10, adSpend: 0, returnsCost: 0,
+        applyState({ price: 25, shippingCharged: 5, tax: 0, shippingCost: 5, itemCost: 15, targetProfit: 10, adSpend: 0, returnsCost: 0,
           ebay: { categoryId: 'most', store: 'none', topRatedPlus: false }, etsy: { offsiteAds: 'none' },
           amazon: { categoryId: 'most', sizeTier: 'small_standard', weightOz: 8, plan: 'professional', inboundPerUnit: 0, storagePerUnit: 0, fbaFeePerUnit: 0, storageLength: '', storageWidth: '', storageHeight: '', storageSize: 'standard', storageSeason: '' } });
       });
@@ -1825,7 +1825,7 @@
     var p = 'single';
     var defaults = {
       ebay: { price: 100, shippingCharged: 0, tax: 0, shippingCost: 7, itemCost: 40, targetProfit: 10, adSpend: 0, returnsCost: 0, categoryId: 'most', store: 'none', topRatedPlus: false },
-      etsy: { price: 25, shippingCharged: 5, tax: 0, shippingCost: 0, itemCost: 0, targetProfit: 10, adSpend: 0, returnsCost: 0, offsiteAds: 'none' },
+      etsy: { price: 25, shippingCharged: 5, tax: 0, shippingCost: 5, itemCost: 15, targetProfit: 10, adSpend: 0, returnsCost: 0, offsiteAds: 'none' },
       amazon: { price: 24.99, shippingCharged: 0, tax: 0, shippingCost: 0, itemCost: 10, targetProfit: 10, adSpend: 0, returnsCost: 0, categoryId: 'home_kitchen', sizeTier: 'large_standard', weightOz: 19.2, plan: 'professional', inboundPerUnit: 0, storagePerUnit: 0.04, fbaFeePerUnit: 0, storageLength: '', storageWidth: '', storageHeight: '', storageSize: 'standard', storageSeason: '' }
     };
     var state = JSON.parse(JSON.stringify(defaults[marketplace]));
