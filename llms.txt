@@ -16,7 +16,7 @@
 - [Etsy fees hub](https://feecalculator.github.io/fee-calculator/etsy-fees/)
 - [Amazon fees hub](https://feecalculator.github.io/fee-calculator/amazon-fees/)
 - [eBay vs Etsy fees](https://feecalculator.github.io/fee-calculator/ebay-vs-etsy-fees/)
-- [eBay sneakers fees](https://feecalculator.github.io/fee-calculator/ebay-fees/sneakers/)
+- [eBay sneakers fees](https://feecalculator.github.io/fee-calculator/ebay-fees/sneakers/) - [eBay jewelry fees](https://feecalculator.github.io/fee-calculator/ebay-fees/jewelry/): 15% + $0.40 up to a $5,000 total sale, then 9% on the whole sale; Basic Store and above 13%, then 7%; watches use separate tiered rates
 
 ## Key facts
 - On a $30 US sale, fees are about $4.48 on eBay, $3.30 on Etsy and $8.16 on Amazon FBA (checked December 2026).
