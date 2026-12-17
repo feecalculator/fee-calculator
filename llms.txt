@@ -11,6 +11,13 @@
 - [eBay vs Etsy vs Amazon fees](https://feecalculator.github.io/fee-calculator/ebay-vs-etsy-vs-amazon-fees/)
 - [UK calculators](https://feecalculator.github.io/fee-calculator/ebay-uk-fee-calculator/)
 
+## Fee hubs and comparisons
+- [eBay fees hub](https://feecalculator.github.io/fee-calculator/ebay-fees/)
+- [Etsy fees hub](https://feecalculator.github.io/fee-calculator/etsy-fees/)
+- [Amazon fees hub](https://feecalculator.github.io/fee-calculator/amazon-fees/)
+- [eBay vs Etsy fees](https://feecalculator.github.io/fee-calculator/ebay-vs-etsy-fees/)
+- [eBay sneakers fees](https://feecalculator.github.io/fee-calculator/ebay-fees/sneakers/)
+
 ## Key facts
 - On a $30 US sale, fees are about $4.48 on eBay, $3.30 on Etsy and $8.16 on Amazon FBA (checked December 2026).
 - Fees are calculated from official marketplace fee schedules; method: https://feecalculator.github.io/fee-calculator/how-we-calculate-fees/
