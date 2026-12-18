@@ -1,0 +1,51 @@
+name: Generate sitemap
+
+# Regenerates sitemap.xml from the site's index.html pages on every
+# push to main, and commits it back only when it changed. The bot
+# commit itself does not retrigger this workflow (GITHUB_TOKEN pushes
+# do not start new workflow runs), so there is no commit loop.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: generate-sitemap
+  cancel-in-progress: false
+
+jobs:
+  generate-sitemap:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          # Full history so the generator can read each page's
+          # last-commit date for <lastmod>.
+          fetch-depth: 0
+
+      - name: Generate and commit sitemap.xml if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for attempt in 1 2 3; do
+            python3 .github/scripts/generate_sitemap.py
+            if git diff --quiet -- sitemap.xml; then
+              echo "sitemap.xml already up to date; nothing to commit."
+              exit 0
+            fi
+            git add sitemap.xml
+            git commit -m "Auto-generate sitemap.xml"
+            if git push origin HEAD:main; then
+              echo "Pushed regenerated sitemap.xml."
+              exit 0
+            fi
+            echo "Push rejected (main moved during the run); regenerating on latest main."
+            git fetch origin main
+            git reset --hard origin/main
+          done
+          echo "::error::Could not push regenerated sitemap.xml after 3 attempts."
+          exit 1
