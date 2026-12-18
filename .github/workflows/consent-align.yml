@@ -1,0 +1,33 @@
+name: Align analytics consent with homepage on all pages
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  consent:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Replace blanket consent default with regional default and stored choice
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          old = "gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',wait_for_update:500});"
+          new = "gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',wait_for_update:500,region:['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH']});gtag('consent','default',{ad_storage:'granted',ad_user_data:'granted',ad_personalization:'granted',analytics_storage:'granted'});try{var fc=localStorage.getItem('feeCalc.consent');if(fc==='granted'||fc==='denied'){gtag('consent','update',{ad_storage:fc,ad_user_data:fc,ad_personalization:fc,analytics_storage:fc});}}catch(e){}"
+          changed = []
+          for p in pathlib.Path('.').rglob('*.html'):
+              t = p.read_text(encoding='utf-8', errors='ignore')
+              if old in t:
+                  p.write_text(t.replace(old, new, 1), encoding='utf-8')
+                  changed.append(str(p))
+          print(changed)
+          print(len(changed), 'files changed')
+          pathlib.Path('.github/workflows/consent-align.yml').unlink(missing_ok=True)
+          PY
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Align analytics consent with homepage on all pages"
+          git push
