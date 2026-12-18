@@ -8,7 +8,7 @@
 window.dataLayer = window.dataLayer || [];
 function gtag(){dataLayer.push(arguments);}
 gtag('js', new Date());
-gtag('config', 'G-W02BW143S6');
+gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',region:['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','GB','CH','NO','IS','LI'],wait_for_update:500});try{if(localStorage.getItem('feeCalc.consent')==='granted'){gtag('consent','update',{analytics_storage:'granted'});}}catch(e){}gtag('config', 'G-W02BW143S6');
 </script>
 <script>try{var __t=localStorage.getItem('feeCalc.theme');if(!__t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches){__t='dark';}if(__t==='dark'){document.documentElement.classList.add('dark');}}catch(__e){}</script>
 <meta name="msvalidate.01" content="D4BC6FC368F50EE9F7FDE1028CA4D452">
@@ -59,7 +59,7 @@ gtag('config', 'G-W02BW143S6');
     "@type": "Person",
     "name": "Mahad Mughal"
   },
-  "dateModified": "2026-12-17",
+  "dateModified": "2026-12-18",
   "offers": {
     "@type": "Offer",
     "price": "0",
@@ -85,7 +85,7 @@ gtag('config', 'G-W02BW143S6');
       "name": "Are the fees up to date?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Every fee was last checked against official pages on 17 December 2026, and each page shows its sources. Marketplaces change fees — check the fee change log and the linked official pages before a big pricing decision."
+        "text": "US fees were last checked against official pages on 17 December 2026; UK and FBA tables show their own check dates, and each page shows its sources. Marketplaces change fees — check the fee change log and the linked official pages before a big pricing decision."
       }
     },
     {
@@ -193,7 +193,7 @@ gtag('config', 'G-W02BW143S6');
     </section>
 
     <section class="reverse-pricing" id="reverse-pricing" aria-label="Reverse pricing calculator">
-      <h2>What price should I charge? (reverse pricing)</h2>
+      <h2>What price should I charge? (reverse pricing, USD)</h2><p class="hint">This section uses US fees in USD, even if UK is selected above.</p>
       <p>Setting a price instead of checking one? Enter the profit you want to keep per sale, what the item cost you, and your shipping numbers — FeeCalc works backwards through each marketplace's fees and tells you the list price you need on eBay, Etsy and Amazon FBA. It uses the standard settings (eBay: most categories, no store; Etsy: no Offsite Ads; Amazon: most categories, small standard 8 oz, Professional plan) — for category, store and size-tier settings, use the main calculator above, which has the same reverse pricing built in.</p>
       <div class="grid-2">
         <div class="field"><label for="rev-profit">Desired profit per sale (USD)</label><input type="number" id="rev-profit" value="10" step="0.01" min="0" inputmode="decimal" placeholder="10.00" title="The net profit you want left after fees, item cost and shipping cost."><p class="hint">The net profit you want left after fees, item cost and shipping cost.</p></div>
@@ -344,7 +344,7 @@ gtag('config', 'G-W02BW143S6');
       <dt>Is this calculator free?</dt>
       <dd>Yes. No account, no sign-up. The numbers you enter are never sent to a server — the calculator runs in your browser. Saved products are stored in your own browser (localStorage) only.</dd>
       <dt>Are the fees up to date?</dt>
-      <dd>Every fee was last checked against official pages on 17 December 2026, and each page shows its sources. Marketplaces change fees — check the fee change log and the linked official pages before a big pricing decision.</dd>
+      <dd>US fees were last checked against official pages on 17 December 2026; UK and FBA tables show their own check dates, and each page shows its sources. Marketplaces change fees — check the fee change log and the linked official pages before a big pricing decision.</dd>
       <dt>Why is the Amazon fulfilment fee labelled a planning estimate?</dt>
       <dd>Amazon's full fulfilment fee schedule sits behind a Seller Central login. The table here is reproduced from Amazon's published schedules (rates as of 8 August 2026). Always confirm your exact fee in Seller Central's Fee Preview before listing.</dd>
       <dt>Does the calculator include sales tax I owe?</dt>
@@ -368,7 +368,7 @@ gtag('config', 'G-W02BW143S6');
 <script defer src="assets/js/calculator.min.js"></script>
 <script defer src="assets/js/share.min.js"></script>
 <script defer src="assets/js/theme.min.js"></script>
-</body>
+<script>(function(){try{if(localStorage.getItem('feeCalc.consent'))return;var b=document.createElement('div');b.setAttribute('role','region');b.setAttribute('aria-label','Cookie consent');b.style.cssText='position:fixed;left:16px;right:16px;bottom:16px;z-index:9999;background:#111827;color:#fff;padding:14px 16px;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.35);font:14px/1.5 system-ui';b.innerHTML='We use analytics cookies to understand which calculators help sellers. See our <a href="/fee-calculator/privacy/" style="color:#93c5fd">Privacy Policy</a>. <button id="fc-yes" style="margin-left:10px;padding:6px 12px;border-radius:8px;border:0;cursor:pointer">Accept analytics</button> <button id="fc-no" style="padding:6px 12px;border-radius:8px;border:0;cursor:pointer">Decline</button>';document.body.appendChild(b);document.getElementById('fc-yes').onclick=function(){localStorage.setItem('feeCalc.consent','granted');if(window.gtag){gtag('consent','update',{analytics_storage:'granted'});}b.remove();};document.getElementById('fc-no').onclick=function(){localStorage.setItem('feeCalc.consent','denied');b.remove();};}catch(e){}})();</script></body>
 </html>
 
 <script>document.addEventListener('DOMContentLoaded',function(){if(document.getElementById('excel-formulas'))return;var s=document.createElement('section');s.id='excel-formulas';s.style.cssText='max-width:980px;margin:2rem auto;padding:1.5rem;line-height:1.65';s.innerHTML='<h2>Fee formulas for Excel &amp; Google Sheets</h2><p>Prefer a spreadsheet? Put your sale price in <b>B2</b>, shipping charged to the buyer in <b>B3</b>, item cost in <b>B4</b>, and your shipping cost in <b>B5</b>. Then paste these formulas — they mirror the calculator above (fees last checked 17 December 2026; confirm current rates in your seller account).</p><ul><li><b>eBay fee</b> (most categories, 13.6% + $0.40): <code>=(B2+B3)*13.6%+0.40</code></li><li><b>Etsy fee</b> ($0.20 listing + 6.5% transaction + 3% + $0.25 payment): <code>=0.20+(B2+B3)*6.5%+(B2+B3)*3%+0.25</code></li><li><b>Amazon fee</b> (15% referral + FBA fulfilment <em>estimate</em> — replace 3.66 with your size/weight tier): <code>=B2*15%+3.66</code></li><li><b>Profit</b> (fee in B6): <code>=B2+B3-B4-B5-B6</code></li><li><b>Profit margin</b>: <code>=(B2+B3-B4-B5-B6)/(B2+B3)</code> — format as %.</li><li><b>eBay break-even price</b> (free shipping): <code>=(B4+B5+0.40)/(1-13.6%)</code></li></ul><p>Check with a $30 sale and free shipping: eBay fee $4.48, Etsy fee $3.30, Amazon fee $8.16 including the estimated FBA fulfilment fee. FBA amounts are estimates and vary by product size, weight, and category.</p>';var f=document.querySelector('footer');if(f&&f.parentNode)f.parentNode.insertBefore(s,f);else document.body.appendChild(s);var t=document.createElement('div');t.style.cssText='text-align:center;padding:1rem;line-height:2';t.innerHTML='<a href="editorial-policy/">Editorial Policy</a> · <a href="corrections-policy/">Corrections Policy</a> · <a href="cookie-policy/">Cookie Policy</a> · <a href="affiliate-disclosure/">Affiliate Disclosure</a> · <a href="privacy/">Privacy</a> · <a href="contact/">Contact</a>';document.body.appendChild(t);});</script>
