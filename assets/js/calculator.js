@@ -405,7 +405,7 @@
      takes the rebuild path (the static form is US). */
   function defaultSeason() {
     var m = new Date().getMonth() + 1;
-    return (m >= 10 || m <= 12) ? 'oct_dec' : 'jan_sep';
+    return (m >= 10) ? 'oct_dec' : 'jan_sep';
   }
   function syncPeakWarning(root, country) {
     // The static form may carry a peak-season warning baked at
