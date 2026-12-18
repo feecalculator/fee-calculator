@@ -486,3 +486,8 @@ main{padding-top:1.4rem}
 
 .hero-figure svg text,.hero svg text{fill:#eaf2ff!important}
 
+
+h2[id],h3[id]{scroll-margin-top:96px}
+@media print{.site-header,.site-footer,.share,.theme-toggle{display:none!important}body{background:#fff!important;color:#000!important}a{color:#000!important}}
+
+
