@@ -499,7 +499,7 @@
     var cur = uk ? 'GBP' : 'USD';
     var cats = (uk ? DATA.amazon.uk.referral_fee.categories : DATA.amazon.referral_fee.categories).map(function (c) { return { value: c.id, label: c.name }; });
     var nowMonth = new Date().getMonth() + 1;
-    var defaultSeason = (nowMonth >= 10 || nowMonth <= 12) ? 'oct_dec' : 'jan_sep';
+    var defaultSeason = (nowMonth >= 10) ? 'oct_dec' : 'jan_sep';
     var season = v.storageSeason || defaultSeason;
     // UK mode: weight and size tier are not used — the FBA fulfilment
     // fee is entered directly (Amazon's per-tier £ table is in its
