@@ -20,7 +20,7 @@
        on every keystroke. marketplace: 'ebay' | 'etsy' | 'amazon' |
        'compare' | 'shipping'. */
     calculatorUsed: function (marketplace) {
-      send('calculator_used', { marketplace: marketplace || 'unknown' });
+      send('calculator_used', { marketplace: marketplace || 'unknown' }); send('calculator_use', { marketplace: marketplace || 'unknown' });
     },
     /* Bulk calculator run or CSV export. */
     bulkUsed: function () {
@@ -32,7 +32,7 @@
     },
     /* A "Download PDF" (print) action was started. */
     pdfDownloaded: function () {
-      send('pdf_downloaded');
+      send('pdf_downloaded'); send('printable_download');
     }
   };
 
