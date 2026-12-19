@@ -83,7 +83,7 @@ var FeeCalc = (function () {
   // nothing was put in (e.g. a $0 sale) — the UI shows "—" instead of
   // a meaningless number.
   function roiPct(netProfit, itemCost, shippingCost, totalFees) {
-    var denom = round2(itemCost + shippingCost + totalFees);
+    var denom = (itemCost + shippingCost > 0) ? round2(itemCost + shippingCost + totalFees) : 0;
     if (denom <= 0) return null;
     return Math.round(netProfit / denom * 1000) / 10;
   }
