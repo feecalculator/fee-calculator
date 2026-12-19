@@ -481,7 +481,7 @@ var FeeCalc = (function () {
       var mid = (lo + hi) / 2;
       if (profitAt(marketplace, mid, inp, data) < target) lo = mid; else hi = mid;
     }
-    return round2((lo + hi) / 2);
+/* Round UP to the cent so the price reaches the target (nearest-cent rounding showed $9.99 for a $10 Amazon target). */ var price = Math.ceil(((lo + hi) / 2) * 100 - 1e-9) / 100; while (price > 0.01 && profitAt(price - 0.01) >= target) price = round2(price - 0.01); while (profitAt(price) < target) price = round2(price + 0.01); return price;
   }
 
   function breakEven(marketplace, inp, data) { return solvePrice(marketplace, inp, data, 0); }
