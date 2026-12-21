@@ -147,8 +147,8 @@ gtag('config', 'G-W02BW143S6');
     <p class="lede">What will shipping cost on an eBay sale — and what should you charge the buyer? Enter the package and the sale, and get the estimated label (USPS retail rates by zone), the eBay fees on the whole sale, your net profit, and the shipping charge that leaves the profit you want.</p>
     <p><strong>US shipping only.</strong> Royal Mail and Parcelforce rates for UK sellers are not verified yet, so this page has no UK mode. The estimates below are USPS <strong>retail</strong> (Post Office counter) prices from Notice 123, Oct 4, 2026 – Jan 17, 2027 — eBay Labels are negotiated and usually lower. These are time-limited holiday prices: USPS has filed new prices for January 17, 2027, so check the <a href="../fee-change-log/">fee change log</a> after that date.</p>
 
-    <div class="calc-app" id="ship-app">
-    <form class="calc-form ship-form" onsubmit="return false;">
+    <p><strong>Example:</strong> a 1 lb USPS Ground Advantage parcel to zone 5 has an estimated retail label price of $11.70. On a $25 item with $5 shipping charged and a $15 item cost, eBay fees are $4.48 and net profit is -$1.18; charge $12.15 shipping to keep $5.00 profit. This uses USPS retail prices for October 4, 2026-January 17, 2027 (see <a href="https://www.usps.com/ship/priority-mail.htm">USPS Priority Mail</a> and the <a href="../fee-change-log/">fee change log</a> for USPS Notice 123) - an eBay Labels price is negotiated and usually lower.</p> <div class="calc-app" id="ship-app">
+    <div class="calc-app" id="ship-app"><form class="calc-form ship-form" onsubmit="return false;">
       <div class="settings-grid">
       <fieldset>
         <legend>Your sale</legend>
@@ -167,7 +167,7 @@ gtag('config', 'G-W02BW143S6');
         <div class="field"><label for="ship-width">Width (in)</label><input type="number" id="ship-width" value="" min="0" step="0.5" placeholder="9" title="Box width in inches, rounded up. Used for dimensional weight and volume fees."></div>
         <div class="field"><label for="ship-height">Height (in)</label><input type="number" id="ship-height" value="" min="0" step="0.5" placeholder="6" title="Box height in inches, rounded up. Used for dimensional weight and volume fees."></div>
         <div class="field check"><label><input type="checkbox" id="ship-irregular"> Tube, can or liquid (irregular shape — +$4.50)</label></div>
-        <div class="field"><label for="ship-zone">Destination zone (1–9)</label><select id="ship-zone" title="Distance code between the origin and destination ZIP codes. Zone 1 is local, zone 8 is the farthest in the contiguous US, zone 9 is US territories. Zone 5 is a reasonable default when the destination is unknown."><option value="1">Zone 1 — local</option><option value="2">Zone 2</option><option value="3">Zone 3</option><option value="4">Zone 4</option><option value="5" selected>Zone 5 — typical cross-country average</option><option value="6">Zone 6</option><option value="7">Zone 7</option><option value="8">Zone 8 — farthest (contiguous US)</option><option value="9">Zone 9 — US territories</option></select></div>
+        <div class="field"><label for="ship-zone">Destination zone (1–9)</label><select id="ship-zone" title="Distance code between the origin and destination ZIP codes. Zone 1 is local, zone 8 is the farthest in the contiguous US, zone 9 is US territories. Zone 5 is a reasonable default when the destination is unknown."><option value="1">Zone 1 — local</option><option value="2">Zone 2</option><option value="3">Zone 3</option><option value="4">Zone 4</option><option value="5" selected>Zone 5 — typical average</option><option value="6">Zone 6</option><option value="7">Zone 7</option><option value="8">Zone 8 — farthest (contiguous US)</option><option value="9">Zone 9 — US territories</option></select></div>
       </fieldset>
       <fieldset>
         <legend>Shipping service</legend>
@@ -192,7 +192,7 @@ gtag('config', 'G-W02BW143S6');
   <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Ffeecalculator.github.io%2Ffee-calculator%2Febay-shipping-calculator%2F" target="_blank" rel="noopener">Facebook</a>
   <a href="https://pinterest.com/pin/create/button/?url=https%3A%2F%2Ffeecalculator.github.io%2Ffee-calculator%2Febay-shipping-calculator%2F&amp;media=https%3A%2F%2Ffeecalculator.github.io%2Ffee-calculator%2Fog-image.png&amp;description=eBay%20Shipping%20Calculator%20%E2%80%94%20USPS%20Rates%2C%20Label%20Cost%20%26%20What%20to%20Charge%20%282026%29" target="_blank" rel="noopener">Pinterest</a>
   <button type="button" class="share-copy" data-share-copy="https://feecalculator.github.io/fee-calculator/ebay-shipping-calculator/">Copy link</button>
-  <button type="button" class="share-copy" data-share-calc-link="https://feecalculator.github.io/fee-calculator/ebay-shipping-calculator/">Copy calculation link</button>
+  <p>A shared calculation link may include the sale figures you entered, so do not share it if those figures are sensitive.</p><button type="button" class="share-copy" data-share-calc-link="https://feecalculator.github.io/fee-calculator/ebay-shipping-calculator/">Copy calculation link</button>
 </div>
     <h2>USPS shipping rates, explained</h2>
     <p>These are USPS <strong>retail</strong> prices — what you pay at a Post Office counter for a single package, before extra services. Zones 1, 5 and 8 are shown; the full 9-zone tables are in <a href="../data/shipping.json">data/shipping.json</a>. Under 1 lb, Ground Advantage is priced in 4, 8, 12 and 15.999 oz tiers; over 1 lb it is priced by the pound, rounded up (1 lb 1 oz is priced as 2 lb). Priority Mail is priced by the pound, rounded up, from 1 lb. Both services top out at 70 lb and include tracking and $100 of insurance.</p>
@@ -356,7 +356,7 @@ gtag('config', 'G-W02BW143S6');
 
 <footer class="site-footer">
   <div class="container">
-    <span>FeeCalc — a free tool for sellers. Fees last checked 10 December 2026.</span>
+    <span>FeeCalc — a free tool for sellers. Fees last checked 12 December 2026.</span>
     <span><a href="../about/">About</a> · <a href="../privacy/">Privacy</a> · <a href="../terms/">Terms</a> · <a href="../disclaimer/">Disclaimer</a> · <a href="../contact/">Contact</a> · <a href="../faq/">FAQ</a> · <a href="../how-it-works/">How It Works</a> · <a href="../how-we-calculate-fees/">How We Calculate Fees</a> · <a href="../sitemap/">Sitemap</a> · <a href="../tutorials/how-to-price-a-product/">Pricing tutorial</a></span>
   </div>
 </footer>
