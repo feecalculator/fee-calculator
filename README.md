@@ -1,5 +1,7 @@
 # Fee Calculator — eBay, Etsy & Amazon FBA
 
+[![Listed on mcpservers.org](https://mcpservers.org/badge.svg)](https://mcpservers.org/servers/feecalculator/fee-calculator)
+
 Free multi-marketplace seller fee and profit calculator for US and UK sellers. No signup — everything runs in your browser.
 
 **Live calculator:** https://feecalculator.github.io/fee-calculator/
